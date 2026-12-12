@@ -20,16 +20,15 @@ builder.Services.AddHealthChecks();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("api", context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 120,
-                Window = TimeSpan.FromMinutes(1),
-                QueueLimit = 0,
-                AutoReplenishment = true,
-            }));
+    options.AddPolicy("api", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 120,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true,
+        }));
 });
 
 // Configure CORS
@@ -79,7 +78,7 @@ builder.Services.AddSwaggerGen(options =>
                     Id = "Bearer"
                 }
             },
-            new string[] {}
+            new string[] { }
         }
     });
 });
@@ -115,8 +114,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", $"{swaggerTitle} {swaggerVersion}");
-        options.RoutePrefix = "swagger");
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "{swaggerTitle} {swaggerVersion}");
+        options.RoutePrefix = "swagger";
     });
 }
 
@@ -137,6 +136,3 @@ app.MapGet("/api/products/{slug}", async (string slug, ICqrsDispatcher dispatche
 }).RequireRateLimiting("api");
 
 await app.RunAsync().ConfigureAwait(false);
-
-// Entry point marker for integration tests
-public partial class Program;
