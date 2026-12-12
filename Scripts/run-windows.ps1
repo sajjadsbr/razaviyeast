@@ -21,6 +21,18 @@ if (-not (Test-Path $frontend)) {
     exit 1
 }
 
+# Run set-env script if it exists
+$setEnvScript = Join-Path $root 'Scripts\set-env-windows.ps1'
+if (Test-Path $setEnvScript) {
+    Write-Host "Running set-env-windows.ps1..." -ForegroundColor Cyan
+    try {
+        & $setEnvScript
+    }
+    catch {
+        Write-Host "WARNING: set-env-windows.ps1 failed: $_" -ForegroundColor Yellow
+    }
+}
+
 # Read ConnectionStrings from appsettings.json
 $appsettings = Join-Path $root 'backend\src\RazaviYeast.Api\appsettings.json'
 if (Test-Path $appsettings) {
@@ -60,7 +72,7 @@ if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
 Pop-Location
 
 Write-Host "Starting frontend on http://localhost:3000" -ForegroundColor Green
-$web = Start-Process -FilePath 'npm.cmd' -ArgumentList 'start -- --port 3000 --host 0.0.0.0' -WorkingDirectory $frontend -PassThru -NoNewWindow -RedirectStandardOutput "$logs\frontend.log" -RedirectStandardError "$logs\frontend_error.log"
+$web = Start-Process -FilePath 'npx.cmd' -ArgumentList 'ng serve --port 3000 --host 0.0.0.0' -WorkingDirectory $frontend -PassThru -NoNewWindow -RedirectStandardOutput "$logs\frontend.log" -RedirectStandardError "$logs\frontend_error.log"
 
 if (-not $web) {
     Write-Host "ERROR: Failed to start frontend." -ForegroundColor Red
