@@ -9,11 +9,24 @@ $logs = Join-Path $root 'Scripts\logs'
 
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 
-# først پیکربجی محیط
-& '"$root\Scripts\set-env-windows.ps1"' | Out-Null
-
 if (-not (Test-Path $frontend)) {
     throw \"پوشه frontend پیدا نشد: $frontend\"
+}
+
+# Read ConnectionStrings from appsettings.json
+$appsettings = Join-Path $root 'backend\src\RazaviYeast.Api\appsettings.json'
+if (Test-Path $appsettings) {
+    $connString = (Get-Content $appsettings | ConvertFrom-Json).ConnectionStrings.Default
+    if ($connString) {
+        $env:ConnectionStrings__Default = $connString
+        Write-Host 'ConnectionStrings__Default read from appsettings.json' -ForegroundColor Green | Out-File $logs\env.log -Encoding utf8
+    }
+    else {
+        Write-Host 'ConnectionStrings__Default not found in appsettings.json' -ForegroundColor Yellow | Out-File $logs\env.log -Encoding utf8
+    }
+}
+else {
+    Write-Host 'appsettings.json not found' -ForegroundColor Red | Out-File $logs\env.log -Encoding utf8
 }
 
 Push-Location $frontend

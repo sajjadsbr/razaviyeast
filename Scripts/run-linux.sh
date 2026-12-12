@@ -4,9 +4,6 @@
 
 set -euo pipefail
 
-# først پیکربندی محیط
-bash "$(dirname \"${BASH_SOURCE[0]}\")/set-env-linux.sh\" >/dev/null 2>&1 || true
-
 ROOT="$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)\"
 FRONTEND=\"$ROOT/frontend\"
 BACKEND=\"$ROOT/backend\"
@@ -17,6 +14,17 @@ mkdir -p \"$LOGS\"
 if [ ! -d \"$FRONTEND\" ]; then
   echo \"پوشه frontend پیدا نشد: $FRONTEND\" >&2
   exit 1
+fi
+
+# Read ConnectionStrings from appsettings.json
+if [ -f \"$ROOT/backend/src/RazaviYeast.Api/appsettings.json\" ]; then
+  CONN_STRING=$(python3 -c "import json; d=json.load(open('$ROOT/backend/src/RazaviYeast.Api/appsettings.json')); print(d.get('ConnectionStrings',{}).get('Default',''))" 2>/dev/null || echo "")
+  if [ -n \"$CONN_STRING\" ]; then
+    export ConnectionStrings__Default=\"$CONN_STRING\"
+    echo \"ConnectionStrings__Default read from appsettings.json\" > \"$LOGS/env.log\"
+  else
+    echo \"ConnectionStrings__Default not found in appsettings.json\" > \"$LOGS/env.log\"
+  fi
 fi
 
 cd \"$FRONTEND\"

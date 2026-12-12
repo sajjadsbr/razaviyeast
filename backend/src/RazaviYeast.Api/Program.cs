@@ -1,22 +1,22 @@
 using System.Threading.RateLimiting;
+using Microsoft.OpenApi.Models;
 using RazaviYeast.Application.Abstractions;
 using RazaviYeast.Application.Products;
 using RazaviYeast.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Read Swagger config
+var swaggerTitle = builder.Configuration.GetSection("Swagger:Title").Get<string>() ?? "API";
+var swaggerVersion = builder.Configuration.GetSection("Swagger:Version").Get<string>() ?? "v1";
+
+// Add services to the container.
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024;
-    options.AddServerHeader = false;
-});
-
-// Rate limit the public read API. One partition per client IP.
+// Configure rate limiter
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -32,6 +32,7 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+// Configure CORS
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
@@ -39,14 +40,59 @@ builder.Services.AddCors(options =>
             .WithMethods("GET", "POST")
             .WithHeaders("Content-Type", "Accept")));
 
+// Configure Kestrel
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024;
+    options.AddServerHeader = false;
+});
+
+// Add Swagger with authorization
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = swaggerTitle,
+        Version = swaggerVersion,
+        Description = builder.Configuration.GetSection("Swagger:Description").Get<string>() ?? "API documentation"
+    });
+
+    // Add Bearer token authorization
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new string[] {}
+        }
+    });
+});
+
 var app = builder.Build();
 
+// Configure the HTTP request pipeline
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHsts();
 app.UseHttpsRedirection();
 
-// Security headers. The CSP is strict because the API returns JSON only.
+// Security headers
 app.Use(async (context, next) =>
 {
     var headers = context.Response.Headers;
@@ -59,43 +105,38 @@ app.Use(async (context, next) =>
     await next().ConfigureAwait(false);
 });
 
+// CORS and rate limiter
 app.UseCors();
 app.UseRateLimiter();
 
+// Swagger UI (only in Development)
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", $"{swaggerTitle} {swaggerVersion}");
+        options.RoutePrefix = "swagger");
+    });
 }
 
 app.MapHealthChecks("/health");
 app.MapGet("/health/live", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
-app.MapGet("/api/products", async (
-        ICqrsDispatcher dispatcher,
-        string? category,
-        string? q,
-        CancellationToken cancellationToken) =>
-    {
-        var products = await dispatcher
-            .QueryAsync(new GetProductsQuery(category, q), cancellationToken)
-            .ConfigureAwait(false);
-        return Results.Ok(products);
-    })
-    .RequireRateLimiting("api");
+// API endpoints with rate limiting
+app.MapGet("/api/products", async (ICqrsDispatcher dispatcher, string? category, string? q, CancellationToken cancellationToken) =>
+{
+    var products = await dispatcher.QueryAsync(new GetProductsQuery(category, q), cancellationToken).ConfigureAwait(false);
+    return Results.Ok(products);
+}).RequireRateLimiting("api");
 
-app.MapGet("/api/products/{slug}", async (
-        string slug,
-        ICqrsDispatcher dispatcher,
-        CancellationToken cancellationToken) =>
-    {
-        var product = await dispatcher
-            .QueryAsync(new GetProductBySlugQuery(slug), cancellationToken)
-            .ConfigureAwait(false);
-        return product is null ? Results.NotFound() : Results.Ok(product);
-    })
-    .RequireRateLimiting("api");
+app.MapGet("/api/products/{slug}", async (string slug, ICqrsDispatcher dispatcher, CancellationToken cancellationToken) =>
+{
+    var product = await dispatcher.QueryAsync(new GetProductBySlugQuery(slug), cancellationToken).ConfigureAwait(false);
+    return product is null ? Results.NotFound() : Results.Ok(product);
+}).RequireRateLimiting("api");
 
 await app.RunAsync().ConfigureAwait(false);
 
-/// <summary>Entry point marker for integration tests.</summary>
+// Entry point marker for integration tests
 public partial class Program;
