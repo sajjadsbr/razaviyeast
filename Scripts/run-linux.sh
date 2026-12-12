@@ -4,6 +4,9 @@
 
 set -euo pipefail
 
+# først پیکربندی محیط
+bash "$(dirname \"${BASH_SOURCE[0]}\")/set-env-linux.sh\" >/dev/null 2>&1 || true
+
 ROOT="$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)\"
 FRONTEND=\"$ROOT/frontend\"
 BACKEND=\"$ROOT/backend\"

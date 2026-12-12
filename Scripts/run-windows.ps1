@@ -9,6 +9,9 @@ $logs = Join-Path $root 'Scripts\logs'
 
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 
+# først پیکربجی محیط
+& '"$root\Scripts\set-env-windows.ps1"' | Out-Null
+
 if (-not (Test-Path $frontend)) {
     throw \"پوشه frontend پیدا نشد: $frontend\"
 }
