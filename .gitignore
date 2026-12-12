@@ -11,8 +11,6 @@ obj/
 .vs/
 
 # Local only
-media-src/
-preview/
 .env
 .env.*
 

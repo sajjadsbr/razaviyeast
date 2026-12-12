@@ -1,0 +1,569 @@
+{
+ "news": {
+  "title": "اخبار",
+  "items": [],
+  "looseImgs": [
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/4/5/a7e5474c-9a7a-47f8-b532-4b7a881114ea.jpg",
+    "alt": "رشد ۹۴ درصدی درآمد «غمایه» در سه ماه نخست سال جاری"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/5/9/120ded36-b9b9-4fbf-a8ae-fd19e5c78ed9.jpg",
+    "alt": "انتخاب شرکت خمیرمایه رضوی به عنوان صادرکننده ممتاز استانی سال ۱۴۰۴"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/8/6/2/752ae228-47df-4b6d-b0ed-c6b528c91204.jpg",
+    "alt": "تجلیل از ۱۳ کارگر نمونه در شرکت خمیرمایه رضوی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/7/7/bab75811-0e0c-497a-927f-a1b55dea9fc6.jpg",
+    "alt": "«غمایه» سال ۱۴۰۵ را با رشد دوبرابری درآمد آغاز کرد"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/10/8/e10f2715-2e82-488d-b389-ed62922774a2.jpeg",
+    "alt": "«غمایه» و «نان» از توسعه تولید تا گسترش بازار‌های داخلی و صادراتی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/7/10/8/d8604f1b-d757-4ae5-8b2a-156da78a4fd6.jpg",
+    "alt": "شرکت خمیرمایه رضوی، واحد نمونه استاندارد خراسان رضوی شد"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/3/10/5/5aa117cf-afda-4456-a915-1accb1f91746.jpg",
+    "alt": "انتشار کتاب «زیست‌فناوری مخمر؛ متابولیسم و فیزیولوژی مولکولی ساکارومایسس سرویزیه»"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/2/10/c020c4d6-d72e-41be-abd8-d7b35aa0c828.jpg",
+    "alt": "رشد ۳۶ درصدی درآمد خمیرمایه رضوی در چهار ماهه نخست ۱۴۰۴"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/2/8/32cbb84e-329a-4c71-8f1d-aa6c1672fc32.png",
+    "alt": "رشد ۲۹ درصدی درآمد عملیاتی «غمایه» در سه‌ماهه نخست"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/3/10/542f0e70-420c-405c-9e29-bcfda97cf916.jpg",
+    "alt": "توسعه بازارهای صادراتی خمیرمایه رضوی در سال 1402 / صادرات به 14 کشور"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/7/7/02eb43e3-6cff-4084-9299-7c2a5d5667e5.jpg",
+    "alt": "نهمین نشست هم‌اندیشی مدیران بنیاد بهره‌وری موقوفات آستان قدس رضوی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/8/10/7ceafa44-7c2c-42bb-9ce2-b628d360d14c.jpg",
+    "alt": "کشف قیمت سهام شرکت خمیرمایه رضوی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/3/5/399945cd-3a98-4184-9cf5-cb83a369fbd4.jpg",
+    "alt": "عرضه اولیه شرکت خمیرمایه رضوی به روش ترکیبی در نماد معاملاتی غمایه1"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/1/5/7/85f4efec-47ab-4837-a82c-2d0bfdbf64f0.jpeg",
+    "alt": "تولید و تجاری‌سازی محصولی دانش‌بنیان برای بهبود کیفیت نان در شرکت خمیرمایه رضوی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/10/8/1/32719968-6249-482d-8f0c-5a257749bc99.jpg",
+    "alt": "درخشش شرکت‌های آستان قدس در گردهمایی تولیدکنندگان صنایع غذایی خراسان رضوی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/10/9/b806fc2b-df2e-473b-8781-b29ef874312e.jpg",
+    "alt": "اعتماد به ظرفیت‎های داخلی و تلاش مستمر رمز عبور از تحریم‌هاست"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/2/10/c4a22fa8-d2e8-428f-b1e4-d6eac763e21f.jpeg",
+    "alt": "گام بلند آستان قدس برای خنثی‌سازی تحریم‌ها/ بهره‌برداری از طرح توسعه ۳ هزار تنی ظرفیت تولیدخمیرمایه با تکیه بر توان داخلی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/3/4/8/463b4d76-4b37-4295-bca8-c484a1031c97.jpg",
+    "alt": "درج نماد خمیرمایه رضوی در بازار دوم فرابورس ایران "
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/2/6/d627208d-d482-4db6-9ade-84427978c4f4.jpg",
+    "alt": "هفتمین گردهمایی مدیران شرکت‌ها و موسسه‌های بنیاد بهره‌وری موقوفات"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/7/1/10/aacc0d75-cfab-458f-8d38-331a5cc60446.jpg",
+    "alt": "دستیار رئیس بنیاد بهره‌وری موقوفات آستان قدس تشریح کرد؛برنامه راهبردی سه ساله شرکت‌های اقتصادی آستان قدس رضوی برای تولید دانش‌بنیان"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/8/10/1/ace53dbd-a503-47c5-b97c-dcc70916b4cb.jpeg",
+    "alt": "لبیک به فرمان رهبر انقلاب برای تحقق شعار «تولید؛ دانش‌بنیان، اشتغال‌آفرین»/ توسعه فعالیت‌های آستان قدس در عرصه دانش‌بنیان"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/7/2/9/cfeb27d3-402a-4640-937d-7a3a98552fa4.jpeg",
+    "alt": "تقدیر از شرکت خمیرمایه رضوی به عنوان صادرکننده نمونه استان "
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/4/6/67276510-77d4-4856-b5b0-80689b27b48b.jpg",
+    "alt": "گردهمایی مدیران شرکت‌ها و موسسه‌های بنیاد بهره‌وری موقوفات آستان قدس رضوی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/7/5/8/0a93a8c4-61ef-4a76-9f7d-672c1dc79dbd.jpeg",
+    "alt": "افزایش بهره‌وری و شفافیت. دو ماموریت‌ مهم معاون امور شرکت‌های بنیاد بهره‌وری موقوفات"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/8/7/48d00102-fc76-4eb5-89f1-129a7d3bf7bf.jpeg",
+    "alt": "پیشرفت 80 درصدی طرح توسعه کارخانه خمیرمایه رضوی / هدف‌گذاری برای افزایش 25 درصدی تولید و توسعه بازار صادراتی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/1/5/9/b003f799-bb9e-4d42-91fa-668c134ff001.jpg",
+    "alt": "تلسکوپ جدید فضایی به محل استقرارش در ۱.۵ میلیون کیلومتری زمین رسید"
+   }
+  ]
+ },
+ "honors": {
+  "title": "افتخارات",
+  "items": [
+   {
+    "href": null,
+    "text": "صادرکننده نمونه استانی 1403",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/1/10/34a975d3-f90a-4274-be85-182da1fe5715.jpg"
+   },
+   {
+    "href": null,
+    "text": "تقدیرنامه هفتمین دوره جایزه ملی تعالی و پیشرفت",
+    "src": "https://razaviyeast.com/Panel/Uploads/1/5/3/d5f94e51-3a65-407f-ab8a-c699b6a2406a.jpg"
+   },
+   {
+    "href": null,
+    "text": "واحد نمونه استاندارد 1402",
+    "src": "https://razaviyeast.com/Panel/Uploads/3/5/9/1a97eb22-d2d5-4da1-9d80-796a83899797.jpg"
+   },
+   {
+    "href": null,
+    "text": "واحد تولیدی برتر سال 1402",
+    "src": "https://razaviyeast.com/Panel/Uploads/4/7/9/7e6b715c-fb6c-45cb-9fed-5eb6eeb9f72e.jpg"
+   },
+   {
+    "href": null,
+    "text": "تقدیرنامه بنیاد بهره وری موقوفات رضوی 1400",
+    "src": "https://razaviyeast.com/Panel/Uploads/6/2/9/2f299456-3041-4ea6-a68e-403ad9b298e6.jpeg"
+   },
+   {
+    "href": null,
+    "text": "تقدیرنامه بنیاد بهره وری موقوفات رضوی 1400",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/1/9/687cb938-0a52-4063-bdb8-1ee42e62e40e.jpeg"
+   },
+   {
+    "href": null,
+    "text": "صادرکننده نمونه استانی سال 1400(تقدیرنامه بنیاد بهره وری موقوفات)",
+    "src": "https://razaviyeast.com/Panel/Uploads/3/7/2/700290eb-e228-4211-8162-f1533242415f.jpeg"
+   },
+   {
+    "href": null,
+    "text": "صادرکننده نمونه استانی سال 1400",
+    "src": "https://razaviyeast.com/Panel/Uploads/5/7/9/cb6954e8-195b-44ec-94da-8846979a2aa8.jpeg"
+   },
+   {
+    "href": null,
+    "text": "صادرکننده نمونه استانی سال 1400",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/9/10/2f2c847d-cf44-416c-acd6-fd9b7a24a03c.jpeg"
+   },
+   {
+    "href": null,
+    "text": "برند برتر سال 1400",
+    "src": "https://razaviyeast.com/Panel/Uploads/5/4/9/20b6bf1a-1db6-46f4-bda2-81752d47105c.jpeg"
+   },
+   {
+    "href": null,
+    "text": "برند برتر سال 1400",
+    "src": "https://razaviyeast.com/Panel/Uploads/8/4/9/8f5d663b-ff20-4c59-9abe-d0bbc5fb096c.jpeg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه سال-97",
+    "src": "https://razaviyeast.com/Panel/Uploads/5/4/10/7a89c2ce-65d0-4ff9-967c-81b6d48f81f2.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه سال -98",
+    "src": "https://razaviyeast.com/Panel/Uploads/2/8/7/87d90ad5-f1b7-43f3-b54b-f7b517fd5d85.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه سال-97",
+    "src": "https://razaviyeast.com/Panel/Uploads/6/6/6/36a4af08-0f75-4984-8645-bb27430862c1.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه سال-96",
+    "src": "https://razaviyeast.com/Panel/Uploads/10/4/4/1b0a3fc4-4f67-43b1-9458-d95224d81db9.jpg"
+   },
+   {
+    "href": null,
+    "text": "واحد تولیدی ارتقا یافته-97",
+    "src": "https://razaviyeast.com/Panel/Uploads/2/2/9/00ba0583-b873-4c2d-9825-1ab6f865b58a.jpg"
+   },
+   {
+    "href": null,
+    "text": "گواهی تعالی-97",
+    "src": "https://razaviyeast.com/Panel/Uploads/8/1/3/c50b24bf-283e-48f0-997d-8d00ea67b071.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر برند شایسته تقدیر -98",
+    "src": "https://razaviyeast.com/Panel/Uploads/5/10/2/687b4776-aaf8-4dec-b7a1-b7e291ea7396.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر برند برتر سال -96",
+    "src": "https://razaviyeast.com/Panel/Uploads/7/4/1/ee92f9c5-1e0b-4994-885b-a26e6dbb5cf3.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر سازمان اقتصادی رضوی",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/2/4/8e0917ae-0d97-4208-a052-6c1d02c9060e.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه صنعتی استانی - 86",
+    "src": "https://razaviyeast.com/Panel/Uploads/2/2/7/442b21e8-1513-4eff-8ad9-edf7a9f2b7e5.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه صنعتی -87",
+    "src": "https://razaviyeast.com/Panel/Uploads/10/1/8/808c9e05-7ba5-469f-b25b-ca689bf959ee.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه صنعتی - 85",
+    "src": "https://razaviyeast.com/Panel/Uploads/5/3/5/0b8832ba-3898-4f58-85af-b55d855b23b7.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه صنعت در سلامت نيروي كار - 92",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/6/9/7a7acd2f-753f-44b7-8237-0cd13f77400d.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه صنعت در سلامت نيروي كار -91",
+    "src": "https://razaviyeast.com/Panel/Uploads/8/2/8/575b0216-bfff-4dd2-b3e7-736a3431061b.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه صادرات -89",
+    "src": "https://razaviyeast.com/Panel/Uploads/6/8/5/fa2d122b-3ddc-4794-ae5b-d416807b423a.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه بهداشت سال -85",
+    "src": "https://razaviyeast.com/Panel/Uploads/4/7/10/71b94eac-be03-4b79-8096-335564849360.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه استان در سال- 93",
+    "src": "https://razaviyeast.com/Panel/Uploads/4/7/8/d58a6684-3bf6-44ca-8a85-25d1f2c25024.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد منتخب مدیریت نظارت بر مواد غذایی - 93",
+    "src": "https://razaviyeast.com/Panel/Uploads/6/9/2/17673259-e9bc-4838-9e92-3bdc32632c04.jpg"
+   },
+   {
+    "href": null,
+    "text": "گواهينامه ثبت اختراع",
+    "src": "https://razaviyeast.com/Panel/Uploads/3/5/7/cc627fdb-9b16-4bb3-b4a2-d69c7c4a3f8d.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح سپاس کنگره صنایع غذایی",
+    "src": "https://razaviyeast.com/Panel/Uploads/2/5/6/b63585c7-2d65-4f32-b60e-5ef2280229bf.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد تولیدی نمونه استان -93",
+    "src": "https://razaviyeast.com/Panel/Uploads/6/4/9/1aeee8c3-9ff3-4b45-ab30-ebbd67706e6c.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد برتر ایمنی و سلامت شغلی -89",
+    "src": "https://razaviyeast.com/Panel/Uploads/5/10/7/c9f37d57-e1f4-49e0-a661-262d119823c3.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر واحد نمونه صنعتي اداره صنايع - 87",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/3/3/c1d5b6eb-eccb-4ed5-8c1e-5a03082968ad.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح برند برتر سال -96",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/9/1/d49f177f-2748-4e92-b7c1-6d54a38500d7.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح آی فود 2016",
+    "src": "https://razaviyeast.com/Panel/Uploads/3/7/5/9ab0849b-c373-4257-a81a-feb7e0f204bf.jpg"
+   },
+   {
+    "href": null,
+    "text": "طرح تربیت بهداشتیاران کار",
+    "src": "https://razaviyeast.com/Panel/Uploads/8/6/9/601714c4-d7ea-459d-ac62-1e7998db6884.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر صادرکننده نمونه ملی سال -1394",
+    "src": "https://razaviyeast.com/Panel/Uploads/1/5/2/3b7bf1af-a303-4f97-bc2f-5ea95452acc0.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدر صادرکننده نمونه سال -87",
+    "src": "https://razaviyeast.com/Panel/Uploads/8/9/7/2542bdd4-29f1-4443-9306-88d1608497b3.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر صادرکننده نمونه استانی سال - 93",
+    "src": "https://razaviyeast.com/Panel/Uploads/1/6/9/f3305314-8ef8-4a65-861d-6de294eb4319.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر صادرکننده نمونه استانی - 92",
+    "src": "https://razaviyeast.com/Panel/Uploads/10/5/7/e5a7127a-c0be-42d6-8bc1-bb6327a2243e.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر صادرکننده نمونه استان - 85",
+    "src": "https://razaviyeast.com/Panel/Uploads/10/2/7/95303916-1da6-4f8f-b00a-d8251c3e0e1c.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر صادرکننده نمونه - 91",
+    "src": "https://razaviyeast.com/Panel/Uploads/9/3/2/e08fc3aa-bc3d-47cf-892e-68ddbd276390.jpg"
+   },
+   {
+    "href": null,
+    "text": "تقدیر نامه تولید کننده برتر تهران",
+    "src": "https://razaviyeast.com/Panel/Uploads/4/9/3/7aae5516-19e9-49f7-8588-c0f9126fa288.jpeg"
+   },
+   {
+    "href": null,
+    "text": "تقدیر نامه اقتصاد مقاومتی",
+    "src": "https://razaviyeast.com/Panel/Uploads/4/2/8/988f517a-05e0-4a2f-956a-16f72b74ddb7.jpg"
+   },
+   {
+    "href": null,
+    "text": "تقدیر نامه رضایت مندی مشتریان",
+    "src": "https://razaviyeast.com/Panel/Uploads/6/5/3/2164702c-1676-46a1-8fc1-398fe315fd71.jpg"
+   },
+   {
+    "href": null,
+    "text": "تقدیرنامه مدیریت مصرف",
+    "src": "https://razaviyeast.com/Panel/Uploads/10/2/2/5768f4af-e763-46b6-9cbf-ed96807991f6.jpg"
+   },
+   {
+    "href": null,
+    "text": "لوح تقدیر خانه صنعت و معدن - 96",
+    "src": "https://razaviyeast.com/Panel/Uploads/4/10/3/b4d0c6b4-9186-4fd2-bbfa-16bce34d6a32.jpg"
+   },
+   {
+    "href": null,
+    "text": "تقدیر نامه سازمان مدیریت و برنامه ریزی - 96",
+    "src": "https://razaviyeast.com/Panel/Uploads/2/10/2/de71d55c-76cc-490a-a505-4f657fee2784.jpg"
+   },
+   {
+    "href": null,
+    "text": "تقدیرنامه قائم مقام محترم",
+    "src": "https://razaviyeast.com/Panel/Uploads/10/3/6/e1f6d6c7-bec6-4b69-85c6-b5a91ce3e1a6.jpg"
+   }
+  ],
+  "looseImgs": [
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/1/10/34a975d3-f90a-4274-be85-182da1fe5715.jpg",
+    "alt": "صادرکننده نمونه استانی 1403"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/1/5/3/d5f94e51-3a65-407f-ab8a-c699b6a2406a.jpg",
+    "alt": "تقدیرنامه هفتمین دوره جایزه ملی تعالی و پیشرفت"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/3/5/9/1a97eb22-d2d5-4da1-9d80-796a83899797.jpg",
+    "alt": "واحد نمونه استاندارد 1402"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/7/9/7e6b715c-fb6c-45cb-9fed-5eb6eeb9f72e.jpg",
+    "alt": "واحد تولیدی برتر سال 1402"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/2/9/2f299456-3041-4ea6-a68e-403ad9b298e6.jpeg",
+    "alt": "تقدیرنامه بنیاد بهره وری موقوفات رضوی 1400"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/1/9/687cb938-0a52-4063-bdb8-1ee42e62e40e.jpeg",
+    "alt": "تقدیرنامه بنیاد بهره وری موقوفات رضوی 1400"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/3/7/2/700290eb-e228-4211-8162-f1533242415f.jpeg",
+    "alt": "صادرکننده نمونه استانی سال 1400(تقدیرنامه بنیاد بهره وری موقوفات)"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/7/9/cb6954e8-195b-44ec-94da-8846979a2aa8.jpeg",
+    "alt": "صادرکننده نمونه استانی سال 1400"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/9/10/2f2c847d-cf44-416c-acd6-fd9b7a24a03c.jpeg",
+    "alt": "صادرکننده نمونه استانی سال 1400"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/4/9/20b6bf1a-1db6-46f4-bda2-81752d47105c.jpeg",
+    "alt": "برند برتر سال 1400"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/8/4/9/8f5d663b-ff20-4c59-9abe-d0bbc5fb096c.jpeg",
+    "alt": "برند برتر سال 1400"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/4/10/7a89c2ce-65d0-4ff9-967c-81b6d48f81f2.jpg",
+    "alt": "لوح تقدیر واحد نمونه سال-97"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/8/7/87d90ad5-f1b7-43f3-b54b-f7b517fd5d85.jpg",
+    "alt": "لوح تقدیر واحد نمونه سال -98"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/6/6/36a4af08-0f75-4984-8645-bb27430862c1.jpg",
+    "alt": "لوح تقدیر واحد نمونه سال-97"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/10/4/4/1b0a3fc4-4f67-43b1-9458-d95224d81db9.jpg",
+    "alt": "لوح تقدیر واحد نمونه سال-96"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/2/9/00ba0583-b873-4c2d-9825-1ab6f865b58a.jpg",
+    "alt": "واحد تولیدی ارتقا یافته-97"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/8/1/3/c50b24bf-283e-48f0-997d-8d00ea67b071.jpg",
+    "alt": "گواهی تعالی-97"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/10/2/687b4776-aaf8-4dec-b7a1-b7e291ea7396.jpg",
+    "alt": "لوح تقدیر برند شایسته تقدیر -98"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/7/4/1/ee92f9c5-1e0b-4994-885b-a26e6dbb5cf3.jpg",
+    "alt": "لوح تقدیر برند برتر سال -96"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/2/4/8e0917ae-0d97-4208-a052-6c1d02c9060e.jpg",
+    "alt": "لوح تقدیر سازمان اقتصادی رضوی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/2/7/442b21e8-1513-4eff-8ad9-edf7a9f2b7e5.jpg",
+    "alt": "لوح تقدیر واحد نمونه صنعتی استانی - 86"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/10/1/8/808c9e05-7ba5-469f-b25b-ca689bf959ee.jpg",
+    "alt": "لوح تقدیر واحد نمونه صنعتی -87"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/3/5/0b8832ba-3898-4f58-85af-b55d855b23b7.jpg",
+    "alt": "لوح تقدیر واحد نمونه صنعتی - 85"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/6/9/7a7acd2f-753f-44b7-8237-0cd13f77400d.jpg",
+    "alt": "لوح تقدیر واحد نمونه صنعت در سلامت نيروي كار - 92"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/8/2/8/575b0216-bfff-4dd2-b3e7-736a3431061b.jpg",
+    "alt": "لوح تقدیر واحد نمونه صنعت در سلامت نيروي كار -91"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/8/5/fa2d122b-3ddc-4794-ae5b-d416807b423a.jpg",
+    "alt": "لوح تقدیر واحد نمونه صادرات -89"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/7/10/71b94eac-be03-4b79-8096-335564849360.jpg",
+    "alt": "لوح تقدیر واحد نمونه بهداشت سال -85"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/7/8/d58a6684-3bf6-44ca-8a85-25d1f2c25024.jpg",
+    "alt": "لوح تقدیر واحد نمونه استان در سال- 93"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/9/2/17673259-e9bc-4838-9e92-3bdc32632c04.jpg",
+    "alt": "لوح تقدیر واحد منتخب مدیریت نظارت بر مواد غذایی - 93"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/3/5/7/cc627fdb-9b16-4bb3-b4a2-d69c7c4a3f8d.jpg",
+    "alt": "گواهينامه ثبت اختراع"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/5/6/b63585c7-2d65-4f32-b60e-5ef2280229bf.jpg",
+    "alt": "لوح سپاس کنگره صنایع غذایی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/4/9/1aeee8c3-9ff3-4b45-ab30-ebbd67706e6c.jpg",
+    "alt": "لوح تقدیر واحد تولیدی نمونه استان -93"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/5/10/7/c9f37d57-e1f4-49e0-a661-262d119823c3.jpg",
+    "alt": "لوح تقدیر واحد برتر ایمنی و سلامت شغلی -89"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/3/3/c1d5b6eb-eccb-4ed5-8c1e-5a03082968ad.jpg",
+    "alt": "لوح تقدیر واحد نمونه صنعتي  اداره صنايع - 87"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/9/1/d49f177f-2748-4e92-b7c1-6d54a38500d7.jpg",
+    "alt": "لوح برند برتر سال -96"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/3/7/5/9ab0849b-c373-4257-a81a-feb7e0f204bf.jpg",
+    "alt": "لوح آی فود 2016"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/8/6/9/601714c4-d7ea-459d-ac62-1e7998db6884.jpg",
+    "alt": "طرح تربیت بهداشتیاران کار"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/1/5/2/3b7bf1af-a303-4f97-bc2f-5ea95452acc0.jpg",
+    "alt": "لوح تقدیر صادرکننده نمونه ملی سال -1394"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/8/9/7/2542bdd4-29f1-4443-9306-88d1608497b3.jpg",
+    "alt": "لوح تقدر صادرکننده نمونه سال -87"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/1/6/9/f3305314-8ef8-4a65-861d-6de294eb4319.jpg",
+    "alt": "لوح تقدیر صادرکننده نمونه استانی سال - 93"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/10/5/7/e5a7127a-c0be-42d6-8bc1-bb6327a2243e.jpg",
+    "alt": "لوح تقدیر صادرکننده نمونه استانی - 92"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/10/2/7/95303916-1da6-4f8f-b00a-d8251c3e0e1c.jpg",
+    "alt": "لوح تقدیر صادرکننده نمونه استان - 85"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/9/3/2/e08fc3aa-bc3d-47cf-892e-68ddbd276390.jpg",
+    "alt": "لوح تقدیر صادرکننده نمونه - 91"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/9/3/7aae5516-19e9-49f7-8588-c0f9126fa288.jpeg",
+    "alt": "تقدیر نامه تولید کننده برتر تهران"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/2/8/988f517a-05e0-4a2f-956a-16f72b74ddb7.jpg",
+    "alt": "تقدیر نامه اقتصاد مقاومتی"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/6/5/3/2164702c-1676-46a1-8fc1-398fe315fd71.jpg",
+    "alt": "تقدیر نامه رضایت مندی مشتریان"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/10/2/2/5768f4af-e763-46b6-9cbf-ed96807991f6.jpg",
+    "alt": "تقدیرنامه مدیریت مصرف"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/4/10/3/b4d0c6b4-9186-4fd2-bbfa-16bce34d6a32.jpg",
+    "alt": "لوح تقدیر خانه صنعت و معدن - 96"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/2/10/2/de71d55c-76cc-490a-a505-4f657fee2784.jpg",
+    "alt": "تقدیر نامه سازمان مدیریت و برنامه ریزی - 96"
+   },
+   {
+    "src": "https://razaviyeast.com/Panel/Uploads/10/3/6/e1f6d6c7-bec6-4b69-85c6-b5a91ce3e1a6.jpg",
+    "alt": "تقدیرنامه قائم مقام محترم"
+   }
+  ]
+ }
+}
