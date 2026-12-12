@@ -30,7 +30,7 @@ fi
 cd "$FRONTEND"
 if [ ! -d node_modules ]; then
   echo "Installing frontend dependencies..." > "$LOGS/frontend_install.log"
-  npm ci >> "$LOGS/frontend_install.log" 2>&1
+  npm ci --loglevel=error >> "$LOGS/frontend_install.log" 2>&1
 fi
 echo "Starting frontend on http://localhost:3000/fa" >> "$LOGS/frontend.log" 2>&1
 npm start -- --port 3000 --host 0.0.0.0 >> "$LOGS/frontend.log" 2>&1 &

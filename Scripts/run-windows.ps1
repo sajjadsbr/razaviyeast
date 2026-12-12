@@ -32,7 +32,7 @@ else {
 Push-Location $frontend
 if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
     Write-Host "Installing frontend dependencies..." -ForegroundColor Cyan
-    npm ci > "$logs\frontend_install.log" 2>&1
+    npm ci --loglevel=error > "$logs\frontend_install.log" 2>&1
 }
 Pop-Location
 
