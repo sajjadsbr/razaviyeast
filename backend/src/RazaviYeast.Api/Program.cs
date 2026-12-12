@@ -1,5 +1,4 @@
 using System.Threading.RateLimiting;
-using Microsoft.OpenApi.Models;
 using RazaviYeast.Application.Abstractions;
 using RazaviYeast.Application.Products;
 using RazaviYeast.Infrastructure;
@@ -46,43 +45,6 @@ builder.WebHost.ConfigureKestrel(options =>
     options.AddServerHeader = false;
 });
 
-// Add Swagger with authorization
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = swaggerTitle,
-        Version = swaggerVersion,
-        Description = builder.Configuration.GetSection("Swagger:Description").Get<string>() ?? "API documentation"
-    });
-
-    // Add Bearer token authorization
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
-        Name = "Authorization",
-        In = ParameterLocation.Header,
-        Type = SecuritySchemeType.ApiKey,
-        Scheme = "Bearer"
-    });
-
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            new string[] { }
-        }
-    });
-});
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
@@ -108,16 +70,8 @@ app.Use(async (context, next) =>
 app.UseCors();
 app.UseRateLimiter();
 
-// Swagger UI (only in Development)
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "{swaggerTitle} {swaggerVersion}");
-        options.RoutePrefix = "swagger";
-    });
-}
+// OpenAPI (built-in for .NET 10)
+app.MapOpenApi();
 
 app.MapHealthChecks("/health");
 app.MapGet("/health/live", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
