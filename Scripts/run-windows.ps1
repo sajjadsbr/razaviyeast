@@ -58,7 +58,8 @@ else {
 }
 
 Push-Location $frontend
-if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
+$ngCmd = Join-Path $frontend 'node_modules\.bin\ng.cmd'
+if (-not (Test-Path (Join-Path $frontend 'node_modules')) -or -not (Test-Path $ngCmd)) {
     Write-Host "Installing frontend dependencies..." -ForegroundColor Cyan
     npm ci --loglevel=error > "$logs\frontend_install.log" 2>&1
     if ($LASTEXITCODE -ne 0) {

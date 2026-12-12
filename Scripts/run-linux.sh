@@ -28,7 +28,7 @@ if [ -f "$ROOT/backend/src/RazaviYeast.Api/appsettings.json" ]; then
 fi
 
 cd "$FRONTEND"
-if [ ! -d node_modules ]; then
+if [ ! -d node_modules ] || [ ! -f node_modules/.bin/ng ]; then
   echo "Installing frontend dependencies..." > "$LOGS/frontend_install.log"
   npm ci --loglevel=error >> "$LOGS/frontend_install.log" 2>&1
 fi
