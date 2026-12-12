@@ -33,7 +33,11 @@ if [ ! -d node_modules ]; then
   npm ci --loglevel=error >> "$LOGS/frontend_install.log" 2>&1
 fi
 echo "Starting frontend on http://localhost:3000/fa" >> "$LOGS/frontend.log" 2>&1
-npx ng serve --port 3000 --host 0.0.0.0 >> "$LOGS/frontend.log" 2>&1 &
+if [ ! -f "$FRONTEND/node_modules/.bin/ng" ]; then
+  echo "ERROR: Angular CLI not found. Run npm ci first." >&2
+  exit 1
+fi
+"$FRONTEND/node_modules/.bin/ng" serve --port 3000 --host 0.0.0.0 >> "$LOGS/frontend.log" 2>&1 &
 WEB_PID=$!
 
 API_PID=""

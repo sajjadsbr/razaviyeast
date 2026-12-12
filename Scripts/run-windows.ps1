@@ -72,7 +72,13 @@ if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
 Pop-Location
 
 Write-Host "Starting frontend on http://localhost:3000" -ForegroundColor Green
-$web = Start-Process -FilePath 'npx.cmd' -ArgumentList 'ng serve --port 3000 --host 0.0.0.0' -WorkingDirectory $frontend -PassThru -NoNewWindow -RedirectStandardOutput "$logs\frontend.log" -RedirectStandardError "$logs\frontend_error.log"
+$ngCmd = Join-Path $frontend 'node_modules\.bin\ng.cmd'
+if (-not (Test-Path $ngCmd)) {
+    Write-Host "ERROR: Angular CLI not found at $ngCmd. Run npm ci first." -ForegroundColor Red
+    Read-Host "Press Enter to exit"
+    exit 1
+}
+$web = Start-Process -FilePath $ngCmd -ArgumentList 'serve --port 3000 --host 0.0.0.0' -WorkingDirectory $frontend -PassThru -NoNewWindow -RedirectStandardOutput "$logs\frontend.log" -RedirectStandardError "$logs\frontend_error.log"
 
 if (-not $web) {
     Write-Host "ERROR: Failed to start frontend." -ForegroundColor Red
