@@ -1,5 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, afterNextRender, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import {
+  currentJalaliYear,
+  toPersianDigits,
+  todayJalali,
+} from '../../core/date/jalali';
 import {
   COMPANY,
   PRODUCT_CATEGORIES,
@@ -21,6 +26,17 @@ export class SiteFooter {
   readonly href = href;
 
   readonly usefulLinks = USEFUL_LINKS;
+
+  // Filled on the client only, so the prerendered page never shows a stale date.
+  readonly today = signal<string | null>(null);
+  readonly jalaliYear = signal<string | null>(null);
+
+  constructor() {
+    afterNextRender(() => {
+      this.today.set(todayJalali());
+      this.jalaliYear.set(toPersianDigits(currentJalaliYear()));
+    });
+  }
 
   readonly quickLinks = [
     { label: 'خانه', path: '/' },

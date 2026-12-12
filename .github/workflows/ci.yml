@@ -2,13 +2,20 @@ name: CI
 
 on:
   push:
-    branches: ["main", "freebuff/**"]
+    branches: ["main", "feature/**"]
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   frontend:
-    name: Frontend build
+    name: Frontend build and tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -25,14 +32,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build (SSR + prerender)
+      # TreatWarningsAsErrors lives in tsconfig.json; a type warning fails here.
+      - name: Build (SSR + prerender, warnings are errors)
         run: npm run build
 
-      - name: Unit tests
+      - name: Unit and component tests
         run: npm test -- --watch=false
 
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
   backend:
-    name: Backend build
+    name: Backend build and tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,11 +55,12 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      # TreatWarningsAsErrors and NuGet audit live in Directory.Build.props.
       - name: Restore
-        run: dotnet restore RazaviYeast.sln
+        run: dotnet restore RazaviYeast.slnx
 
-      - name: Build
-        run: dotnet build RazaviYeast.sln --no-restore -c Release
+      - name: Build (warnings are errors)
+        run: dotnet build RazaviYeast.slnx --no-restore -c Release
 
-      - name: Test
-        run: dotnet test RazaviYeast.sln --no-build -c Release --verbosity normal
+      - name: Test (unit, architecture, integration)
+        run: dotnet test RazaviYeast.slnx --no-build -c Release --verbosity normal

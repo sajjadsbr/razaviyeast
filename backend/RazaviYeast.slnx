@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/tests/">
+    <Project Path="tests/RazaviYeast.Tests/RazaviYeast.Tests.csproj" />
+  </Folder>
+  <Project Path="src/RazaviYeast.Api/RazaviYeast.Api.csproj" />
+  <Project Path="src/RazaviYeast.Application/RazaviYeast.Application.csproj" />
+  <Project Path="src/RazaviYeast.Domain/RazaviYeast.Domain.csproj" />
+  <Project Path="src/RazaviYeast.Infrastructure/RazaviYeast.Infrastructure.csproj" />
+</Solution>

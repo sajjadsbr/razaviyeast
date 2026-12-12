@@ -19,6 +19,20 @@ public interface ICommandHandler<in TCommand, TResponse>
     Task<TResponse> HandleAsync(TCommand command, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// Non-generic bridge used by the dispatcher so it can resolve handlers from DI
+/// without reflection on members and without <c>dynamic</c>.
+/// </summary>
+public interface IQueryHandlerUntyped
+{
+    Task<object?> ExecuteAsync(object query, CancellationToken cancellationToken);
+}
+
+public interface ICommandHandlerUntyped
+{
+    Task<object?> ExecuteAsync(object command, CancellationToken cancellationToken);
+}
+
 /// <summary>Resolves the handler for a query or command at run time.</summary>
 public interface ICqrsDispatcher
 {

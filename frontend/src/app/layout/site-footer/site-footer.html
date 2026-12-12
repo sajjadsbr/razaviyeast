@@ -79,7 +79,15 @@
   </div>
 
   <div class="shell foot__bottom">
-    <p>کلیه حقوق مادی و معنوی این وب‌سایت متعلق به شرکت خمیرمایه رضوی است.</p>
+    <p>
+      @if (jalaliYear()) {
+        <span>© {{ jalaliYear() }} </span>
+      }
+      کلیه حقوق مادی و معنوی این وب‌سایت متعلق به شرکت خمیرمایه رضوی است.
+    </p>
+    @if (today()) {
+      <p class="foot__today">امروز: {{ today() }}</p>
+    }
     <nav class="foot__legal" aria-label="لینک‌های حقوقی">
       <a [routerLink]="href('/privacy')">حریم خصوصی</a>
       <a [routerLink]="href('/terms')">شرایط استفاده</a>

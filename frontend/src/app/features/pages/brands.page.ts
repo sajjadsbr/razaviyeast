@@ -1,5 +1,5 @@
-import { Component, input, computed, inject } from '@angular/core';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { PageHead, Crumb } from '../../shared/page-head';
 import { BRANDS } from '../../core/content/site-content';
 

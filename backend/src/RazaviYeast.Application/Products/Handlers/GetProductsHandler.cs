@@ -1,26 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using RazaviYeast.Application.Abstractions;
-using RazaviYeast.Application.Products;
 
 namespace RazaviYeast.Application.Products.Handlers;
 
-public class GetProductsHandler : IQueryHandler<GetProductsQuery, IReadOnlyList<ProductSummaryDto>>
+public sealed class GetProductsHandler(IApplicationDbContext db)
+    : IQueryHandler<GetProductsQuery, IReadOnlyList<ProductSummaryDto>>,
+      IQueryHandlerUntyped
 {
     private const string Language = "fa";
-    private readonly IApplicationDbContext _db;
-
-    public GetProductsHandler(IApplicationDbContext db) => _db = db;
 
     public async Task<IReadOnlyList<ProductSummaryDto>> HandleAsync(
         GetProductsQuery query,
         CancellationToken cancellationToken)
     {
-        var products = _db.Products
+        ArgumentNullException.ThrowIfNull(query);
+
+        var products = db.Products
             .AsNoTracking()
-            .Where(product => product.IsPublished && !product.IsDeleted);
+            .Where(product => product.IsPublished);
 
         if (!string.IsNullOrWhiteSpace(query.Category) &&
-            Enum.TryParse<Domain.Products.ProductCategory>(query.Category, ignoreCase: true, out var category))
+            Enum.TryParse<Domain.Products.ProductCategory>(query.Category, true, out var category))
         {
             products = products.Where(product => product.Category == category);
         }
@@ -35,32 +35,47 @@ public class GetProductsHandler : IQueryHandler<GetProductsQuery, IReadOnlyList<
 
         return await products
             .OrderBy(product => product.SortOrder)
+            .ThenBy(product => product.Id)
             .Select(product => new ProductSummaryDto(
                 product.Slug,
-                product.Translations.Where(t => t.LanguageCode == Language).Select(t => t.Name).FirstOrDefault() ?? product.Slug,
+                product.Translations
+                    .Where(translation => translation.LanguageCode == Language)
+                    .Select(translation => translation.Name)
+                    .FirstOrDefault() ?? product.Slug,
                 product.Brand,
                 product.Category,
                 product.Package,
                 product.ImagePath))
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
     }
+
+    Task<object?> IQueryHandlerUntyped.ExecuteAsync(object query, CancellationToken cancellationToken)
+        => ExecuteCoreAsync((GetProductsQuery)query, cancellationToken);
+
+    private async Task<object?> ExecuteCoreAsync(GetProductsQuery query, CancellationToken cancellationToken)
+        => await HandleAsync(query, cancellationToken).ConfigureAwait(false);
 }
 
-public class GetProductBySlugHandler : IQueryHandler<GetProductBySlugQuery, ProductDetailDto?>
+public sealed class GetProductBySlugHandler(IApplicationDbContext db)
+    : IQueryHandler<GetProductBySlugQuery, ProductDetailDto?>,
+      IQueryHandlerUntyped
 {
     private const string Language = "fa";
-    private readonly IApplicationDbContext _db;
-
-    public GetProductBySlugHandler(IApplicationDbContext db) => _db = db;
 
     public Task<ProductDetailDto?> HandleAsync(GetProductBySlugQuery query, CancellationToken cancellationToken)
     {
-        return _db.Products
+        ArgumentNullException.ThrowIfNull(query);
+
+        return db.Products
             .AsNoTracking()
-            .Where(product => product.Slug == query.Slug && product.IsPublished && !product.IsDeleted)
+            .Where(product => product.Slug == query.Slug && product.IsPublished)
             .Select(product => new ProductDetailDto(
                 product.Slug,
-                product.Translations.Where(t => t.LanguageCode == Language).Select(t => t.Name).FirstOrDefault() ?? product.Slug,
+                product.Translations
+                    .Where(translation => translation.LanguageCode == Language)
+                    .Select(translation => translation.Name)
+                    .FirstOrDefault() ?? product.Slug,
                 product.Brand,
                 product.Category,
                 product.Package,
@@ -69,8 +84,20 @@ public class GetProductBySlugHandler : IQueryHandler<GetProductBySlugQuery, Prod
                 product.Dosage,
                 product.Code,
                 product.ImagePath,
-                product.Translations.Where(t => t.LanguageCode == Language).Select(t => t.Summary).FirstOrDefault() ?? string.Empty,
-                product.Translations.Where(t => t.LanguageCode == Language).Select(t => t.Description).FirstOrDefault()))
+                product.Translations
+                    .Where(translation => translation.LanguageCode == Language)
+                    .Select(translation => translation.Summary)
+                    .FirstOrDefault() ?? string.Empty,
+                product.Translations
+                    .Where(translation => translation.LanguageCode == Language)
+                    .Select(translation => translation.Description)
+                    .FirstOrDefault()))
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    Task<object?> IQueryHandlerUntyped.ExecuteAsync(object query, CancellationToken cancellationToken)
+        => ExecuteCoreAsync((GetProductBySlugQuery)query, cancellationToken);
+
+    private async Task<object?> ExecuteCoreAsync(GetProductBySlugQuery query, CancellationToken cancellationToken)
+        => await HandleAsync(query, cancellationToken).ConfigureAwait(false);
 }

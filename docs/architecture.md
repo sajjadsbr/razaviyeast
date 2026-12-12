@@ -11,6 +11,7 @@
 - **فرانت‌اند:** Angular 22، کامپوننت‌های standalone، lazy loading، SSR با پرسازی صفحه‌های
   ثابت و محصولات برای SEO.
 - **بک‌اند:** .NET 10، Clean Architecture سبک، CQRS با dispatcher اختصاصی.
+- **فرمت سولوشن:** `backend/RazaviYeast.slnx` (فرمت XML جدید دات‌نت؛ `.sln` قدیمی حذف شد).
 - **دیتابیس:** SQL Server، مدل رابطه‌ای نرمال، جدول ترجمه جدا برای هر موجودیت محتوایی.
 
 ## لایه‌ها
@@ -20,6 +21,7 @@ RazaviYeast.Domain          موجودیت‌ها و قواعد ذاتی (بدو
 RazaviYeast.Application     Query/Command، DTO، قرارداد دیتابیس
 RazaviYeast.Infrastructure  EF Core، DbContext، ثبت سرویس‌ها
 RazaviYeast.Api             Minimal API، CORS، هدرهای امنیتی، OpenAPI
+RazaviYeast.Tests           تست واحد، معماری و یکپارچگی (فقط تست)
 ```
 
 قاعده وابستگی: `Api → Infrastructure → Application → Domain`. هیچ لایه‌ای به Api وابسته نیست.
@@ -28,8 +30,9 @@ RazaviYeast.Api             Minimal API، CORS، هدرهای امنیتی، Ope
 
 - خواندن: `IQuery<T>` و `IQueryHandler<TQuery,TResponse>`.
 - نوشتن: `ICommand<T>` و `ICommandHandler<TCommand,TResponse>`.
-- `ICqrsDispatcher` نوع هندلر را از DI پیدا می‌کند. نقطه واحد تغییر در صورت مهاجرت به
-  dispatcher تولیدشده با source generator.
+- `ICqrsDispatcher` نوع هندلر را از DI پیدا می‌کند و نتیجه را بدون `dynamic` بازمی‌گرداند؛
+  هر هندلر تایپ‌دار رابط غیرعمومی `IQueryHandlerUntyped` را هم پیاده می‌کند. پس رزولوشن
+  بدون binder و بدون reflection روی اعضا انجام می‌شود.
 - کوئری‌ها با `AsNoTracking` اجرا می‌شوند تا بار read سبک بماند.
 
 نمونه پیاده‌سازی‌شده: `GetProductsQuery` و `GetProductBySlugQuery`.
@@ -68,21 +71,55 @@ Modular Monolith، بدون میکروسرویس. مرزها بر اساس دا�
 
 ## امنیت
 
-مواردی که در اسکلت پیاده شده‌اند:
+مواردی که پیاده شده‌اند:
 
 - رشته اتصال فقط از محیط خوانده می‌شود؛ مقدار پیش‌فرض خالی است.
-- CORS با فهرست مبداهای مجاز از تنظیمات.
-- هدرهای `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`.
-- `UseHsts` و `UseHttpsRedirection`.
+- CORS با فهرست مبداهای مجاز از تنظیمات و فقط متدهای `GET`/`POST`.
+- هدرهای `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, `Cross-Origin-Opener-Policy` و CSP.
+- `UseHsts` و `UseHttpsRedirection` در API؛ هدر `x-powered-by` خاموش است.
+- Rate limiting: ۱۲۰ درخواست در دقیقه برای هر IP روی API عمومی (`429` پس از آن).
+- سقف حجم بدنه درخواست ۱۰ مگابایت و بستن هدر سرور.
 - خطاها با `AddProblemDetails` بدون افشای stack trace.
+- در فرانت‌اند: CSP، `nosniff`، `frame-ancestors 'none'` و کش امن فایل‌های استاتیک در `server.ts`.
+- بسته‌های NuGet با آسیب‌پذیری شناخته‌شده به‌روز شدند (EF Core و OpenAPI روی 10.0.16).
 
 موارد مرحله بعد:
 
-- ASP.NET Identity با هش استاندارد رمز، قفل حساب و rate limiting.
+- ASP.NET Identity با هش استاندارد رمز، قفل حساب و captcha در ورود.
 - مجوز مبتنی بر permission در همه endpointها، نه فقط پنهان‌کردن دکمه در UI.
-- کپچا در ورود، ثبت‌نام و فراموشی رمز.
 - اعتبارسنجی نوع فایل و حجم در آپلود، نام‌گذاری امن، جلوگیری از path traversal.
+- CSP با nonce در فرانت‌اند پس از تنظیم reverse proxy.
 - Audit log برای تغییرات مدیریتی و مشاهده فرم‌ها.
+
+## کیفیت کد و تست
+
+هیچ هشداری در ساخت مجاز نیست:
+
+- بک‌اند: `TreatWarningsAsErrors`، `AnalysisLevel=latest-recommended`، `EnforceCodeStyleInBuild`
+  و NuGet audit به‌عنوان خطا در `backend/Directory.Build.props`.
+- فرانت‌اند: `strict`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns` و
+  `strictTemplates` در `frontend/tsconfig.json`.
+
+انواع تست:
+
+| نوع | محل | پوشش |
+| --- | --- | --- |
+| واحد (بک‌اند) | `tests/.../Unit` | فیلتر، جست‌وجو، ترتیب، محصول منتشرنشده، خطای ورودی |
+| واحد (فرانت‌اند) | `core/date/jalali.spec.ts` | تبدیل تاریخ، ارقام فارسی، منطقه زمانی تهران |
+| کامپوننت | `features/**/*.spec.ts` | فهرست محصولات، فیلتر دسته و جست‌وجو، حالت خالی، صفحه‌بندی اخبار |
+| قرارداد محتوا | `core/content/site-content.spec.ts` | اسلاگ یکتا، تصویر موجود، شعار و نماد |
+| معماری | `tests/.../Architecture` | جهت وابستگی لایه‌ها و نبود EF Core در Domain |
+| یکپارچگی API | `tests/.../Integration` | `/health`، هدرهای امنیتی، فهرست و جزئیات محصول، `404` |
+
+## تقویم
+
+همه تاریخ‌های سایت شمسی است. `core/date/jalali.ts` تنها مرجع تبدیل و قالب‌بندی است:
+
+- `toJalali`, `formatJalali`, `todayJalali`, `currentJalaliYear`, `toPersianDigits`
+- منطقه زمانی `Asia/Tehran` و ارقام فارسی؛ تاریخ میلادی در رابط کاربری نمایش داده نمی‌شود.
+- تاریخ امروز در فوتر فقط سمت مرورگر پر می‌شود (با `afterNextRender`) تا خروجی
+  پرسازی‌شده تاریخ کهنه نداشته باشد.
 
 ## SEO
 
@@ -103,9 +140,9 @@ Windows Server + IIS + SQL Server + HTTPS:
 
 ## وضعیت ساخت
 
-- بک‌اند با .NET SDK 10.0.405 در حالت Release بدون خطا ساخته می‌شود.
-- فرانت‌اند با Angular 22 ساخته می‌شود و ۵۷ مسیر را پیش‌ساخته می‌کند.
-- تست واحد محتوای سایت (۸ تست) اجرا و قبول می‌شود.
+- بک‌اند: `dotnet build RazaviYeast.slnx -c Release` بدون هیچ اخطار (اخطار = خطا).
+- تست بک‌اند: ۱۹ تست (واحد، معماری، یکپارچگی API) قبول.
+- فرانت‌اند: ساخت با ۵۷ مسیر پیش‌ساخته و ۲۴ تست قبول.
 
 ## آنچه هنوز انجام نشده است
 

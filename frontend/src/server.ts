@@ -12,24 +12,62 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+// The framework version is not useful to visitors, so keep it out of responses.
+app.disable('x-powered-by');
 
 /**
- * Serve static files from /browser
+ * Security headers for the public site.
+ * A nonce based CSP is the next step when the reverse proxy supports it; until
+ * then Angular's inline hydration state needs 'unsafe-inline' for scripts.
  */
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join('; '),
+  );
+  next();
+});
+
+/** Liveness probe for the container or reverse proxy. */
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
+
+/**
+ * Serve static files from /browser.
+ * Files under /media never change name, so they get a short cache and a
+ * revalidation; the hashed build output gets an immutable cache.
+ */
+app.use(
+  '/media',
+  express.static(join(browserDistFolder, 'media'), {
+    maxAge: '7d',
+    immutable: false,
+    index: false,
+    redirect: false,
+  }),
+);
+
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
+    immutable: true,
     index: false,
     redirect: false,
   }),
