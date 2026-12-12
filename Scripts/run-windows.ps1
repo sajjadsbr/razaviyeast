@@ -19,14 +19,14 @@ if (Test-Path $appsettings) {
     $connString = (Get-Content $appsettings | ConvertFrom-Json).ConnectionStrings.Default
     if ($connString) {
         $env:ConnectionStrings__Default = $connString
-        Write-Host "ConnectionStrings__Default read from appsettings.json" -ForegroundColor Green | Out-File "$logs\env.log" -Encoding utf8
+        "ConnectionStrings__Default read from appsettings.json" | Out-File "$logs\env.log" -Encoding utf8
     }
     else {
-        Write-Host "ConnectionStrings__Default not found in appsettings.json" -ForegroundColor Yellow | Out-File "$logs\env.log" -Encoding utf8
+        "ConnectionStrings__Default not found in appsettings.json" | Out-File "$logs\env.log" -Encoding utf8
     }
 }
 else {
-    Write-Host "appsettings.json not found" -ForegroundColor Red | Out-File "$logs\env.log" -Encoding utf8
+    "appsettings.json not found" | Out-File "$logs\env.log" -Encoding utf8
 }
 
 Push-Location $frontend
@@ -36,20 +36,18 @@ if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
 }
 Pop-Location
 
-Write-Host "Starting frontend on http://localhost:3000/fa" -ForegroundColor Green
-$web = Start-Process -FilePath 'npx.cmd' -ArgumentList 'ng serve --port 3000 --host 0.0.0.0 --allowed-hosts localhost,127.0.0.1' -PassThru -NoNewWindow > "$logs\frontend.log" 2>&1
-Pop-Location
+Write-Host "Starting frontend on http://localhost:3000" -ForegroundColor Green
+$web = Start-Process -FilePath 'npm.cmd' -ArgumentList 'start -- --port 3000 --host 0.0.0.0' -WorkingDirectory $frontend -PassThru -NoNewWindow -RedirectStandardOutput "$logs\frontend.log" -RedirectStandardError "$logs\frontend_error.log"
 
 $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
-if ($dotnet -and (Test-Path (Join-Path $backend 'RazaviYeast.sln'))) {
+$api = $null
+if ($dotnet -and (Test-Path (Join-Path $backend 'RazaviYeast.slnx'))) {
     if (-not $env:ConnectionStrings__Default) {
-        Write-Host "ConnectionStrings__Default not set; backend will not run." -ForegroundColor Yellow | Out-File "$logs\api.log" -Encoding utf8
+        "ConnectionStrings__Default not set; backend will not run." | Out-File "$logs\api.log" -Encoding utf8
     }
     else {
-        Push-Location $backend
         Write-Host "Starting API on http://localhost:5080" -ForegroundColor Green
-        $api = Start-Process -FilePath 'dotnet' -ArgumentList 'run --project src/RazaviYeast.Api --urls http://localhost:5080' -PassThru -NoNewWindow > "$logs\api.log" 2>&1
-        Pop-Location
+        $api = Start-Process -FilePath 'dotnet' -ArgumentList 'run --project src/RazaviYeast.Api --urls http://localhost:5080' -WorkingDirectory $backend -PassThru -NoNewWindow -RedirectStandardOutput "$logs\api.log" -RedirectStandardError "$logs\api_error.log"
     }
 }
 
@@ -58,5 +56,6 @@ try {
     Wait-Process -Id $web.Id
 }
 finally {
+    if ($web -and -not $web.HasExited) { Stop-Process -Id $web.Id -ErrorAction SilentlyContinue }
     if ($api -and -not $api.HasExited) { Stop-Process -Id $api.Id -ErrorAction SilentlyContinue }
 }

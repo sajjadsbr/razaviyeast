@@ -33,11 +33,11 @@ if [ ! -d node_modules ]; then
   npm ci >> "$LOGS/frontend_install.log" 2>&1
 fi
 echo "Starting frontend on http://localhost:3000/fa" >> "$LOGS/frontend.log" 2>&1
-npm start -- --port 3000 --host 0.0.0.0 --allowed-hosts localhost,127.0.0.1 >> "$LOGS/frontend.log" 2>&1 &
+npm start -- --port 3000 --host 0.0.0.0 >> "$LOGS/frontend.log" 2>&1 &
 WEB_PID=$!
 
 API_PID=""
-if command -v dotnet >/dev/null 2>&1 && [ -f "$BACKEND/RazaviYeast.sln" ]; then
+if command -v dotnet >/dev/null 2>&1 && [ -f "$BACKEND/RazaviYeast.slnx" ]; then
   if [ -n "${ConnectionStrings__Default:-}" ]; then
     echo "Starting API on http://localhost:5080" >> "$LOGS/api.log" 2>&1
     (cd "$BACKEND" && dotnet run --project src/RazaviYeast.Api --urls http://localhost:5080) >> "$LOGS/api.log" 2>&1 &
