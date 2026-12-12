@@ -1,0 +1,145 @@
+<div class="utility">
+  <div class="shell utility__row">
+    <div class="utility__side">
+      <a class="utility__item" href="tel:+985146126622">{{ company.contact.factoryPhone }}</a>
+      <a class="utility__item" [href]="'mailto:' + company.contact.email">{{
+        company.contact.email
+      }}</a>
+    </div>
+
+    <div class="utility__side utility__side--end">
+      <a class="utility__stock" [routerLink]="href('/stock')">
+        <span class="utility__stock-dot" aria-hidden="true"></span>
+        خمیرمایه رضوی در بورس
+        <span class="utility__symbol">{{ company.symbol }}</span>
+      </a>
+      <nav class="langs" aria-label="انتخاب زبان">
+        @for (locale of locales; track locale.code) {
+          <a
+            class="langs__item"
+            [class.langs__item--active]="locale.code === 'fa'"
+            [routerLink]="'/' + locale.code"
+          >
+            {{ locale.label }}
+          </a>
+        }
+      </nav>
+      <button
+        type="button"
+        class="utility__search"
+        (click)="toggleSearch()"
+        [attr.aria-expanded]="searchOpen()"
+        aria-controls="site-search"
+      >
+        جست‌وجو
+        <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14">
+          <circle cx="8.6" cy="8.6" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M13 13l4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  @if (searchOpen()) {
+    <form id="site-search" class="searchbar" (submit)="submitSearch($event)">
+      <div class="shell searchbar__row">
+        <label class="sr-only" for="site-search-input">جست‌وجو در محصولات و محتوای سایت</label>
+        <input
+          id="site-search-input"
+          name="q"
+          type="search"
+          placeholder="نام محصول یا واژه مورد نظر را بنویسید"
+          autocomplete="off"
+        />
+        <button class="btn btn--gold" type="submit">جست‌وجو</button>
+      </div>
+    </form>
+  }
+</div>
+
+<div class="brandbar">
+  <div class="shell brandbar__row">
+    <a class="brand" [routerLink]="href('/')" aria-label="خمیرمایه رضوی، صفحه اصلی">
+      <img src="media/logo.png" alt="شرکت خمیرمایه رضوی" width="146" height="92" />
+    </a>
+
+    <nav class="nav" aria-label="منوی اصلی">
+      <ul class="nav__list">
+        @for (item of nav; track item.label) {
+          <li class="nav__item" [class.nav__item--open]="openMenu() === item.label">
+            @if (item.children) {
+              <button
+                type="button"
+                class="nav__link nav__link--toggle"
+                (click)="toggleMenu(item.label)"
+                [attr.aria-expanded]="openMenu() === item.label"
+              >
+                {{ item.label }}
+                <svg viewBox="0 0 12 8" aria-hidden="true" width="10" height="7">
+                  <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </button>
+              <ul class="nav__panel">
+                @for (child of item.children; track child.label) {
+                  <li>
+                    <a [routerLink]="href(child.path ?? '/')">{{ child.label }}</a>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <a class="nav__link" [routerLink]="href(item.path)">{{ item.label }}</a>
+            }
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="burger"
+      (click)="toggleMobile()"
+      [attr.aria-expanded]="mobileOpen()"
+      aria-controls="mobile-nav"
+      aria-label="منو"
+    >
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</div>
+
+@if (mobileOpen()) {
+  <div class="mobile" id="mobile-nav">
+    <ul class="mobile__list">
+      @for (item of nav; track item.label) {
+        <li class="mobile__item">
+          @if (item.children) {
+            <button
+              type="button"
+              class="mobile__link mobile__link--toggle"
+              (click)="toggleMobileGroup(item.label)"
+              [attr.aria-expanded]="mobileGroup() === item.label"
+            >
+              {{ item.label }}
+              <span aria-hidden="true">{{ mobileGroup() === item.label ? '−' : '+' }}</span>
+            </button>
+            @if (mobileGroup() === item.label) {
+              <ul class="mobile__sub">
+                @for (child of item.children; track child.label) {
+                  <li>
+                    <a [routerLink]="href(child.path ?? '/')" (click)="mobileOpen.set(false)">{{
+                      child.label
+                    }}</a>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <a class="mobile__link" [routerLink]="href(item.path)" (click)="mobileOpen.set(false)">{{
+              item.label
+            }}</a>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+}

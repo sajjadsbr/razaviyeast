@@ -1,0 +1,21 @@
+# Node / Angular
+node_modules/
+dist/
+.angular/
+*.log
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Local only
+media-src/
+preview/
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "freebuff/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (SSR + prerender)
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test -- --watch=false
+
+  backend:
+    name: Backend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore RazaviYeast.sln
+
+      - name: Build
+        run: dotnet build RazaviYeast.sln --no-restore -c Release
+
+      - name: Test
+        run: dotnet test RazaviYeast.sln --no-build -c Release --verbosity normal

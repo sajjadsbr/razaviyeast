@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>RazaviYeast.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RazaviYeast.Infrastructure\RazaviYeast.Infrastructure.csproj" />
+    <ProjectReference Include="..\RazaviYeast.Application\RazaviYeast.Application.csproj" />
+  </ItemGroup>
+</Project>
