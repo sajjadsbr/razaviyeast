@@ -1,7 +1,7 @@
 /**
- * Real content for razaviyeast.com.
- * Every text block here is taken from the current public site or from the
- * client brief. Do not add numbers, dates or claims that are not in the source.
+ * Real content for razaviyeast.com (checked December 2026).
+ * Text, names, products, dates and photo paths come from the live site.
+ * Do not add numbers or claims that are not in the source.
  */
 
 export type LocaleCode = 'fa' | 'en' | 'ar' | 'ru';
@@ -65,7 +65,7 @@ export const PRODUCTS: Product[] = [
       'خمیرمایه خشک برای مصارف خانگی و کارگاهی، در بسته ۵۰۰ گرمی با ماندگاری دو سال.',
     description:
       'خمیر مایه را در محیط خشک و خنک (زیر ۲۰ درجه سانتی‌گراد) نگهداری کنید. پس از هر بار مصرف، هوای داخل کیسه را خالی و درب آن را محکم ببندید و در محل دور از گرما و رطوبت نگهداری فرمایید. در صورت باز نشدن بسته و نگهداری مناسب، خمیر مایه خشک تا ۲ سال قابلیت مصرف دارد.',
-    image: 'media/pouch-green.webp',
+    image: 'media/products/khoshk-500-razavi.webp',
     featured: true,
     status: 'available',
   },
@@ -80,7 +80,7 @@ export const PRODUCTS: Product[] = [
     summary: 'بسته ۴۵۰ گرمی خمیرمایه خشک رضوی برای نانوایی‌ها و کارگاه‌های پخت.',
     description:
       'خمیر مایه را در محیط خشک و خنک (زیر ۲۰ درجه سانتی‌گراد) نگهداری کنید. پس از هر بار مصرف، هوای داخل کیسه را خالی و درب آن را محکم ببندید. در صورت باز نشدن بسته و نگهداری مناسب، تا ۲ سال قابلیت مصرف دارد.',
-    image: 'media/pouch-green.webp',
+    image: 'media/products/khoshk-450-razavi.webp',
     featured: true,
     status: 'available',
   },
@@ -96,7 +96,7 @@ export const PRODUCTS: Product[] = [
       'خمیرمایه خشک عالیمایه در بسته ۵۰۰ گرمی، با همان شرایط نگهداری محصولات خشک رضوی.',
     description:
       'خمیر مایه را در محیط خشک و خنک (زیر ۲۰ درجه سانتی‌گراد) نگهداری کنید. پس از هر بار مصرف، هوای داخل کیسه را خالی و درب آن را محکم ببندید. در صورت باز نشدن بسته و نگهداری مناسب، تا ۲ سال قابلیت مصرف دارد.',
-    image: 'media/pouch-gold.webp',
+    image: 'media/products/khoshk-500-alimaye.webp',
     featured: true,
     status: 'available',
   },
@@ -109,7 +109,7 @@ export const PRODUCTS: Product[] = [
     shelfLife: 'تا ۲ سال در صورت باز نشدن بسته',
     storage: 'محیط خشک و خنک، زیر ۲۰ درجه سانتی‌گراد',
     summary: 'بسته ۴۵۰ گرمی خمیرمایه خشک عالیمایه.',
-    image: 'media/pouch-gold.webp',
+    image: 'media/products/khoshk-450-alimaye.webp',
     featured: true,
     status: 'available',
   },
@@ -123,7 +123,7 @@ export const PRODUCTS: Product[] = [
     summary: 'بسته کوچک خمیرمایه خشک برای مصرف خانگی.',
     description:
       'پس از هر بار مصرف، هوای داخل کیسه را تخلیه کنید، درب را محکم ببندید و در محل دور از گرما و رطوبت نگهداری کنید. در صورت باز نشدن بسته، تا ۱ سال قابلیت مصرف دارد.',
-    image: 'media/pouch-green.webp',
+    image: 'media/products/khoshk-85.webp',
     featured: false,
     status: 'available',
   },
@@ -137,7 +137,7 @@ export const PRODUCTS: Product[] = [
     summary: 'بسته ۱۰۰ گرمی خمیرمایه خشک.',
     description:
       'نگهداری در محیط خشک و خنک زیر ۲۰ درجه. پس از مصرف، هوای داخل کیسه تخلیه و درب بسته شود. تا ۲ سال قابلیت مصرف دارد.',
-    image: 'media/pouch-green.webp',
+    image: 'media/products/khoshk-100.webp',
     featured: false,
     status: 'available',
   },
@@ -151,7 +151,7 @@ export const PRODUCTS: Product[] = [
     summary: 'خمیرمایه تازه در بسته ۵۰۰ گرمی، برای نانوایی‌های سنتی و صنعتی.',
     description:
       'مخمر یک موجود زنده است و در صورت قرار گرفتن در شرایط مساعد، شروع به فعالیت می‌کند. بنابراین قبل از مصرف، همیشه آن را در درون یخچال و دمای کمتر از ۴ درجه سانتی‌گراد نگهداری نمایید. بهترین تاریخ مصرف برای این محصول، در صورتی که بسته‌بندی آن باز نشده و در داخل یخچال با دمای مناسب (۴ تا ۶ درجه سانتی‌گراد) نگهداری شده باشد، تا ۳ هفته پس از تولید است.',
-    image: 'media/packaging.webp',
+    image: 'media/products/taze-500.webp',
     featured: false,
     status: 'available',
   },
@@ -165,7 +165,7 @@ export const PRODUCTS: Product[] = [
     summary: 'بسته صنعتی خمیرمایه خشک برای کارخانه‌های نان و صنایع غذایی.',
     description:
       'نگهداری در محیط خشک و خنک زیر ۲۰ درجه. پس از مصرف، هوای داخل کیسه تخلیه شود و درب آن محکم بسته شود. تا ۶ ماه قابلیت مصرف دارد.',
-    image: 'media/sack-20kg.webp',
+    image: 'media/products/khoshk-20kg.webp',
     featured: true,
     status: 'available',
   },
@@ -177,7 +177,7 @@ export const PRODUCTS: Product[] = [
     shelfLife: 'تا ۶ ماه در صورت باز نشدن بسته',
     storage: 'محیط خشک و خنک، زیر ۲۰ درجه سانتی‌گراد',
     summary: 'گزینه‌های بسته‌بندی صنعتی خمیرمایه خشک در وزن ۱۰ و ۲۰ کیلوگرم.',
-    image: 'media/sack-20kg.webp',
+    image: 'media/products/khoshk-10-20kg.webp',
     featured: false,
     status: 'available',
   },
@@ -194,7 +194,7 @@ export const PRODUCTS: Product[] = [
       'این محصول مخصوص تهیه انواع نان‌های برگر است. این محصول با سازگاری با انواع آردهای مخصوص برگر، ضمن کمک به نرمی و بافت اسفنجی، باعث بهبود قابل توجه عطر، طعم و افزایش ماندگاری نان می‌شود.',
     features: ['مناسب نان‌های همبرگری و بروتچن', 'سازگار با انواع آردهای مخصوص برگر'],
     dosage: '۷ تا ۱۰ درصد وزن آرد؛ برای کیسه آرد ۴۰ کیلویی ۲٫۸ تا ۴ کیلوگرم',
-    image: 'media/packaging.webp',
+    image: 'media/products/behbood-dehande-burger.webp',
     featured: true,
     status: 'available',
   },
@@ -216,7 +216,7 @@ export const PRODUCTS: Product[] = [
       'قابلیت بلع خوشایند و ماشین‌پذیری مناسب',
     ],
     dosage: '۷ تا ۱۰ درصد وزن آرد؛ برای کیسه آرد ۴۰ کیلویی ۲٫۸ تا ۴ کیلوگرم',
-    image: 'media/packaging.webp',
+    image: 'media/products/behbood-dehande-toast.webp',
     featured: true,
     status: 'available',
   },
@@ -237,9 +237,8 @@ export const PRODUCTS: Product[] = [
       'پوسته مطلوب و خوش‌رنگ',
       'ماندگاری مطلوب نان و مناسب تمام فصول سال',
     ],
-    dosage:
-      '۰٫۱۲۵ تا ۰٫۲ درصد وزن آرد؛ برای کیسه آرد ۴۰ کیلویی ۵۰ تا ۸۰ گرم',
-    image: 'media/packaging.webp',
+    dosage: '۰٫۱۲۵ تا ۰٫۲ درصد وزن آرد؛ برای کیسه آرد ۴۰ کیلویی ۵۰ تا ۸۰ گرم',
+    image: 'media/products/behbood-dehande-baguette.webp',
     featured: false,
     status: 'available',
   },
@@ -248,7 +247,7 @@ export const PRODUCTS: Product[] = [
     name: 'انواع مخمرهای غیرنانی',
     category: 'non-bread',
     summary: 'گروه مخمرهای غیرنانی رضوی. اطلاعات تکمیلی این محصول در حال آماده‌سازی است.',
-    image: 'media/packaging.webp',
+    image: 'media/products/mokhamer-ghayre-nani.webp',
     featured: false,
     status: 'soon',
   },
@@ -258,7 +257,7 @@ export interface NewsItem {
   id: string;
   title: string;
   date?: string;
-  summary: string;
+  summary?: string;
   image: string;
 }
 
@@ -269,7 +268,7 @@ export const NEWS: NewsItem[] = [
     date: '۱۴۰۵ | سه‌شنبه ۳۰ تیر',
     summary:
       'هیئت مدیره شرکت خمیرمایه رضوی از سهامداران «غمایه» برای حضور در مجمع عمومی سالانه دعوت کرد.',
-    image: 'media/production-line.webp',
+    image: 'media/hero/banner-04.webp',
   },
   {
     id: '1643',
@@ -277,7 +276,7 @@ export const NEWS: NewsItem[] = [
     date: '۱۴۰۵ | سه‌شنبه ۹ تیر',
     summary:
       'شرکت خمیرمایه رضوی با نماد «غمایه» در تازه‌ترین گزارش عملکرد ماهانه خود، از ثبت ۶ هزار و ۳۸۵ میلیارد ریال درآمد عملیاتی در سه‌ماهه نخست سال مالی ۱۴۰۵ خبر داد؛ رقمی که نسبت به دوره مشابه سال گذشته رشد ۹۴ درصدی را نشان می‌دهد.',
-    image: 'media/wheat-field.webp',
+    image: 'media/news/news-01.webp',
   },
   {
     id: '1642',
@@ -285,14 +284,14 @@ export const NEWS: NewsItem[] = [
     date: '۱۴۰۵ | سه‌شنبه ۹ تیر',
     summary:
       'شرکت خمیرمایه رضوی، با کسب شاخص‌های برتر، برای سیزدهمین بار به عنوان صادرکننده ممتاز استانی در سال ۱۴۰۴ معرفی و در همایش تجلیل از صادرکنندگان خراسان رضوی مورد تقدیر قرار گرفت.',
-    image: 'media/factory.webp',
+    image: 'media/news/news-02.webp',
   },
   {
     id: '1641',
     title: 'تجلیل از ۱۳ کارگر نمونه در شرکت خمیرمایه رضوی',
     summary:
       'مدیرعامل شرکت خمیرمایه رضوی از برگزاری مراسم تجلیل از کارگران نمونه این شرکت خبر داد و گفت: در این مراسم از ۱۳ نفر از کارگران برگزیده واحدهای مختلف شرکت به‌عنوان کارگر نمونه تقدیر شد.',
-    image: 'media/hero-bread.webp',
+    image: 'media/news/news-03.webp',
   },
   {
     id: '1640',
@@ -300,7 +299,7 @@ export const NEWS: NewsItem[] = [
     date: '۱۴۰۵ | سه‌شنبه ۹ تیر',
     summary:
       'مدیرعامل شرکت خمیرمایه رضوی از رشد دوبرابری درآمد عملیاتی این شرکت در نخستین ماه سال ۱۴۰۵ خبر داد و گفت: گزارش عملکرد فروردین‌ماه شرکت در سامانه کدال، بیانگر آغاز فعالیت قدرتمند «غمایه» در سال جاری است.',
-    image: 'media/wheat-field.webp',
+    image: 'media/news/news-04.webp',
   },
   {
     id: '1632',
@@ -308,7 +307,7 @@ export const NEWS: NewsItem[] = [
     date: '۱۴۰۴ | یکشنبه ۱ دی',
     summary:
       'مدیران عامل شرکت‌های خمیرمایه رضوی و نان رضوی، با ارائه گزارشی از آخرین وضعیت تولید، فروش و طرح‌های توسعه‌ای، برنامه‌های آتی این دو مجموعه را در جمع فعالان بازار سرمایه تشریح کردند.',
-    image: 'media/production-line.webp',
+    image: 'media/news/news-05.webp',
   },
   {
     id: '1631',
@@ -316,7 +315,7 @@ export const NEWS: NewsItem[] = [
     date: '۱۴۰۴ | یکشنبه ۱ دی',
     summary:
       'شرکت خمیرمایه رضوی، موفق به کسب عنوان «واحد نمونه استاندارد استان خراسان رضوی» شد و در مراسم روز ملی استاندارد، لوح و تندیس این عنوان را دریافت کرد.',
-    image: 'media/certificates.webp',
+    image: 'media/news/news-06.webp',
   },
   {
     id: '1630',
@@ -325,51 +324,127 @@ export const NEWS: NewsItem[] = [
     date: '۱۴۰۴ | یکشنبه ۱ دی',
     summary:
       'کتاب «زیست‌فناوری مخمر» به‌عنوان نخستین ترجمه کامل فارسی در این زمینه، توسط واحد کنترل کیفیت شرکت خمیرمایه رضوی منتشر شده است.',
-    image: 'media/packaging.webp',
+    image: 'media/news/news-07.webp',
   },
-];
-
-export interface Award {
-  title: string;
-  year?: string;
-}
-
-export const AWARDS: Award[] = [
-  { title: 'صادرکننده نمونه استانی', year: '۱۴۰۳' },
-  { title: 'واحد نمونه استاندارد', year: '۱۴۰۲' },
-  { title: 'واحد تولیدی برتر', year: '۱۴۰۲' },
-  { title: 'تقدیرنامه هفتمین دوره جایزه ملی تعالی و پیشرفت' },
-  { title: 'تقدیرنامه بنیاد بهره‌وری موقوفات رضوی', year: '۱۴۰۰' },
-  { title: 'صادرکننده نمونه استانی', year: '۱۴۰۰' },
-  { title: 'برند برتر', year: '۱۴۰۰' },
-  { title: 'لوح تقدیر صادرکننده نمونه ملی', year: '۱۳۹۴' },
-  { title: 'لوح تقدیر واحد نمونه استان', year: '۱۳۹۳' },
-  { title: 'گواهی تعالی', year: '۱۳۹۷' },
-  { title: 'لوح تقدیر خانه صنعت و معدن', year: '۱۳۹۶' },
-  { title: 'لوح آی‌فود', year: '۲۰۱۶' },
+  {
+    id: '1629',
+    title: 'رشد ۳۶ درصدی درآمد خمیرمایه رضوی در چهار ماهه نخست ۱۴۰۴',
+    summary:
+      'مدیرعامل شرکت خمیرمایه رضوی از ثبت رشد درآمد چهار ماهه شرکت خبر داد و گفت: سهم بالای صادرات در سبد فروش و استقبال بازار از خمیرمایه تازه، نقشی کلیدی در افزایش درآمدها داشته است.',
+    image: 'media/news/news-08.webp',
+  },
+  {
+    id: '1628',
+    title: 'رشد ۲۹ درصدی درآمد عملیاتی «غمایه» در سه‌ماهه نخست',
+    image: 'media/news/news-09.webp',
+  },
+  {
+    id: '1600',
+    title: 'توسعه بازارهای صادراتی خمیرمایه رضوی در سال ۱۴۰۲ و صادرات به ۱۴ کشور',
+    image: 'media/news/news-10.webp',
+  },
+  {
+    id: '1599',
+    title: 'نهمین نشست هم‌اندیشی مدیران بنیاد بهره‌وری موقوفات آستان قدس رضوی',
+    image: 'media/news/news-11.webp',
+  },
+  {
+    id: '1598',
+    title: 'کشف قیمت سهام شرکت خمیرمایه رضوی',
+    image: 'media/news/news-12.webp',
+  },
+  {
+    id: '1597',
+    title: 'عرضه اولیه شرکت خمیرمایه رضوی به روش ترکیبی در نماد معاملاتی غمایه',
+    image: 'media/news/news-13.webp',
+  },
+  {
+    id: '1596',
+    title:
+      'تولید و تجاری‌سازی محصولی دانش‌بنیان برای بهبود کیفیت نان در شرکت خمیرمایه رضوی',
+    image: 'media/news/news-14.webp',
+  },
+  {
+    id: '1595',
+    title: 'درخشش شرکت‌های آستان قدس در گردهمایی تولیدکنندگان صنایع غذایی خراسان رضوی',
+    image: 'media/news/news-15.webp',
+  },
 ];
 
 export interface Person {
   name: string;
   role: string;
+  image: string;
 }
 
 export const MANAGERS: Person[] = [
-  { name: 'جعفرقلی جعفری', role: 'مدیر تولید' },
-  { name: 'مهدی امیری محمدیه', role: 'مدیر مالی' },
-  { name: 'عباس زنگنه اسدآبادی', role: 'مدیر بازرگانی' },
-  { name: 'سید محمد رضوی', role: 'مدیر فنی' },
-  { name: 'ایمان حیدری', role: 'مدیر امور اداری و منابع انسانی' },
-  { name: 'شیوا یزدانجو', role: 'مدیر آزمایشگاه و تعالی سازمانی' },
-  { name: 'سید روح‌اله فاطمی‌نسب', role: 'مدیر حسابرسی داخلی' },
+  { name: 'جعفرقلی جعفری', role: 'مدیر تولید', image: 'media/managers/jafari.webp' },
+  { name: 'مهدی امیری محمدیه', role: 'مدیر مالی', image: 'media/managers/amiri.webp' },
+  { name: 'عباس زنگنه اسدآبادی', role: 'مدیر بازرگانی', image: 'media/managers/zanganeh.webp' },
+  { name: 'سید محمد رضوی', role: 'مدیر فنی', image: 'media/managers/razavi.webp' },
+  {
+    name: 'ایمان حیدری',
+    role: 'مدیر امور اداری و منابع انسانی',
+    image: 'media/managers/heydari.webp',
+  },
+  {
+    name: 'شیوا یزدانجو',
+    role: 'مدیر آزمایشگاه و تعالی سازمانی',
+    image: 'media/managers/yazdanjoo.webp',
+  },
+  {
+    name: 'سید روح‌اله فاطمی‌نسب',
+    role: 'مدیر حسابرسی داخلی',
+    image: 'media/managers/fatemi.webp',
+  },
+  { name: 'سید امیر طیرانی بطحانی', role: 'عضو تیم مدیریت', image: 'media/managers/tayrani.webp' },
 ];
 
 export const BOARD: Person[] = [
-  { name: 'سید مجید رباط سرپوشی', role: 'رئیس هیئت‌مدیره' },
-  { name: 'محمد صادق مروارید', role: 'نایب‌رئیس هیئت‌مدیره' },
-  { name: 'حمیدرضا عبداله‌پور', role: 'عضو هیئت‌مدیره' },
-  { name: 'علی موحدی محصل طوس', role: 'عضو هیئت‌مدیره' },
-  { name: 'علی اصغر سیدپور', role: 'مدیرعامل' },
+  {
+    name: 'محمد صادق مروارید',
+    role: 'رئیس هیئت‌مدیره',
+    image: 'media/board/morvarid.webp',
+  },
+  {
+    name: 'علیرضا رحمانیان',
+    role: 'نایب‌رئیس هیئت‌مدیره',
+    image: 'media/board/rahmanian.webp',
+  },
+  {
+    name: 'علی اصغر سیدپور',
+    role: 'مدیرعامل و عضو هیئت‌مدیره',
+    image: 'media/board/seydpour.webp',
+  },
+  {
+    name: 'حمیدرضا عبداله‌پور',
+    role: 'عضو هیئت‌مدیره',
+    image: 'media/board/abdolahpour.webp',
+  },
+  {
+    name: 'علی موحدی محصل طوس',
+    role: 'عضو هیئت‌مدیره',
+    image: 'media/board/movahedi.webp',
+  },
+];
+
+export interface Brand {
+  name: string;
+  image: string;
+  text: string;
+}
+
+export const BRANDS: Brand[] = [
+  {
+    name: 'رضوی',
+    image: 'media/brands/razavi.webp',
+    text: 'برند اصلی شرکت خمیرمایه رضوی برای خمیرمایه خشک و تازه و بهبوددهنده‌های نان.',
+  },
+  {
+    name: 'عالیمایه',
+    image: 'media/brands/alimaye.webp',
+    text: 'برند دوم شرکت برای خمیرمایه خشک، در بسته‌های ۴۵۰ و ۵۰۰ گرمی.',
+  },
 ];
 
 export interface StockReportGroup {
@@ -379,7 +454,11 @@ export interface StockReportGroup {
 }
 
 export const STOCK_REPORTS: StockReportGroup[] = [
-  { title: 'گزارش پایداری', slug: 'sustainability', items: ['گزارش پایداری ۱۴۰۲'] },
+  {
+    title: 'گزارش پایداری',
+    slug: 'sustainability',
+    items: ['گزارش پایداری ۱۴۰۲'],
+  },
   {
     title: 'گزارش‌های حسابرسی و صورت‌های مالی',
     slug: 'financial',
@@ -425,10 +504,192 @@ export const STOCK_REPORTS: StockReportGroup[] = [
   },
 ];
 
+export interface AboutTable {
+  title: string;
+  columns: string[];
+  rows: string[][];
+}
+
+export interface AboutPage {
+  slug: string;
+  title: string;
+  lede: string;
+  paragraphs?: string[];
+  blocks?: { title: string; text: string }[];
+  list?: string[];
+  tables?: AboutTable[];
+}
+
+export const ABOUT_PAGES: AboutPage[] = [
+  {
+    slug: 'history',
+    title: 'تاریخچه',
+    lede: 'از ثبت شرکت در سال ۱۳۷۶ تا بهره‌برداری از کارخانه و طرح‌های توسعه.',
+    paragraphs: [
+      'شركت خمير مايه رضوي (سهامي عام) در تاریخ ۱۳۷۶/۰۷/۲۷ تاسیس و طی شماره ۱۲۴۴۷ در اداره ثبت شركت‌ها و مالكيت صنعتي مشهد به ثبت رسيده است. مركز اصلي شركت (محل کارخانه) در كيلومتر ۶۷ جاده مشهد – قوچان قرار دارد.',
+      'پروانه بهداشتی تاسیس و بهره‌برداری شركت به شماره ۳۹۲۲ مورخ ۱۳۷۹/۱۲/۲ از وزارت صنايع و پروانه ساخت خميرمايه تازه به شماره ۵۰/۱۱۵۹۳ و پروانه ساخت خميرمايه خشك به شماره ۵۰/۱۱۶۱۲ از وزارت بهداشت و درمان اخذ شده است.',
+      'بهره‌برداری از كارخانه خميرمايه رضوي در تيرماه سال ۱۳۸۰ رسماً توسط توليت محترم آستان قدس رضوی با توليد خميرمايه تازه آغاز شده است. همچنین دو علامت تجاری این شرکت در تاریخ ۱۳۸۳/۰۶/۱۰ تحت شماره‌های ۱۱۷۰۰۶ و ۱۱۷۰۰۷ در اداره ثبت شركت‌ها و مالكيت صنعتي به ثبت رسيده است.',
+    ],
+  },
+  {
+    slug: 'philosophy',
+    title: 'فلسفه وجودی، چشم‌انداز و مأموریت',
+    lede: 'چرا شرکت وجود دارد و به کجا می‌رود.',
+    blocks: [
+      {
+        title: 'فلسفه وجودی',
+        text: 'تولید محصولات سلامت محور و قابل اعتماد برای جامعه جهانی و تلاش برای تحقق آینده‌ای سبز.',
+      },
+      {
+        title: 'چشم‌انداز',
+        text: 'ارتقاء جایگاه شرکت در صنعت خمیرمایه کشور از طریق توسعه ظرفیت تولید، پیشگامی در کیفیت و تبدیل شدن به انتخاب نخست مشتریان و برند قابل اعتماد در بازارهای بین‌المللی.',
+      },
+      {
+        title: 'مأموریت',
+        text: 'ما با تکیه بر دانش و تخصص کارکنان، بهره‌گیری از فناوری‌های نوین و پایبندی به ارزش‌های سازمانی، خمیرمایه و محصولات نوآورانه با بالاترین استانداردهای کیفیت را برای صنایع غذایی و مصرف‌کنندگان در سراسر جهان تولید و عرضه می‌کنیم. متعهدیم با ارائه محصولات سلامت‌محور و قابل اعتماد، در مسیر تحقق آینده‌ای سبز گام برداریم و با ایجاد ارزش پایدار برای مشتریان، کارکنان و ذی‌نفعان، تأثیری مثبت و ماندگار بر زندگی امروز و نسل‌های آینده بر جای بگذاریم.',
+      },
+    ],
+  },
+  {
+    slug: 'values',
+    title: 'ارزش‌های سازمانی',
+    lede: 'دوازده ارزشی که پایه تصمیم‌های روزانه شرکت است.',
+    list: [
+      'صداقت و اخلاق حرفه‌ای',
+      'رهبری در عمل',
+      'مسئولیت‌پذیری و پاسخگویی',
+      'مشتری‌مداری و رضایت ذی‌نفعان',
+      'توسعه شایستگی کارکنان و یادگیری سازمانی',
+      'پایداری و حفاظت از محیط زیست',
+      'پیشگیری و جلوگیری از اتلاف و توقفات',
+      'نوآوری و بهبود',
+      'سلامت، ایمنی و رضایتمندی کارکنان',
+      'حفظ کیفیت و سلامت محصولات',
+      'سادگی',
+      'همدلی',
+    ],
+  },
+  {
+    slug: 'goals',
+    title: 'اهداف کلان',
+    lede: 'اهداف پنج سال آینده شرکت.',
+    list: [
+      'نوسازی تکنولوژی و جهش عملکرد تولید',
+      'تنوع بازارهای صادراتی و کاهش ریسک جغرافیایی',
+      'توسعه تحقیق و توسعه و ورود به محصولات با ارزش افزوده',
+      'تثبیت رهبری بازار داخلی و جهش کیفیت',
+      'مدیریت ریسک تأمین ملاس',
+      'استقرار سیستم‌های دیجیتال (ERP و MES)',
+    ],
+  },
+  {
+    slug: 'strategy',
+    title: 'استراتژی‌های شرکت',
+    lede: 'مسیرهای اجرایی برای رسیدن به اهداف کلان.',
+    list: [
+      'نوسازی تکنولوژی، افزایش راندمان و کاهش ضایعات',
+      'توسعه تحقیق و توسعه و ورود به محصولات تخصصی',
+      'دیجیتال‌سازی کامل شامل ERP، MES و داشبورد مدیریت',
+      'تقویت نسبت‌های مالی و کنترل هزینه',
+      'تاب‌آوری محیطی و کاهش مصرف انرژی و آب',
+      'جهش کیفیت و تطابق با استانداردهای منطقه‌ای و اروپا',
+      'امنیت زنجیره تأمین ملاس با چند منبع و ذخیره‌سازی',
+      'توسعه صادرات پایدار به عراق، آسیای میانه و خلیج فارس',
+      'برندسازی محصولات با برچسب پاک',
+      'دفاع رقابتی با تمرکز بر کیفیت و ارزش افزوده',
+    ],
+  },
+  {
+    slug: 'social-responsibility',
+    title: 'مسئولیت‌های اجتماعی',
+    lede: 'تعهد شرکت به جامعه و محیط زیست.',
+    paragraphs: [
+      'ما در خمیرمایه رضوی متعهدیم كه نگاهی سبز به جامعه پیرامون خود و محیط‌های انسانی و طبیعی داشته و با به كار گيري روش‌های مناسب تولید و توزیع و توجه به اصل بهبود مستمر، مشاركتی موثر در توسعه پايدار ایران اسلامی داشته و در راستای حفظ محیط زیست و تقویت فرهنگ آن در جامعه تلاش می‌نماییم.',
+    ],
+  },
+  {
+    slug: 'board-committees',
+    title: 'کمیته‌های تخصصی هیئت‌مدیره',
+    lede: 'ساختار و اعضای چهار کمیته تخصصی هیئت‌مدیره.',
+    tables: [
+      {
+        title: 'کمیته حسابرسی',
+        columns: ['نام و نام خانوادگی', 'سمت', 'سابقه کاری (سال)', 'مدرک و رشته تحصیلی'],
+        rows: [
+          ['سید مجید رباط سرپوشی', 'رئیس کمیته', '۲۲', 'کارشناسی ارشد حسابداری'],
+          ['جواد رضایی', 'عضو کمیته', '۲۰', 'دکترای حسابداری'],
+          ['ابراهیم ثنایی‌فرد', 'عضو کمیته', '۲۷', 'کارشناسی ارشد حسابداری'],
+          ['حسین حلیمی', 'مدیر حسابرسی داخلی و دبیر کمیته', '۳۰', 'کارشناسی حسابداری'],
+        ],
+      },
+      {
+        title: 'کمیته ریسک',
+        columns: ['نام و نام خانوادگی', 'سمت', 'سابقه کاری (سال)', 'مدرک و رشته تحصیلی'],
+        rows: [
+          ['علی موحدی محصل طوس', 'رئیس کمیته', '۱۲', 'کارشناسی ارشد مدیریت صنعتی'],
+          ['سید محمد رضوی', 'عضو کمیته', '۲۲', 'کارشناسی مهندسی مکانیک'],
+          ['عباس زنگنه', 'عضو کمیته', '۱۳', 'کارشناسی ارشد مهندسی شیمی'],
+          ['مهدی امیری محمدیه', 'عضو کمیته', '۱۴', 'کارشناسی ارشد حسابداری'],
+          ['شیوا یزدانجو', 'عضو کمیته', '۱۲', 'کارشناسی ارشد مهندسی صنایع غذایی'],
+        ],
+      },
+      {
+        title: 'کمیته جبران خدمات',
+        columns: ['نام و نام خانوادگی', 'سمت', 'سابقه کاری (سال)', 'مدرک و رشته تحصیلی'],
+        rows: [
+          ['سید مجید رباط سرپوشی', 'رئیس کمیته', '۲۲', 'کارشناسی ارشد حسابداری'],
+          ['علی اصغر سیدپور', 'عضو کمیته', '۱۸', 'کارشناسی حسابداری'],
+          ['محمدرضا باقری', 'عضو کمیته', '۲۴', 'دیپلم'],
+        ],
+      },
+      {
+        title: 'کمیته انتصابات',
+        columns: ['نام و نام خانوادگی', 'سمت', 'سابقه کاری (سال)', 'مدرک و رشته تحصیلی'],
+        rows: [
+          ['سید مجید رباط سرپوشی', 'رئیس کمیته', '۲۲', 'کارشناسی ارشد حسابداری'],
+          ['عباس زنگنه', 'عضو کمیته', '۱۳', 'کارشناسی ارشد مهندسی شیمی'],
+          ['علی حسین‌آبادی', 'عضو کمیته', '۱۱', 'کارشناسی ارشد'],
+        ],
+      },
+    ],
+  },
+];
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const FAQ: FaqItem[] = [
+  {
+    question: 'خمیرمایه چیست؟',
+    answer:
+      'خمیرمایه نانوایی یکی از صدها گونه مخمر شناسایی‌شده است که با عنوان علمی Saccharomyces cerevisiae شناخته می‌شود.',
+  },
+];
+
+export interface UsefulLink {
+  label: string;
+  url: string;
+}
+
+export const USEFUL_LINKS: UsefulLink[] = [
+  { label: 'بنیاد رضوی', url: 'https://bonyadrazavi.ir/' },
+  { label: 'درگاه اصلی آستان قدس رضوی', url: 'https://www.razavi.ir/' },
+  { label: 'سامانه جامع تجارت ایران', url: 'https://www.ntsw.ir/' },
+  { label: 'سامانه جامع اطلاع‌رسانی ناشران (کدال)', url: 'https://codal.ir' },
+  { label: 'سازمان غذا و دارو', url: 'https://www.fda.gov.ir/' },
+  { label: 'وزارت صنعت، معدن و تجارت', url: 'https://www.mimt.gov.ir/' },
+  { label: 'آستان‌نیوز', url: 'https://news.razavi.ir/' },
+  { label: 'اتحادیه نان‌های صنعتی کشور', url: 'http://iranbread.ir/index.html' },
+  { label: 'دفتر مقام معظم رهبری', url: 'https://farsi.khamenei.ir/' },
+  { label: 'شركت مديريت فناوري بورس تهران', url: 'http://www.tsetmc.com/' },
+  { label: 'سندیکای تولیدکنندگان خمیرمایه ایران', url: 'https://www.iranyeast.com/' },
+];
+
 export interface NavLink {
   label: string;
   path?: string;
-  disabled?: boolean;
 }
 
 export interface NavItem {
@@ -441,7 +702,7 @@ export const NAV: NavItem[] = [
   { label: 'خانه', path: '/' },
   {
     label: 'درباره ما',
-    path: '/about',
+    path: '/about/history',
     children: [
       { label: 'تاریخچه', path: '/about/history' },
       { label: 'فلسفه وجودی، چشم‌انداز و مأموریت', path: '/about/philosophy' },
@@ -450,14 +711,22 @@ export const NAV: NavItem[] = [
       { label: 'استراتژی‌های شرکت', path: '/about/strategy' },
       { label: 'مسئولیت‌های اجتماعی', path: '/about/social-responsibility' },
       { label: 'کمیته‌های تخصصی هیئت‌مدیره', path: '/about/board-committees' },
-      { label: 'معرفی هیئت‌مدیره', path: '/about/board' },
-      { label: 'مدیران', path: '/about/managers' },
+      { label: 'معرفی هیئت‌مدیره', path: '/board' },
+      { label: 'مدیران', path: '/managers' },
     ],
   },
   { label: 'محصولات', path: '/products' },
-  { label: 'مدیران', path: '/about/managers' },
+  { label: 'نمانام‌ها', path: '/brands' },
   { label: 'افتخارات', path: '/honors' },
-  { label: 'اخبار و اطلاعیه‌ها', path: '/news' },
+  { label: 'اخبار', path: '/news' },
+  {
+    label: 'مدیران',
+    path: '/managers',
+    children: [
+      { label: 'مدیران', path: '/managers' },
+      { label: 'معرفی هیئت‌مدیره', path: '/board' },
+    ],
+  },
   {
     label: 'خمیرمایه رضوی در بورس',
     path: '/stock',
@@ -487,31 +756,6 @@ export const COMPANY = {
   founded: '۱۳۷۶/۰۷/۲۷',
   intro:
     'شرکت خمیرمایه رضوی (سهامی عام) با بیش از دو دهه تجربه، تولیدکننده انواع خمیرمایه خشک و تازه و بهبوددهنده‌های نان برای صنایع غذایی و نانوایی است.',
-  history: [
-    'شركت خمير مايه رضوي (سهامي عام) در تاریخ ۱۳۷۶/۰۷/۲۷ تاسیس و طی شماره ۱۲۴۴۷ در اداره ثبت شركت ها و مالكيت صنعتي مشهد به ثبت رسيده است که مركز اصلي شركت (محل کارخانه) واقع در كيلومتر ۶۷ جاده مشهد – قوچان مي باشد.',
-    'پروانه بهداشتی تاسیس و بهره برداري شركت به شماره ۳۹۲۲ مورخ ۱۳۷۹/۱۲/۲ از وزارت صنايع و پروانه ساخت خميرمايه تازه به شماره ۵۰/۱۱۵۹۳ و پروانه ساخت خمير مايه خشك به شماره ۵۰/۱۱۶۱۲ از وزارت بهداشت و درمان اخذ گرديده است.',
-    'بهره برداري از كارخانه خمير مايه رضوي در تيرماه سال ۱۳۸۰ رسماً توسط توليت محترم آستان قدس رضوي با توليد خمير مايه تازه آغاز گرديده است.',
-  ],
-  philosophy:
-    'تولید محصولات سلامت محور و قابل اعتماد برای جامعه جهانی و تلاش برای تحقق آینده‌ای سبز.',
-  vision:
-    'ارتقاء جایگاه شرکت در صنعت خمیرمایه کشور از طریق توسعه ظرفیت تولید، پیشگامی در کیفیت و تبدیل شدن به انتخاب نخست مشتریان و برند قابل اعتماد در بازارهای بین‌المللی.',
-  mission:
-    'ما با تکیه بر دانش و تخصص کارکنان، بهره‌گیری از فناوری‌های نوین و پایبندی به ارزش‌های سازمانی، خمیرمایه و محصولات نوآورانه با بالاترین استانداردهای کیفیت را برای صنایع غذایی و مصرف‌کنندگان در سراسر جهان تولید و عرضه می‌کنیم.',
-  values: [
-    'صداقت و اخلاق حرفه‌ای',
-    'رهبری در عمل',
-    'مسئولیت‌پذیری و پاسخگویی',
-    'مشتری‌مداری و رضایت ذی‌نفعان',
-    'توسعه شایستگی کارکنان و یادگیری سازمانی',
-    'پایداری و حفاظت از محیط زیست',
-    'پیشگیری و جلوگیری از اتلاف و توقفات',
-    'نوآوری و بهبود',
-    'سلامت، ایمنی و رضایتمندی کارکنان',
-    'حفظ کیفیت و سلامت محصولات',
-    'سادگی',
-    'همدلی',
-  ],
   contact: {
     factory: 'کیلومتر ۶۷ جاده مشهد – قوچان، شرکت خمیرمایه رضوی',
     factoryPhone: '۰۵۱۴۶۱۲۶۶۲۲',
@@ -527,6 +771,14 @@ export function findProduct(slug: string): Product | undefined {
   return PRODUCTS.find((product) => product.slug === slug);
 }
 
-export function featuredProducts(): Product[] {
-  return PRODUCTS.filter((product) => product.featured);
+export function findNews(id: string): NewsItem | undefined {
+  return NEWS.find((item) => item.id === id);
+}
+
+export function findStockGroup(slug: string): StockReportGroup | undefined {
+  return STOCK_REPORTS.find((group) => group.slug === slug);
+}
+
+export function findAboutPage(slug: string): AboutPage | undefined {
+  return ABOUT_PAGES.find((page) => page.slug === slug);
 }

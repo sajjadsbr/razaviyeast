@@ -11,11 +11,11 @@ import { href } from '../../core/content/href';
       <div class="shell about__grid">
         <figure class="about__media">
           <img
-            src="media/factory.webp"
-            alt="ساختمان کارخانه شرکت خمیرمایه رضوی"
+            src="media/hero/banner-05.webp"
+            alt="کاتالوگ معرفی شرکت خمیرمایه رضوی با تصویر ساختمان کارخانه"
             loading="lazy"
-            width="1248"
-            height="832"
+            width="1400"
+            height="900"
           />
         </figure>
 

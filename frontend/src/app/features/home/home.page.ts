@@ -6,7 +6,8 @@ import { AwardsSection } from './awards-section';
 import { ManagersSection } from './managers-section';
 import { NewsSection } from './news-section';
 import { NewsletterSection } from './newsletter-section';
-import { AWARDS, MANAGERS, NEWS, PRODUCTS } from '../../core/content/site-content';
+import { MANAGERS, NEWS, PRODUCTS } from '../../core/content/site-content';
+import { HONORS } from '../../core/content/honors.generated';
 
 @Component({
   selector: 'app-home-page',
@@ -31,7 +32,7 @@ import { AWARDS, MANAGERS, NEWS, PRODUCTS } from '../../core/content/site-conten
 })
 export class HomePage {
   readonly products = PRODUCTS;
-  readonly awards = AWARDS.slice(0, 6);
+  readonly awards = HONORS.slice(0, 6);
   readonly managers = MANAGERS;
   readonly news = NEWS;
 }

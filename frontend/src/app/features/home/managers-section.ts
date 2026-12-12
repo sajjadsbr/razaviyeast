@@ -14,18 +14,18 @@ import { href } from '../../core/content/href';
             <h2 class="section-title">معرفی مدیران</h2>
             <p class="section-lede">تیم مدیریت شرکت خمیرمایه رضوی</p>
           </div>
-          <a class="link-quiet" [routerLink]="href('/about/board')">هیئت‌مدیره</a>
+          <a class="link-quiet" [routerLink]="href('/board')">هیئت‌مدیره</a>
         </header>
 
         <ul class="people">
           @for (person of items(); track person.name) {
             <li class="person">
-              <span class="person__mark" aria-hidden="true">{{ initials(person.name) }}</span>
+              <a class="person__photo" [routerLink]="href('/managers')">
+                <img [src]="person.image" [alt]="person.name" loading="lazy" />
+              </a>
               <h3 class="person__name">{{ person.name }}</h3>
               <p class="person__role">{{ person.role }}</p>
-              <a class="person__link" [routerLink]="href('/about/managers')"
-                >مشاهده سوابق</a
-              >
+              <a class="person__link" [routerLink]="href('/managers')">مشاهده سوابق</a>
             </li>
           }
         </ul>
@@ -58,13 +58,11 @@ import { href } from '../../core/content/href';
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 0.3rem;
-      padding: 1.6rem 1rem 1.3rem;
-      min-height: 218px;
-      justify-content: flex-start;
       background: var(--ry-paper);
       border: 1px solid var(--ry-line);
       border-radius: var(--ry-radius);
+      overflow: hidden;
+      padding-bottom: 1.1rem;
       transition: border-color 0.25s var(--ry-ease);
     }
 
@@ -72,18 +70,24 @@ import { href } from '../../core/content/href';
       border-color: var(--ry-leaf);
     }
 
-    .person__mark {
-      display: grid;
-      place-items: center;
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      background: var(--ry-mint);
-      color: var(--ry-forest);
-      font-family: var(--ry-font-display);
-      font-size: 1.5rem;
-      line-height: 1;
-      margin-bottom: 0.65rem;
+    .person__photo {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--ry-cream);
+      overflow: hidden;
+    }
+
+    .person__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform 0.45s var(--ry-ease);
+    }
+
+    .person:hover .person__photo img {
+      transform: scale(1.03);
     }
 
     .person__name {
@@ -91,16 +95,19 @@ import { href } from '../../core/content/href';
       font-size: var(--ry-step-0);
       font-weight: 600;
       color: var(--ry-forest);
+      margin: 0.85rem 0.9rem 0.15rem;
     }
 
     .person__role {
       font-size: var(--ry-step--1);
       color: var(--ry-muted);
       line-height: 1.7;
+      margin: 0 0.9rem;
     }
 
     .person__link {
-      margin-top: 0.6rem;
+      margin-top: auto;
+      padding-top: 0.6rem;
       font-size: var(--ry-step--1);
       font-weight: 600;
       color: var(--ry-green);
@@ -133,12 +140,4 @@ import { href } from '../../core/content/href';
 export class ManagersSection {
   readonly items = input<Person[]>([]);
   readonly href = href;
-
-  initials(name: string): string {
-    const parts = name.split(' ').filter((part) => part.length > 1);
-    return parts
-      .slice(0, 2)
-      .map((part) => part.charAt(0))
-      .join(' ');
-  }
 }

@@ -67,6 +67,17 @@
     </div>
   </div>
 
+  <div class="shell foot__useful">
+    <h3 class="foot__title">لینک‌های مفید</h3>
+    <ul class="foot__useful-list">
+      @for (link of usefulLinks; track link.url) {
+        <li>
+          <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+        </li>
+      }
+    </ul>
+  </div>
+
   <div class="shell foot__bottom">
     <p>کلیه حقوق مادی و معنوی این وب‌سایت متعلق به شرکت خمیرمایه رضوی است.</p>
     <nav class="foot__legal" aria-label="لینک‌های حقوقی">

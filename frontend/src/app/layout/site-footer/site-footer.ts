@@ -4,6 +4,7 @@ import {
   COMPANY,
   PRODUCT_CATEGORIES,
   STOCK_REPORTS,
+  USEFUL_LINKS,
 } from '../../core/content/site-content';
 import { href } from '../../core/content/href';
 
@@ -19,12 +20,16 @@ export class SiteFooter {
   readonly reports = STOCK_REPORTS;
   readonly href = href;
 
+  readonly usefulLinks = USEFUL_LINKS;
+
   readonly quickLinks = [
     { label: 'خانه', path: '/' },
-    { label: 'درباره ما', path: '/about' },
+    { label: 'درباره ما', path: '/about/history' },
     { label: 'محصولات', path: '/products' },
+    { label: 'نمانام‌ها', path: '/brands' },
     { label: 'افتخارات', path: '/honors' },
-    { label: 'اخبار و اطلاعیه‌ها', path: '/news' },
+    { label: 'اخبار', path: '/news' },
+    { label: 'مدیران', path: '/managers' },
     { label: 'ارتباط با ما', path: '/contact' },
   ];
 }

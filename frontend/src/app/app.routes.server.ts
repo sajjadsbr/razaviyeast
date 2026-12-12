@@ -1,15 +1,16 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
-import { PRODUCTS } from './core/content/site-content';
+import { ABOUT_PAGES, NEWS, PRODUCTS, STOCK_REPORTS } from './core/content/site-content';
 
 export const serverRoutes: ServerRoute[] = [
-  {
-    path: 'fa',
-    renderMode: RenderMode.Prerender,
-  },
-  {
-    path: 'fa/products',
-    renderMode: RenderMode.Prerender,
-  },
+  { path: 'fa', renderMode: RenderMode.Prerender },
+  { path: 'fa/products', renderMode: RenderMode.Prerender },
+  { path: 'fa/managers', renderMode: RenderMode.Prerender },
+  { path: 'fa/board', renderMode: RenderMode.Prerender },
+  { path: 'fa/honors', renderMode: RenderMode.Prerender },
+  { path: 'fa/brands', renderMode: RenderMode.Prerender },
+  { path: 'fa/news', renderMode: RenderMode.Prerender },
+  { path: 'fa/stock', renderMode: RenderMode.Prerender },
+  { path: 'fa/contact', renderMode: RenderMode.Prerender },
   {
     path: 'fa/products/:slug',
     renderMode: RenderMode.Prerender,
@@ -19,7 +20,33 @@ export const serverRoutes: ServerRoute[] = [
       })),
   },
   {
-    path: '**',
-    renderMode: RenderMode.Server,
+    path: 'fa/about/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => ABOUT_PAGES.map((page) => ({ slug: page.slug })),
   },
+  {
+    path: 'fa/news/:id',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => NEWS.map((item) => ({ id: item.id })),
+  },
+  {
+    path: 'fa/stock/:slug',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => STOCK_REPORTS.map((group) => ({ slug: group.slug })),
+  },
+  {
+    path: 'fa/contact/:section',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () =>
+      [
+        'faq',
+        'feedback',
+        'cooperation',
+        'customer-survey',
+        'employees-survey',
+        'agencies-survey',
+        'suppliers-survey',
+      ].map((section) => ({ section })),
+  },
+  { path: '**', renderMode: RenderMode.Server },
 ];

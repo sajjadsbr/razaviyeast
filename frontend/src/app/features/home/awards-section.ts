@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Award } from '../../core/content/site-content';
+import { HonorEntry } from '../../core/content/honors.generated';
 import { href } from '../../core/content/href';
 
 @Component({
@@ -12,20 +12,23 @@ import { href } from '../../core/content/href';
         <header class="awards__head">
           <div>
             <h2 class="section-title">افتخارات و استانداردها</h2>
-            <p class="section-lede">
-              گواهی‌ها و لوح‌های تقدیر شرکت در سال‌های گذشته
-            </p>
+            <p class="section-lede">لوح‌ها و گواهی‌های تقدیر شرکت در سال‌های گذشته</p>
           </div>
           <a class="link-quiet" [routerLink]="href('/honors')">همه افتخارات</a>
         </header>
 
         <ul class="awards__row">
-          @for (award of items(); track award.title + award.year) {
-            <li class="plaque">
-              <h3 class="plaque__title">{{ award.title }}</h3>
-              @if (award.year) {
-                <p class="plaque__year">سال {{ award.year }}</p>
-              }
+          @for (award of items(); track award.image) {
+            <li class="award">
+              <a class="award__media" [routerLink]="href('/honors')">
+                <img [src]="award.image" [alt]="award.title" loading="lazy" />
+              </a>
+              <div class="award__body">
+                <h3 class="award__title">{{ award.title }}</h3>
+                @if (award.year) {
+                  <p class="award__year">سال {{ award.year }}</p>
+                }
+              </div>
             </li>
           }
         </ul>
@@ -48,48 +51,81 @@ import { href } from '../../core/content/href';
 
     .awards__row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(184px, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 1rem;
       margin-top: 1.75rem;
     }
 
-    .plaque {
+    .award {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 0.3rem;
-      padding: 1.85rem 1.15rem;
-      min-height: 176px;
-      background: var(--ry-cream);
-      border: 1px solid var(--ry-cream-deep);
+      background: var(--ry-paper);
+      border: 1px solid var(--ry-line);
       border-radius: var(--ry-radius);
-      box-shadow: inset 0 0 0 4px var(--ry-cream), inset 0 0 0 5px var(--ry-gold-soft);
+      overflow: hidden;
+      transition: border-color 0.25s var(--ry-ease);
     }
 
-    .plaque__title {
-      font-size: 1.1rem;
-      line-height: 1.55;
+    .award:hover {
+      border-color: var(--ry-gold);
+    }
+
+    .award__media {
+      display: block;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: var(--ry-cream);
+    }
+
+    .award__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s var(--ry-ease);
+    }
+
+    .award:hover .award__media img {
+      transform: scale(1.04);
+    }
+
+    .award__body {
+      padding: 0.75rem 0.85rem 0.9rem;
+    }
+
+    .award__title {
+      font-family: var(--ry-font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.7;
       color: var(--ry-forest);
-      max-width: 22ch;
     }
 
-    .plaque__year {
-      font-size: var(--ry-step--1);
+    .award__year {
+      margin-top: 0.2rem;
+      font-size: 0.72rem;
       color: var(--ry-muted);
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 1100px) {
+      .awards__row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 780px) {
       .awards__head {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.6rem;
       }
+
+      .awards__row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
   `,
 })
 export class AwardsSection {
-  readonly items = input<Award[]>([]);
+  readonly items = input<HonorEntry[]>([]);
   readonly href = href;
 }
