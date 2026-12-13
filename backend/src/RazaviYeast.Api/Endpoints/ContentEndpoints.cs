@@ -1,0 +1,86 @@
+using System.Security.Claims;
+using RazaviYeast.Application.Content;
+using RazaviYeast.Application.Reports;
+using RazaviYeast.Application.Security;
+
+namespace RazaviYeast.Api.Endpoints;
+
+public static class ContentEndpoints
+{
+    public static void MapContentEndpoints(this IEndpointRouteBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+
+        var publicGroup = app.MapGroup("/api").AllowAnonymous().RequireRateLimiting("api");
+        publicGroup.MapGet("/awards", async (string? locale, ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicAwardsAsync(locale, ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/people", async (string? group, string? locale, ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicPeopleAsync(group, locale, ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/stock-reports", async (string? locale, ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicStockAsync(locale, ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/pages", async (string? locale, ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicPagesAsync(locale, ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/pages/{slug}", async (string slug, string? locale, ContentService content, CancellationToken ct) =>
+            {
+                var page = await content.PublicPageAsync(slug, locale, ct).ConfigureAwait(false);
+                return page is null ? Results.NotFound() : Results.Ok(page);
+            });
+        publicGroup.MapGet("/site/footer", async (string? locale, ContentService content, CancellationToken ct) =>
+            {
+                var footer = await content.PublicFooterAsync(locale, ct).ConfigureAwait(false);
+                return footer is null ? Results.NotFound() : Results.Ok(footer);
+            });
+
+        var admin = app.MapGroup("/api/admin").RequireAuthorization(Permissions.NewsWrite);
+
+        admin.MapGet("/awards", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.AwardsAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/awards", async (AwardAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/awards", new { id = await content.SaveAwardAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/awards/{id:int}", async (int id, AwardAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveAwardAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/awards/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteAwardAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/people", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PeopleAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/people", async (PersonAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/people", new { id = await content.SavePersonAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/people/{id:int}", async (int id, PersonAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SavePersonAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/people/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeletePersonAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/stock-groups", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.StockAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/stock-groups", async (StockGroupAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/stock-groups", new { id = await content.SaveStockGroupAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/stock-groups/{id:int}", async (int id, StockGroupAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveStockGroupAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/stock-groups/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteStockGroupAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/pages", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PagesAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/pages", async (PageAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/pages", new { id = await content.SavePageAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/pages/{id:int}", async (int id, PageAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SavePageAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/pages/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeletePageAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/reports/summary.pdf", async (ReportService reports, CancellationToken ct) =>
+        {
+            var bytes = await reports.SummaryPdfAsync(ct).ConfigureAwait(false);
+            return Results.File(bytes, "application/pdf", "razavi-summary.pdf");
+        });
+
+        admin.MapGet("/footer", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.FooterAsync(ct).ConfigureAwait(false)));
+        admin.MapPut("/footer", async (FooterAdminDto input, ContentService content, ClaimsPrincipal principal, CancellationToken ct) =>
+            {
+                await content.SaveFooterAsync(input, ct).ConfigureAwait(false);
+                return Results.NoContent();
+            });
+    }
+}

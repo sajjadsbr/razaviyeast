@@ -22,6 +22,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<FormSubmission> FormSubmissions => Set<FormSubmission>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<RazaviYeast.Domain.Observability.AppLog> Logs => Set<RazaviYeast.Domain.Observability.AppLog>();
+    public DbSet<Person> People => Set<Person>();
+    public DbSet<PersonTranslation> PersonTranslations => Set<PersonTranslation>();
+    public DbSet<StockReportGroup> StockReportGroups => Set<StockReportGroup>();
+    public DbSet<StockReportItem> StockReportItems => Set<StockReportItem>();
+    public DbSet<Page> Pages => Set<Page>();
+    public DbSet<RazaviYeast.Domain.Settings.FooterSettings> FooterSettings => Set<RazaviYeast.Domain.Settings.FooterSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -128,6 +134,92 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(form => form.Status).HasMaxLength(20).IsRequired();
             entity.Property(form => form.IpAddress).HasMaxLength(64);
             entity.Property(form => form.HandledBy).HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<Person>(entity =>
+        {
+            entity.HasIndex(person => new { person.Group, person.SortOrder });
+            entity.Property(person => person.ImagePath).HasMaxLength(400);
+            entity.HasQueryFilter(person => !person.IsDeleted);
+            entity.HasMany(person => person.Translations)
+                .WithOne(translation => translation.Person)
+                .HasForeignKey(translation => translation.PersonId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PersonTranslation>(entity =>
+        {
+            entity.HasIndex(translation => new { translation.PersonId, translation.LanguageCode }).IsUnique();
+            entity.Property(translation => translation.LanguageCode).HasMaxLength(5);
+            entity.Property(translation => translation.Name).HasMaxLength(200).IsRequired();
+            entity.Property(translation => translation.Role).HasMaxLength(200).IsRequired();
+            entity.Property(translation => translation.Bio).HasMaxLength(3000);
+            entity.HasQueryFilter(translation => !translation.Person!.IsDeleted);
+        });
+
+        modelBuilder.Entity<StockReportGroup>(entity =>
+        {
+            entity.HasIndex(group => group.Slug).IsUnique();
+            entity.Property(group => group.Slug).HasMaxLength(160).IsRequired();
+            entity.HasQueryFilter(group => !group.IsDeleted);
+            entity.HasMany(group => group.Translations)
+                .WithOne(translation => translation.StockReportGroup)
+                .HasForeignKey(translation => translation.StockReportGroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(group => group.Items)
+                .WithOne(item => item.StockReportGroup)
+                .HasForeignKey(item => item.StockReportGroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<StockReportGroupTranslation>(entity =>
+        {
+            entity.HasIndex(translation => new { translation.StockReportGroupId, translation.LanguageCode }).IsUnique();
+            entity.Property(translation => translation.Title).HasMaxLength(300).IsRequired();
+            entity.HasQueryFilter(translation => !translation.StockReportGroup!.IsDeleted);
+        });
+
+        modelBuilder.Entity<StockReportItem>(entity =>
+        {
+            entity.Property(item => item.Title).HasMaxLength(300).IsRequired();
+            entity.Property(item => item.FilePath).HasMaxLength(500);
+            entity.HasQueryFilter(item => !item.IsDeleted);
+        });
+
+        modelBuilder.Entity<Page>(entity =>
+        {
+            entity.HasIndex(page => page.Slug).IsUnique();
+            entity.Property(page => page.Slug).HasMaxLength(160).IsRequired();
+            entity.HasQueryFilter(page => !page.IsDeleted);
+            entity.HasMany(page => page.Translations)
+                .WithOne(translation => translation.Page)
+                .HasForeignKey(translation => translation.PageId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PageTranslation>(entity =>
+        {
+            entity.HasIndex(translation => new { translation.PageId, translation.LanguageCode }).IsUnique();
+            entity.Property(translation => translation.Title).HasMaxLength(300).IsRequired();
+            entity.Property(translation => translation.Lede).HasMaxLength(1000);
+            entity.Property(translation => translation.Body).HasMaxLength(20000);
+            entity.HasQueryFilter(translation => !translation.Page!.IsDeleted);
+        });
+
+        modelBuilder.Entity<RazaviYeast.Domain.Settings.FooterSettings>(entity =>
+        {
+            entity.Property(settings => settings.IntroFa).HasMaxLength(1000);
+            entity.Property(settings => settings.IntroEn).HasMaxLength(1000);
+            entity.Property(settings => settings.IntroAr).HasMaxLength(1000);
+            entity.Property(settings => settings.IntroRu).HasMaxLength(1000);
+            entity.Property(settings => settings.FactoryAddress).HasMaxLength(500);
+            entity.Property(settings => settings.OfficeAddress).HasMaxLength(500);
+            entity.Property(settings => settings.FactoryPhone).HasMaxLength(40);
+            entity.Property(settings => settings.OfficePhone).HasMaxLength(40);
+            entity.Property(settings => settings.Email).HasMaxLength(200);
+            entity.Property(settings => settings.PostalCode).HasMaxLength(20);
+            entity.Property(settings => settings.Copyright).HasMaxLength(300);
+            entity.Property(settings => settings.CodalUrl).HasMaxLength(300);
         });
 
         modelBuilder.Entity<RazaviYeast.Domain.Observability.AppLog>(entity =>

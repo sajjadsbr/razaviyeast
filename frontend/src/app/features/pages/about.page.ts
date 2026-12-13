@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { PageHead, Crumb } from '../../shared/page-head';
-import { ABOUT_PAGES, findAboutPage } from '../../core/content/site-content';
+import { PublicContentService } from '../../core/content/public-content.service';
 
 @Component({
   selector: 'app-about-page',
@@ -61,7 +61,7 @@ import { ABOUT_PAGES, findAboutPage } from '../../core/content/site-content';
         <aside class="sidenav">
           <h2 class="sidenav__title">درباره ما</h2>
           <ul>
-            @for (item of pages; track item.slug) {
+            @for (item of pages(); track item.slug) {
               <li>
                 <a
                   [routerLink]="'/fa/about/' + item.slug"
@@ -236,8 +236,11 @@ import { ABOUT_PAGES, findAboutPage } from '../../core/content/site-content';
 })
 export class AboutPage {
   private readonly route = inject(ActivatedRoute);
-  readonly pages = ABOUT_PAGES;
-  readonly page = computed(() => findAboutPage(this.route.snapshot.paramMap.get('slug') ?? ''));
+  private readonly content = inject(PublicContentService);
+  readonly pages = computed(() => this.content.aboutList());
+  readonly page = computed(() =>
+    this.pages().find((item) => item.slug === this.route.snapshot.paramMap.get('slug')),
+  );
   readonly crumbs: Crumb[] = [
     { label: 'خانه', path: '/fa' },
     { label: 'درباره ما', path: '/fa/about/history' },

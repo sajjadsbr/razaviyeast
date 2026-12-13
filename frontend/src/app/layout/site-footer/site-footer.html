@@ -45,23 +45,23 @@
       <ul class="foot__contact">
         <li>
           <span class="foot__label">کارخانه</span>
-          {{ company.contact.factory }}
+          {{ contact().factory }}
         </li>
         <li>
           <span class="foot__label">تلفن کارخانه</span>
-          <a [href]="'tel:' + company.contact.factoryPhone">{{ company.contact.factoryPhone }}</a>
+          <a [href]="'tel:' + contact().factoryPhone">{{ contact().factoryPhone }}</a>
         </li>
         <li>
           <span class="foot__label">دفتر مشهد</span>
-          {{ company.contact.office }}
+          {{ contact().office }}
         </li>
         <li>
           <span class="foot__label">تلفن دفتر</span>
-          <a [href]="'tel:' + company.contact.officePhone">{{ company.contact.officePhone }}</a>
+          <a [href]="'tel:' + contact().officePhone">{{ contact().officePhone }}</a>
         </li>
         <li>
           <span class="foot__label">ایمیل</span>
-          <a [href]="'mailto:' + company.contact.email">{{ company.contact.email }}</a>
+          <a [href]="'mailto:' + contact().email">{{ contact().email }}</a>
         </li>
       </ul>
     </div>

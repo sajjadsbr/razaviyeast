@@ -24,6 +24,8 @@ public static class DependencyInjection
         services.AddScoped<UserService>();
         services.AddScoped<AuditService>();
         services.AddScoped<Observability.LogService>();
+        services.AddScoped<Content.ContentService>();
+        services.AddScoped<Reports.ReportService>();
 
         services.AddScoped<IQueryHandler<GetProductsQuery, IReadOnlyList<ProductSummaryDto>>, GetProductsHandler>();
         services.AddScoped<IQueryHandler<GetProductBySlugQuery, ProductDetailDto?>, GetProductBySlugHandler>();

@@ -1,0 +1,143 @@
+import { Injectable, afterNextRender, computed, inject, signal } from '@angular/core';
+import {
+  ApiClient,
+  PublicAward,
+  PublicFooter,
+  PublicPerson,
+} from '../api/api-client';
+import {
+  ABOUT_PAGES,
+  AboutPage,
+  BOARD,
+  COMPANY,
+  MANAGERS,
+  Person,
+  STOCK_REPORTS,
+  StockReportGroup,
+} from '../content/site-content';
+import { HONORS, HonorEntry } from '../content/honors.generated';
+import { toPersianDigits } from '../date/jalali';
+
+export interface PublicStockGroup extends StockReportGroup {
+  items: string[];
+}
+
+/**
+ * Reads editable site content from the API. Each signal stays null until the
+ * request finishes (or fails), so pages keep showing the static fallback and
+ * the prerendered HTML never depends on the API being up.
+ */
+@Injectable({ providedIn: 'root' })
+export class PublicContentService {
+  private readonly api = inject(ApiClient);
+
+  readonly awards = signal<PublicAward[] | null>(null);
+  readonly managers = signal<PublicPerson[] | null>(null);
+  readonly board = signal<PublicPerson[] | null>(null);
+  readonly stock = signal<PublicStockGroup[] | null>(null);
+  readonly pages = signal<AboutPage[] | null>(null);
+  readonly footer = signal<PublicFooter | null>(null);
+
+  readonly managerList = computed<Person[]>(() =>
+    this.managers()?.map(toPerson) ?? MANAGERS,
+  );
+  readonly boardList = computed<Person[]>(() => this.board()?.map(toPerson) ?? BOARD);
+  readonly honorList = computed<HonorEntry[]>(() => {
+    const rows = this.awards();
+    if (!rows) {
+      return HONORS;
+    }
+    return rows
+      .filter((row) => !!row.imagePath)
+      .map((row) => ({
+        title: row.title,
+        image: row.imagePath as string,
+        year: toPersianDigits(row.year),
+      }));
+  });
+  readonly stockList = computed<StockReportGroup[]>(() => this.stock() ?? STOCK_REPORTS);
+  readonly aboutList = computed<AboutPage[]>(() => this.pages() ?? ABOUT_PAGES);
+  readonly intro = computed<string>(() => this.footer()?.intro || COMPANY.intro);
+  readonly contact = computed(() => {
+    const row = this.footer();
+    return {
+      factory: row?.factoryAddress || COMPANY.contact.factory,
+      factoryPhone: row?.factoryPhone || COMPANY.contact.factoryPhone,
+      factoryFax: COMPANY.contact.factoryFax,
+      office: row?.officeAddress || COMPANY.contact.office,
+      officePhone: row?.officePhone || COMPANY.contact.officePhone,
+      email: row?.email || COMPANY.contact.email,
+      postalCode: row?.postalCode || COMPANY.contact.postalCode,
+      codalUrl: row?.codalUrl || 'https://codal.ir',
+    };
+  });
+
+  private started = false;
+
+  constructor() {
+    afterNextRender(() => this.load());
+  }
+
+  private load(): void {
+    if (this.started) {
+      return;
+    }
+    this.started = true;
+    const locale = currentLocale();
+
+    this.api.publicAwards(locale).subscribe({
+      next: (rows) => rows.length > 0 && this.awards.set(rows),
+    });
+    this.api.publicPeople('Manager', locale).subscribe({
+      next: (rows) => rows.length > 0 && this.managers.set(rows),
+    });
+    this.api.publicPeople('Board', locale).subscribe({
+      next: (rows) => rows.length > 0 && this.board.set(rows),
+    });
+    this.api.publicStock(locale).subscribe({
+      next: (rows) =>
+        rows.length > 0 &&
+        this.stock.set(
+          rows.map((row) => ({
+            slug: row.slug,
+            title: row.title,
+            items: row.items.map((item) => item.title),
+          })),
+        ),
+    });
+    this.api.publicPages(locale).subscribe({
+      next: (rows) =>
+        rows.length > 0 &&
+        this.pages.set(
+          rows.map((row) => ({
+            slug: row.slug,
+            title: row.title,
+            lede: row.lede,
+            paragraphs: (row.body ?? '')
+              .split(/\n+/)
+              .map((line) => line.trim())
+              .filter((line) => line.length > 0),
+          })),
+        ),
+    });
+    this.api.publicFooter(locale).subscribe({
+      next: (row) => this.footer.set(row),
+    });
+  }
+}
+
+function toPerson(row: PublicPerson): Person {
+  return {
+    name: row.name,
+    role: row.role,
+    image: row.imagePath ?? '',
+  };
+}
+
+export function currentLocale(): string {
+  if (typeof window === 'undefined') {
+    return 'fa';
+  }
+  const first = window.location.pathname.split('/').filter(Boolean)[0] ?? '';
+  return ['en', 'ar', 'ru'].includes(first) ? first : 'fa';
+}

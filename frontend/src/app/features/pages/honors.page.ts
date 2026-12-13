@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { PageHead, Crumb } from '../../shared/page-head';
-import { HONORS } from '../../core/content/honors.generated';
+import { PublicContentService } from '../../core/content/public-content.service';
 
 @Component({
   selector: 'app-honors-page',
@@ -14,7 +14,7 @@ import { HONORS } from '../../core/content/honors.generated';
 
     <section class="gallery shell">
       <ul class="grid">
-        @for (honor of honors; track honor.image) {
+        @for (honor of honors(); track honor.image) {
           <li>
             <button type="button" class="tile" (click)="open(honor.image)">
               <img [src]="honor.image" [alt]="honor.title" loading="lazy" />
@@ -143,7 +143,8 @@ import { HONORS } from '../../core/content/honors.generated';
   `,
 })
 export class HonorsPage {
-  readonly honors = HONORS;
+  private readonly content = inject(PublicContentService);
+  readonly honors = computed(() => this.content.honorList());
   readonly crumbs: Crumb[] = [
     { label: 'خانه', path: '/fa' },
     { label: 'افتخارات' },

@@ -1,0 +1,668 @@
+using Microsoft.EntityFrameworkCore;
+using RazaviYeast.Application.Abstractions;
+using RazaviYeast.Application.Common;
+using RazaviYeast.Domain.Content;
+using RazaviYeast.Domain.Settings;
+
+namespace RazaviYeast.Application.Content;
+
+public sealed record TranslationDto(string LanguageCode, string Title, string? Subtitle, string? Body);
+
+public sealed record AwardAdminDto(
+    int Id,
+    int Year,
+    string? ImagePath,
+    int SortOrder,
+    bool IsPublished,
+    IReadOnlyList<TranslationDto> Translations);
+
+public sealed record PersonAdminDto(
+    int Id,
+    string Group,
+    string? ImagePath,
+    int SortOrder,
+    bool IsPublished,
+    IReadOnlyList<TranslationDto> Translations);
+
+public sealed record StockItemAdminDto(int Id, string Title, string? FilePath, DateTimeOffset? PublishedAt, int SortOrder);
+
+public sealed record StockGroupAdminDto(
+    int Id,
+    string Slug,
+    int SortOrder,
+    bool IsPublished,
+    IReadOnlyList<TranslationDto> Translations,
+    IReadOnlyList<StockItemAdminDto> Items);
+
+public sealed record PageAdminDto(
+    int Id,
+    string Slug,
+    int SortOrder,
+    bool IsPublished,
+    IReadOnlyList<TranslationDto> Translations);
+
+public sealed record FooterAdminDto(
+    string IntroFa,
+    string? IntroEn,
+    string? IntroAr,
+    string? IntroRu,
+    string FactoryAddress,
+    string OfficeAddress,
+    string FactoryPhone,
+    string OfficePhone,
+    string Email,
+    string? PostalCode,
+    string? Copyright,
+    string? CodalUrl);
+
+public sealed record PublicAwardDto(int Id, string Title, int Year, string? ImagePath);
+public sealed record PublicPersonDto(int Id, string Name, string Role, string? Bio, string? ImagePath);
+public sealed record PublicStockItemDto(int Id, string Title, string? FilePath, DateTimeOffset? PublishedAt);
+public sealed record PublicStockGroupDto(int Id, string Slug, string Title, IReadOnlyList<PublicStockItemDto> Items);
+public sealed record PublicPageDto(string Slug, string Title, string Lede, string? Body);
+
+public sealed record PublicFooterDto(
+    string Intro,
+    string FactoryAddress,
+    string OfficeAddress,
+    string FactoryPhone,
+    string OfficePhone,
+    string Email,
+    string? PostalCode,
+    string? Copyright,
+    string? CodalUrl);
+
+/// <summary>Admin CRUD and public reads for the editorial content.</summary>
+public sealed class ContentService(IApplicationDbContext db)
+{
+    private static readonly string[] Locales = ["fa", "en", "ar", "ru"];
+
+    public static string NormalizeLocale(string? locale) =>
+        locale is not null && Locales.Contains(locale, StringComparer.Ordinal) ? locale : "fa";
+
+    // ---------------- Awards ----------------
+
+    public async Task<IReadOnlyList<AwardAdminDto>> AwardsAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.Awards
+            .AsNoTracking()
+            .Include(award => award.Translations)
+            .OrderByDescending(award => award.Year)
+            .ThenBy(award => award.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(award => new AwardAdminDto(
+            award.Id,
+            award.Year,
+            award.ImagePath,
+            award.SortOrder,
+            true,
+            award.Translations.Select(MapTranslation).ToList())).ToList();
+    }
+
+    public async Task<int> SaveAwardAsync(int? id, AwardAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ValidateTranslations(input.Translations);
+
+        Award award;
+        if (id is { } existingId)
+        {
+            award = await db.Awards
+                .Include(item => item.Translations)
+                .FirstOrDefaultAsync(item => item.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "افتخار مورد نظر پیدا نشد.");
+            award.Translations.Clear();
+        }
+        else
+        {
+            award = new Award();
+            db.Awards.Add(award);
+        }
+
+        award.Year = input.Year;
+        award.ImagePath = input.ImagePath;
+        award.SortOrder = input.SortOrder;
+        award.UpdatedAt = DateTimeOffset.UtcNow;
+
+        foreach (var translation in Valid(input.Translations))
+        {
+            award.Translations.Add(new AwardTranslation
+            {
+                LanguageCode = translation.LanguageCode,
+                Title = translation.Title,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return award.Id;
+    }
+
+    public async Task<bool> DeleteAwardAsync(int id, CancellationToken cancellationToken)
+    {
+        var award = await db.Awards.FirstOrDefaultAsync(item => item.Id == id, cancellationToken).ConfigureAwait(false);
+        if (award is null)
+        {
+            return false;
+        }
+
+        award.IsDeleted = true;
+        award.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<PublicAwardDto>> PublicAwardsAsync(string? locale, CancellationToken cancellationToken)
+    {
+        var language = NormalizeLocale(locale);
+        var rows = await db.Awards
+            .AsNoTracking()
+            .Include(award => award.Translations)
+            .OrderByDescending(award => award.Year)
+            .ThenBy(award => award.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows
+            .Select(award => new PublicAwardDto(
+                award.Id,
+                Pick(award.Translations.Select(MapTranslation), language).Title,
+                award.Year,
+                award.ImagePath))
+            .Where(award => !string.IsNullOrWhiteSpace(award.Title))
+            .ToList();
+    }
+
+    // ---------------- People ----------------
+
+    public async Task<IReadOnlyList<PersonAdminDto>> PeopleAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.People
+            .AsNoTracking()
+            .Include(person => person.Translations)
+            .OrderBy(person => person.Group)
+            .ThenBy(person => person.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(person => new PersonAdminDto(
+            person.Id,
+            person.Group.ToString(),
+            person.ImagePath,
+            person.SortOrder,
+            person.IsPublished,
+            person.Translations.Select(MapTranslation).ToList())).ToList();
+    }
+
+    public async Task<int> SavePersonAsync(int? id, PersonAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ValidateTranslations(input.Translations);
+
+        if (!Enum.TryParse<PersonGroup>(input.Group, true, out var group))
+        {
+            throw new AppException("invalid-group", "گروه شخص معتبر نیست.");
+        }
+
+        Person person;
+        if (id is { } existingId)
+        {
+            person = await db.People
+                .Include(item => item.Translations)
+                .FirstOrDefaultAsync(item => item.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "شخص مورد نظر پیدا نشد.");
+            person.Translations.Clear();
+        }
+        else
+        {
+            person = new Person();
+            db.People.Add(person);
+        }
+
+        person.Group = group;
+        person.ImagePath = input.ImagePath;
+        person.SortOrder = input.SortOrder;
+        person.IsPublished = input.IsPublished;
+        person.UpdatedAt = DateTimeOffset.UtcNow;
+
+        foreach (var translation in Valid(input.Translations))
+        {
+            person.Translations.Add(new PersonTranslation
+            {
+                LanguageCode = translation.LanguageCode,
+                Name = translation.Title,
+                Role = translation.Subtitle ?? string.Empty,
+                Bio = translation.Body,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return person.Id;
+    }
+
+    public async Task<bool> DeletePersonAsync(int id, CancellationToken cancellationToken)
+    {
+        var person = await db.People.FirstOrDefaultAsync(item => item.Id == id, cancellationToken).ConfigureAwait(false);
+        if (person is null)
+        {
+            return false;
+        }
+
+        person.IsDeleted = true;
+        person.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<PublicPersonDto>> PublicPeopleAsync(
+        string? group,
+        string? locale,
+        CancellationToken cancellationToken)
+    {
+        var language = NormalizeLocale(locale);
+        var query = db.People.AsNoTracking().Where(person => person.IsPublished);
+        if (Enum.TryParse<PersonGroup>(group, true, out var parsed))
+        {
+            query = query.Where(person => person.Group == parsed);
+        }
+
+        var rows = await query
+            .Include(person => person.Translations)
+            .OrderBy(person => person.SortOrder)
+            .ThenBy(person => person.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(person =>
+        {
+            var translation = Pick(person.Translations.Select(MapTranslation), language);
+            return new PublicPersonDto(
+                person.Id,
+                translation.Title,
+                translation.Subtitle ?? string.Empty,
+                translation.Body,
+                person.ImagePath);
+        }).Where(person => !string.IsNullOrWhiteSpace(person.Name)).ToList();
+    }
+
+    // ---------------- Stock reports ----------------
+
+    public async Task<IReadOnlyList<StockGroupAdminDto>> StockAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.StockReportGroups
+            .AsNoTracking()
+            .Include(group => group.Translations)
+            .Include(group => group.Items)
+            .OrderBy(group => group.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(group => new StockGroupAdminDto(
+            group.Id,
+            group.Slug,
+            group.SortOrder,
+            group.IsPublished,
+            group.Translations.Select(MapTranslation).ToList(),
+            group.Items
+                .OrderBy(item => item.SortOrder)
+                .Select(item => new StockItemAdminDto(item.Id, item.Title, item.FilePath, item.PublishedAt, item.SortOrder))
+                .ToList())).ToList();
+    }
+
+    public async Task<int> SaveStockGroupAsync(int? id, StockGroupAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ValidateSlug(input.Slug);
+        ValidateTranslations(input.Translations);
+
+        StockReportGroup group;
+        if (id is { } existingId)
+        {
+            group = await db.StockReportGroups
+                .Include(item => item.Translations)
+                .Include(item => item.Items)
+                .FirstOrDefaultAsync(item => item.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "گروه گزارش پیدا نشد.");
+            group.Translations.Clear();
+            group.Items.Clear();
+        }
+        else
+        {
+            group = new StockReportGroup();
+            db.StockReportGroups.Add(group);
+        }
+
+        group.Slug = input.Slug.Trim();
+        group.SortOrder = input.SortOrder;
+        group.IsPublished = input.IsPublished;
+        group.UpdatedAt = DateTimeOffset.UtcNow;
+
+        foreach (var translation in Valid(input.Translations))
+        {
+            group.Translations.Add(new StockReportGroupTranslation
+            {
+                LanguageCode = translation.LanguageCode,
+                Title = translation.Title,
+            });
+        }
+
+        var sort = 1;
+        foreach (var item in input.Items.Where(item => !string.IsNullOrWhiteSpace(item.Title)))
+        {
+            group.Items.Add(new StockReportItem
+            {
+                Title = item.Title.Trim(),
+                FilePath = item.FilePath,
+                PublishedAt = item.PublishedAt,
+                SortOrder = item.SortOrder == 0 ? sort : item.SortOrder,
+            });
+            sort++;
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return group.Id;
+    }
+
+    public async Task<bool> DeleteStockGroupAsync(int id, CancellationToken cancellationToken)
+    {
+        var group = await db.StockReportGroups
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken)
+            .ConfigureAwait(false);
+        if (group is null)
+        {
+            return false;
+        }
+
+        group.IsDeleted = true;
+        group.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<PublicStockGroupDto>> PublicStockAsync(
+        string? locale,
+        CancellationToken cancellationToken)
+    {
+        var language = NormalizeLocale(locale);
+        var rows = await db.StockReportGroups
+            .AsNoTracking()
+            .Where(group => group.IsPublished)
+            .Include(group => group.Translations)
+            .Include(group => group.Items)
+            .OrderBy(group => group.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(group => new PublicStockGroupDto(
+            group.Id,
+            group.Slug,
+            Pick(group.Translations.Select(MapTranslation), language).Title,
+            group.Items
+                .OrderBy(item => item.SortOrder)
+                .Select(item => new PublicStockItemDto(item.Id, item.Title, item.FilePath, item.PublishedAt))
+                .ToList())).ToList();
+    }
+
+    // ---------------- Pages ----------------
+
+    public async Task<IReadOnlyList<PageAdminDto>> PagesAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.Pages
+            .AsNoTracking()
+            .Include(page => page.Translations)
+            .OrderBy(page => page.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(page => new PageAdminDto(
+            page.Id,
+            page.Slug,
+            page.SortOrder,
+            page.IsPublished,
+            page.Translations.Select(MapTranslation).ToList())).ToList();
+    }
+
+    public async Task<int> SavePageAsync(int? id, PageAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ValidateSlug(input.Slug);
+        ValidateTranslations(input.Translations);
+
+        Page page;
+        if (id is { } existingId)
+        {
+            page = await db.Pages
+                .Include(item => item.Translations)
+                .FirstOrDefaultAsync(item => item.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "صفحه پیدا نشد.");
+            page.Translations.Clear();
+        }
+        else
+        {
+            page = new Page();
+            db.Pages.Add(page);
+        }
+
+        page.Slug = input.Slug.Trim();
+        page.SortOrder = input.SortOrder;
+        page.IsPublished = input.IsPublished;
+        page.UpdatedAt = DateTimeOffset.UtcNow;
+
+        foreach (var translation in Valid(input.Translations))
+        {
+            page.Translations.Add(new PageTranslation
+            {
+                LanguageCode = translation.LanguageCode,
+                Title = translation.Title,
+                Lede = translation.Subtitle ?? string.Empty,
+                Body = translation.Body,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return page.Id;
+    }
+
+    public async Task<bool> DeletePageAsync(int id, CancellationToken cancellationToken)
+    {
+        var page = await db.Pages.FirstOrDefaultAsync(item => item.Id == id, cancellationToken).ConfigureAwait(false);
+        if (page is null)
+        {
+            return false;
+        }
+
+        page.IsDeleted = true;
+        page.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<PublicPageDto>> PublicPagesAsync(string? locale, CancellationToken cancellationToken)
+    {
+        var rows = await db.Pages.AsNoTracking()
+            .Where(page => page.IsPublished)
+            .Include(page => page.Translations)
+            .OrderBy(page => page.SortOrder)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        return rows
+            .Select(page =>
+            {
+                var translation = TranslationFor(page.Translations, locale);
+                return new PublicPageDto(
+                    page.Slug,
+                    translation?.Title ?? string.Empty,
+                    translation?.Subtitle ?? string.Empty,
+                    translation?.Body);
+            })
+            .Where(page => page.Title.Length > 0)
+            .ToList();
+    }
+
+    public async Task<PublicPageDto?> PublicPageAsync(
+        string slug,
+        string? locale,
+        CancellationToken cancellationToken)
+    {
+        var language = NormalizeLocale(locale);
+        var page = await db.Pages
+            .AsNoTracking()
+            .Where(item => item.Slug == slug && item.IsPublished)
+            .Include(item => item.Translations)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        if (page is null)
+        {
+            return null;
+        }
+
+        var translation = Pick(page.Translations.Select(MapTranslation), language);
+        return new PublicPageDto(page.Slug, translation.Title, translation.Subtitle ?? string.Empty, translation.Body);
+    }
+
+    // ---------------- Footer ----------------
+
+    public async Task<FooterAdminDto> FooterAsync(CancellationToken cancellationToken)
+    {
+        var settings = await db.FooterSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return settings is null
+            ? new FooterAdminDto(string.Empty, null, null, null, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, null, null, null)
+            : new FooterAdminDto(
+                settings.IntroFa,
+                settings.IntroEn,
+                settings.IntroAr,
+                settings.IntroRu,
+                settings.FactoryAddress,
+                settings.OfficeAddress,
+                settings.FactoryPhone,
+                settings.OfficePhone,
+                settings.Email,
+                settings.PostalCode,
+                settings.Copyright,
+                settings.CodalUrl);
+    }
+
+    public async Task SaveFooterAsync(FooterAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var settings = await db.FooterSettings.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (settings is null)
+        {
+            settings = new FooterSettings();
+            db.FooterSettings.Add(settings);
+        }
+
+        settings.IntroFa = input.IntroFa;
+        settings.IntroEn = input.IntroEn;
+        settings.IntroAr = input.IntroAr;
+        settings.IntroRu = input.IntroRu;
+        settings.FactoryAddress = input.FactoryAddress;
+        settings.OfficeAddress = input.OfficeAddress;
+        settings.FactoryPhone = input.FactoryPhone;
+        settings.OfficePhone = input.OfficePhone;
+        settings.Email = input.Email;
+        settings.PostalCode = input.PostalCode;
+        settings.Copyright = input.Copyright;
+        settings.CodalUrl = input.CodalUrl;
+        settings.UpdatedAt = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<PublicFooterDto?> PublicFooterAsync(string? locale, CancellationToken cancellationToken)
+    {
+        var settings = await db.FooterSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (settings is null)
+        {
+            return null;
+        }
+
+        var language = NormalizeLocale(locale);
+        var intro = language switch
+        {
+            "en" when !string.IsNullOrWhiteSpace(settings.IntroEn) => settings.IntroEn,
+            "ar" when !string.IsNullOrWhiteSpace(settings.IntroAr) => settings.IntroAr,
+            "ru" when !string.IsNullOrWhiteSpace(settings.IntroRu) => settings.IntroRu,
+            _ => settings.IntroFa,
+        };
+
+        return new PublicFooterDto(
+            intro,
+            settings.FactoryAddress,
+            settings.OfficeAddress,
+            settings.FactoryPhone,
+            settings.OfficePhone,
+            settings.Email,
+            settings.PostalCode,
+            settings.Copyright,
+            settings.CodalUrl);
+    }
+
+    // ---------------- Helpers ----------------
+
+    private static IEnumerable<TranslationDto> Valid(IReadOnlyList<TranslationDto> translations) =>
+        translations.Where(translation =>
+            Locales.Contains(translation.LanguageCode, StringComparer.Ordinal) &&
+            !string.IsNullOrWhiteSpace(translation.Title));
+
+    private static TranslationDto MapTranslation(AwardTranslation translation) =>
+        new(translation.LanguageCode, translation.Title, null, null);
+
+    private static TranslationDto MapTranslation(PersonTranslation translation) =>
+        new(translation.LanguageCode, translation.Name, translation.Role, translation.Bio);
+
+    private static TranslationDto MapTranslation(StockReportGroupTranslation translation) =>
+        new(translation.LanguageCode, translation.Title, null, null);
+
+    private static TranslationDto MapTranslation(PageTranslation translation) =>
+        new(translation.LanguageCode, translation.Title, translation.Lede, translation.Body);
+
+    private static TranslationDto? TranslationFor(IEnumerable<PageTranslation> translations, string? locale)
+    {
+        var rows = translations.Select(MapTranslation).ToList();
+        var language = string.IsNullOrWhiteSpace(locale) ? "fa" : locale.Trim().ToLowerInvariant();
+        return rows.FirstOrDefault(row => string.Equals(row.LanguageCode, language, StringComparison.OrdinalIgnoreCase))
+            ?? rows.FirstOrDefault(row => string.Equals(row.LanguageCode, "fa", StringComparison.OrdinalIgnoreCase))
+            ?? rows.FirstOrDefault();
+    }
+
+    private static TranslationDto Pick(IEnumerable<TranslationDto> translations, string language)
+    {
+        var list = translations.ToList();
+        return list.FirstOrDefault(translation => translation.LanguageCode == language)
+            ?? list.FirstOrDefault(translation => translation.LanguageCode == "fa")
+            ?? new TranslationDto("fa", string.Empty, null, null);
+    }
+
+    private static void ValidateTranslations(IReadOnlyList<TranslationDto> translations)
+    {
+        if (!translations.Any(translation =>
+                translation.LanguageCode == "fa" && !string.IsNullOrWhiteSpace(translation.Title)))
+        {
+            throw new AppException("missing-translation", "عنوان فارسی الزامی است.");
+        }
+    }
+
+    private static void ValidateSlug(string slug)
+    {
+        if (string.IsNullOrWhiteSpace(slug) || slug.Length > 160 ||
+            !slug.All(character => char.IsAsciiLetterOrDigit(character) || character == '-'))
+        {
+            throw new AppException("invalid-slug", "نشانی فقط می‌تواند حرف لاتین، رقم و خط تیره داشته باشد.");
+        }
+    }
+}

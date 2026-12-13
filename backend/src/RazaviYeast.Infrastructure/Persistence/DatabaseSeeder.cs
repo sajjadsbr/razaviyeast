@@ -26,6 +26,134 @@ public static class DatabaseSeeder
         await SeedAdminAsync(db, passwordHasher, configuration, cancellationToken).ConfigureAwait(false);
         await SeedProductsAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedNewsAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedPeopleAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedStockAsync(db, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task SeedPeopleAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.People.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var managers = new (string Name, string Role, string Image)[]
+        {
+            ("جعفرقلی جعفری", "مدیر تولید", "jafari"),
+            ("مهدی امیری محمدیه", "مدیر مالی", "amiri"),
+            ("عباس زنگنه اسدآبادی", "مدیر بازرگانی", "zanganeh"),
+            ("سید محمد رضوی", "مدیر فنی", "razavi"),
+            ("ایمان حیدری", "مدیر امور اداری و منابع انسانی", "heydari"),
+            ("شیوا یزدانجو", "مدیر آزمایشگاه و تعالی سازمانی", "yazdanjoo"),
+            ("سید روح‌اله فاطمی‌نسب", "مدیر حسابرسی داخلی", "fatemi"),
+            ("سید امیر طیرانی بطحانی", "عضو تیم مدیریت", "tayrani"),
+        };
+        var board = new (string Name, string Role, string Image)[]
+        {
+            ("محمد صادق مروارید", "رئیس هیئت‌مدیره", "morvarid"),
+            ("علیرضا رحمانیان", "نایب‌رئیس هیئت‌مدیره", "rahmanian"),
+            ("علی اصغر سیدپور", "مدیرعامل و عضو هیئت‌مدیره", "seydpour"),
+            ("حمیدرضا عبداله‌پور", "عضو هیئت‌مدیره", "abdolahpour"),
+            ("علی موحدی محصل طوس", "عضو هیئت‌مدیره", "movahedi"),
+        };
+
+        for (var index = 0; index < managers.Length; index++)
+        {
+            var person = managers[index];
+            db.People.Add(new Person
+            {
+                Group = PersonGroup.Manager,
+                SortOrder = index + 1,
+                ImagePath = $"media/managers/{person.Image}.webp",
+                Translations =
+                {
+                    new PersonTranslation { LanguageCode = "fa", Name = person.Name, Role = person.Role },
+                },
+            });
+        }
+
+        for (var index = 0; index < board.Length; index++)
+        {
+            var person = board[index];
+            db.People.Add(new Person
+            {
+                Group = PersonGroup.Board,
+                SortOrder = index + 1,
+                ImagePath = $"media/board/{person.Image}.webp",
+                Translations =
+                {
+                    new PersonTranslation { LanguageCode = "fa", Name = person.Name, Role = person.Role },
+                },
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task SeedStockAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.StockReportGroups.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var groups = new (string Slug, string Title, string[] Items)[]
+        {
+            ("sustainability", "گزارش پایداری", ["گزارش پایداری ۱۴۰۲"]),
+            ("financial", "گزارش‌های حسابرسی و صورت‌های مالی",
+                [
+                    "گزارش حسابرسی و صورت‌های مالی ۱۴۰۱",
+                    "صورت‌های مالی منتهی به ۳۱ شهریور ۱۴۰۲",
+                    "صورت‌های مالی سال ۱۴۰۲ - حسابرسی شده",
+                    "صورت‌های مالی شش ماهه منتهی به ۳۱ شهریورماه ۱۴۰۳",
+                    "صورت‌های مالی سال ۱۴۰۳ - حسابرسی شده",
+                ]),
+            ("management", "گزارش‌های تفسیری مدیریت",
+                [
+                    "گزارش تفسیری مدیریت ۱۴۰۱",
+                    "گزارش تفسیری مدیریت منتهی به ۳۱ شهریور ۱۴۰۲",
+                    "گزارش تفسیری ۱۴۰۲ بر مبنای صورت‌های مالی حسابرسی نشده",
+                    "گزارش تفسیری ۱۴۰۲ - حسابرسی شده",
+                    "گزارش تفسیری شش ماهه منتهی به ۳۱ شهریورماه ۱۴۰۳",
+                    "گزارش تفسیری ۱۴۰۳ - حسابرسی شده",
+                ]),
+            ("internal-control", "گزارش‌های کنترل‌های داخلی",
+                ["گزارش کنترل‌های داخلی ۱۴۰۱", "گزارش کنترل‌های داخلی ۱۴۰۳"]),
+            ("activity", "گزارش‌های فعالیت",
+                [
+                    "گزارش فعالیت سال ۱۴۰۱",
+                    "گزارش فعالیت ۱۴۰۲ بر مبنای صورت‌های مالی حسابرسی نشده",
+                    "گزارش فعالیت ۱۴۰۲ - حسابرسی شده",
+                    "گزارش فعالیت سال مالی منتهی به ۳۰ اسفند ۱۴۰۳",
+                ]),
+            ("dividends", "جدول زمان‌بندی پرداخت سود",
+                ["جدول زمان‌بندی پرداخت سود ۱۴۰۱", "جدول زمان‌بندی پرداخت سود ۱۴۰۳"]),
+        };
+
+        var sort = 1;
+        foreach (var group in groups)
+        {
+            var entity = new StockReportGroup
+            {
+                Slug = group.Slug,
+                SortOrder = sort++,
+                IsPublished = true,
+                Translations =
+                {
+                    new StockReportGroupTranslation { LanguageCode = "fa", Title = group.Title },
+                },
+            };
+
+            var itemSort = 1;
+            foreach (var item in group.Items)
+            {
+                entity.Items.Add(new StockReportItem { Title = item, SortOrder = itemSort++ });
+            }
+
+            db.StockReportGroups.Add(entity);
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task SeedRolesAsync(AppDbContext db, CancellationToken cancellationToken)

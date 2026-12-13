@@ -20,3 +20,8 @@ Thumbs.db
 
 # Uploaded media (runtime)
 backend/src/RazaviYeast.Api/media/uploads/
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/.playwright/

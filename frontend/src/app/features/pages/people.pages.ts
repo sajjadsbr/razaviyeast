@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { PeoplePage } from './people.page';
-import { BOARD, MANAGERS } from '../../core/content/site-content';
+import { PublicContentService } from '../../core/content/public-content.service';
 import { Crumb } from '../../shared/page-head';
 
 @Component({
@@ -10,13 +10,14 @@ import { Crumb } from '../../shared/page-head';
     <app-people-page
       title="مدیران"
       lede="تیم مدیریت شرکت خمیرمایه رضوی و مسئولیت هر واحد."
-      [people]="managers"
+      [people]="managers()"
       [crumbs]="crumbs"
     />
   `,
 })
 export class ManagersPage {
-  readonly managers = MANAGERS;
+  private readonly content = inject(PublicContentService);
+  readonly managers = computed(() => this.content.managerList());
   readonly crumbs: Crumb[] = [
     { label: 'خانه', path: '/fa' },
     { label: 'درباره ما', path: '/fa/about/history' },
@@ -31,13 +32,14 @@ export class ManagersPage {
     <app-people-page
       title="معرفی هیئت‌مدیره"
       lede="اعضای هیئت‌مدیره شرکت خمیرمایه رضوی و سمت هر عضو."
-      [people]="board"
+      [people]="board()"
       [crumbs]="crumbs"
     />
   `,
 })
 export class BoardPage {
-  readonly board = BOARD;
+  private readonly content = inject(PublicContentService);
+  readonly board = computed(() => this.content.boardList());
   readonly crumbs: Crumb[] = [
     { label: 'خانه', path: '/fa' },
     { label: 'درباره ما', path: '/fa/about/history' },

@@ -46,6 +46,7 @@ export class AdminLayout {
     { label: 'داشبورد', path: '/admin/dashboard' },
     { label: 'محصولات', path: '/admin/products', permission: 'products.write' },
     { label: 'اخبار', path: '/admin/news', permission: 'news.write' },
+    { label: 'مدیریت محتوا', path: '/admin/content', permission: 'news.write' },
     { label: 'فرم‌های دریافتی', path: '/admin/forms', permission: 'forms.read' },
     { label: 'کاربران و نقش‌ها', path: '/admin/users', permission: 'users.write' },
     { label: 'فعالیت کاربران', path: '/admin/activity', permission: 'audit.read' },

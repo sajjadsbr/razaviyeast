@@ -168,6 +168,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/health/live", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
 app.MapPublicEndpoints();
+app.MapContentEndpoints();
 app.MapAuthEndpoints();
 app.MapAdminEndpoints();
 app.MapMediaEndpoints();

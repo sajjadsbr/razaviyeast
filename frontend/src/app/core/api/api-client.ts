@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
 export interface CaptchaChallenge {
   id: string;
@@ -133,6 +134,100 @@ export interface PageFilter {
   take?: number;
 }
 
+export interface ContentTranslation {
+  languageCode: string;
+  title: string;
+  subtitle?: string | null;
+  body?: string | null;
+}
+
+export interface AwardAdmin {
+  id: number;
+  year: number;
+  imagePath?: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  translations: ContentTranslation[];
+}
+
+export interface PersonAdmin {
+  id: number;
+  group: string;
+  imagePath?: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  translations: ContentTranslation[];
+}
+
+export interface StockItemAdmin {
+  id: number;
+  title: string;
+  filePath?: string | null;
+  publishedAt?: string | null;
+  sortOrder: number;
+}
+
+export interface StockGroupAdmin {
+  id: number;
+  slug: string;
+  sortOrder: number;
+  isPublished: boolean;
+  translations: ContentTranslation[];
+  items: StockItemAdmin[];
+}
+
+export interface PageAdmin {
+  id: number;
+  slug: string;
+  sortOrder: number;
+  isPublished: boolean;
+  translations: ContentTranslation[];
+}
+
+export interface FooterAdmin {
+  introFa: string;
+  introEn?: string | null;
+  introAr?: string | null;
+  introRu?: string | null;
+  factoryAddress: string;
+  officeAddress: string;
+  factoryPhone: string;
+  officePhone: string;
+  email: string;
+  postalCode?: string | null;
+  copyright?: string | null;
+  codalUrl?: string | null;
+}
+
+export interface PublicFooter {
+  intro: string;
+  factoryAddress: string;
+  officeAddress: string;
+  factoryPhone: string;
+  officePhone: string;
+  email: string;
+  postalCode?: string | null;
+  copyright?: string | null;
+  codalUrl?: string | null;
+}
+
+export interface PublicStockRow {
+  id: number;
+  slug: string;
+  title: string;
+  items: { id: number; title: string; filePath?: string | null }[];
+}
+
+export interface PublicPageRow {
+  slug: string;
+  title: string;
+  lede: string;
+  body?: string | null;
+}
+
+export interface PublicAward { id: number; title: string; year: number; imagePath?: string | null; }
+export interface PublicPerson { id: number; name: string; role: string; bio?: string | null; imagePath?: string | null; }
+
 /** Thin typed wrapper over the .NET API. The panel is same-origin in production. */
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
@@ -247,6 +342,94 @@ export class ApiClient {
     return this.http.get<LogPage>(`${this.base}/admin/logs`, {
       params: toParams(filter),
     });
+  }
+
+  awards() {
+    return this.http.get<AwardAdmin[]>(`${this.base}/admin/awards`);
+  }
+
+saveAward(id: number | null, input: Omit<AwardAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/awards/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/awards`, input);
+  }
+
+  deleteAward(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/awards/${id}`);
+  }
+
+  people() {
+    return this.http.get<PersonAdmin[]>(`${this.base}/admin/people`);
+  }
+
+savePerson(id: number | null, input: Omit<PersonAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/people/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/people`, input);
+  }
+
+  deletePerson(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/people/${id}`);
+  }
+
+  stockGroups() {
+    return this.http.get<StockGroupAdmin[]>(`${this.base}/admin/stock-groups`);
+  }
+
+saveStockGroup(id: number | null, input: Omit<StockGroupAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/stock-groups/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/stock-groups`, input);
+  }
+
+  deleteStockGroup(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/stock-groups/${id}`);
+  }
+
+  pages() {
+    return this.http.get<PageAdmin[]>(`${this.base}/admin/pages`);
+  }
+
+savePage(id: number | null, input: Omit<PageAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/pages/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/pages`, input);
+  }
+
+  deletePage(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/pages/${id}`);
+  }
+
+  footer() {
+    return this.http.get<FooterAdmin>(`${this.base}/admin/footer`);
+  }
+
+  saveFooter(input: FooterAdmin) {
+    return this.http.put<void>(`${this.base}/admin/footer`, input);
+  }
+
+  summaryPdf() {
+    return this.http.get(`${this.base}/admin/reports/summary.pdf`, { responseType: 'blob' });
+  }
+
+  publicAwards(locale: string) {
+    return this.http.get<PublicAward[]>(`${this.base}/awards`, { params: { locale } });
+  }
+
+  publicPeople(group: string, locale: string) {
+    return this.http.get<PublicPerson[]>(`${this.base}/people`, { params: { group, locale } });
+  }
+
+  publicStock(locale: string) {
+    return this.http.get<PublicStockRow[]>(`${this.base}/stock-reports`, { params: { locale } });
+  }
+
+  publicPages(locale: string) {
+    return this.http.get<PublicPageRow[]>(`${this.base}/pages`, { params: { locale } });
+  }
+
+  publicFooter(locale: string) {
+    return this.http.get<PublicFooter>(`${this.base}/site/footer`, { params: { locale } });
   }
 
   submitForm(body: {

@@ -1,7 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { PageHead, Crumb } from '../../shared/page-head';
-import { COMPANY, STOCK_REPORTS, findStockGroup } from '../../core/content/site-content';
+import { COMPANY } from '../../core/content/site-content';
+import { PublicContentService } from '../../core/content/public-content.service';
 
 @Component({
   selector: 'app-stock-page',
@@ -37,7 +38,7 @@ import { COMPANY, STOCK_REPORTS, findStockGroup } from '../../core/content/site-
         } @else {
           <h2 class="stock__title">گزارش‌ها</h2>
           <ul class="groups">
-            @for (item of groups; track item.slug) {
+            @for (item of groups(); track item.slug) {
               <li class="group">
                 <a class="group__head" [routerLink]="'/fa/stock/' + item.slug">
                   <span class="group__title">{{ item.title }}</span>
@@ -193,12 +194,15 @@ import { COMPANY, STOCK_REPORTS, findStockGroup } from '../../core/content/site-
 export class StockPage {
   private readonly route = inject(ActivatedRoute);
   readonly company = COMPANY;
-  readonly groups = STOCK_REPORTS;
+  private readonly content = inject(PublicContentService);
+  readonly groups = computed(() => this.content.stockList());
   readonly crumbs: Crumb[] = [
     { label: 'خانه', path: '/fa' },
     { label: 'خمیرمایه رضوی در بورس' },
   ];
-  readonly group = computed(() => findStockGroup(this.route.snapshot.paramMap.get('slug') ?? ''));
+  readonly group = computed(() =>
+    this.groups().find((item) => item.slug === this.route.snapshot.paramMap.get('slug')),
+  );
 
   count(value: number): string {
     return value.toLocaleString('fa-IR', { useGrouping: false });

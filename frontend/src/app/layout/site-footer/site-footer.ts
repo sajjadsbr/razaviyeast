@@ -1,4 +1,4 @@
-import { Component, afterNextRender, signal } from '@angular/core';
+import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   currentJalaliYear,
@@ -12,6 +12,7 @@ import {
   USEFUL_LINKS,
 } from '../../core/content/site-content';
 import { href } from '../../core/content/href';
+import { PublicContentService } from '../../core/content/public-content.service';
 
 @Component({
   selector: 'app-site-footer',
@@ -24,6 +25,8 @@ export class SiteFooter {
   readonly categories = PRODUCT_CATEGORIES;
   readonly reports = STOCK_REPORTS;
   readonly href = href;
+  private readonly content = inject(PublicContentService);
+  readonly contact = this.content.contact;
 
   readonly usefulLinks = USEFUL_LINKS;
 

@@ -101,6 +101,12 @@ export const routes: Routes = [
         title: 'اخبار | پنل مدیریت',
       },
       {
+        path: 'content',
+        loadComponent: () =>
+          import('./features/admin/content.page').then((m) => m.AdminContentPage),
+        title: 'مدیریت محتوا | پنل مدیریت',
+      },
+      {
         path: 'forms',
         loadComponent: () => import('./features/admin/forms.page').then((m) => m.AdminFormsPage),
         title: 'فرم‌ها | پنل مدیریت',

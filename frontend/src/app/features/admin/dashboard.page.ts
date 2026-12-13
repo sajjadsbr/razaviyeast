@@ -33,6 +33,14 @@ import { AuthStore } from '../../core/auth/auth.store';
     </div>
 
     <section class="admin-card" style="margin-top: 1.2rem">
+      <h2 style="font-size: 1.05rem; margin-top: 0">گزارش PDF</h2>
+      <p class="admin-note">خلاصه وضعیت محصولات، اخبار، کاربران، فرم‌ها، محتوا و لاگ‌ها.</p>
+      <button class="admin-btn admin-btn--solid" type="button" (click)="downloadPdf()">
+        دانلود گزارش PDF
+      </button>
+    </section>
+
+    <section class="admin-card" style="margin-top: 1.2rem">
       <h2 style="font-size: 1.05rem; margin-top: 0">ورود دومرحله‌ای (2FA)</h2>
       <p class="admin-note">
         کد را با برنامه‌ای مثل Google Authenticator یا Microsoft Authenticator بسازید.
@@ -91,6 +99,22 @@ export class AdminDashboard {
           forms: result.forms.length,
         }),
       error: () => this.counts.set({ products: 0, news: 0, forms: 0 }),
+    });
+  }
+
+  downloadPdf(): void {
+    this.api.summaryPdf().subscribe({
+      next: (blob) => {
+        if (typeof window === 'undefined') {
+          return;
+        }
+        const url = window.URL.createObjectURL(blob);
+        const link = window.document.createElement('a');
+        link.href = url;
+        link.download = 'razavi-summary.pdf';
+        link.click();
+        window.URL.revokeObjectURL(url);
+      },
     });
   }
 
