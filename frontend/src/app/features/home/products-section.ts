@@ -14,13 +14,13 @@ import { href } from '../../core/content/href';
     <section class="band" id="products">
       <div class="shell">
         <header class="band__head">
-          <div>
+          <div class="band__titles">
             <h2 class="section-title">محصولات ما</h2>
             <p class="section-lede">
               تنوع محصولات با کیفیت بالا برای صنایع غذایی و نانوایی
             </p>
           </div>
-          <a class="btn btn--outline band__all" [routerLink]="href('/products')"
+          <a class="link-quiet band__all" [routerLink]="href('/products')"
             >همه محصولات</a
           >
         </header>
@@ -30,6 +30,7 @@ import { href } from '../../core/content/href';
             type="button"
             class="rail__chip"
             [class.rail__chip--active]="category() === 'all'"
+            [attr.aria-pressed]="category() === 'all'"
             (click)="category.set('all')"
           >
             همه محصولات
@@ -39,6 +40,7 @@ import { href } from '../../core/content/href';
               type="button"
               class="rail__chip"
               [class.rail__chip--active]="category() === item.id"
+              [attr.aria-pressed]="category() === item.id"
               (click)="category.set(item.id)"
             >
               {{ item.name }}
@@ -72,11 +74,14 @@ import { href } from '../../core/content/href';
         </ul>
 
         @if (visible().length === 0) {
-          <p class="empty">محصولی در این دسته ثبت نشده است.</p>
+          <p class="empty-note" role="status">
+            <strong>محصولی در این دسته ثبت نشده است.</strong>
+            <span>دسته دیگری را انتخاب کنید یا همه محصولات را ببینید.</span>
+          </p>
         }
 
         <div class="band__foot">
-          <a class="btn btn--solid" [routerLink]="href('/products')">مشاهده همه محصولات</a>
+          <a class="btn btn--outline" [routerLink]="href('/products')">مشاهده همه محصولات</a>
         </div>
       </div>
     </section>
@@ -84,140 +89,148 @@ import { href } from '../../core/content/href';
   styles: `
     .band {
       background: var(--ry-cream);
-      padding-block: clamp(2.75rem, 5.5vw, 4.5rem);
-      border-top: 1px solid var(--ry-cream-deep);
-      border-bottom: 1px solid var(--ry-cream-deep);
+      padding-block: clamp(2.5rem, 5vw, 4rem);
+      border-top: 2px solid var(--ry-ink);
+      border-bottom: 1px solid var(--ry-line-strong);
     }
 
     .band__head {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 1.5rem;
+      gap: 1rem 2rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .band__titles {
+      display: grid;
+      gap: 0.4rem;
     }
 
     .rail {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 1.6rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--ry-cream-deep);
+      gap: 0 1.5rem;
+      border-bottom: 1px solid var(--ry-line-strong);
     }
 
     .rail__chip {
-      padding: 0.5rem 1.1rem;
-      border-radius: 999px;
-      border: 1px solid var(--ry-line-strong);
+      padding: 0.55rem 0;
+      margin-bottom: -1px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
       background: transparent;
-      font-size: var(--ry-step--1);
+      font-size: var(--ry-step-0);
       font-weight: 500;
       color: var(--ry-ink-soft);
       cursor: pointer;
       transition:
-        background 0.2s var(--ry-ease),
-        color 0.2s var(--ry-ease),
-        border-color 0.2s var(--ry-ease);
+        color var(--ry-fast) var(--ry-ease),
+        border-color var(--ry-fast) var(--ry-ease);
     }
 
     .rail__chip:hover {
-      border-color: var(--ry-green);
-      color: var(--ry-green);
+      color: var(--ry-forest);
+      border-bottom-color: var(--ry-leaf);
     }
 
     .rail__chip--active {
-      background: var(--ry-green);
-      border-color: var(--ry-green);
-      color: var(--ry-on-green);
+      color: var(--ry-forest);
+      font-weight: 600;
+      border-bottom-color: var(--ry-green);
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(0.9rem, 1.6vw, 1.35rem);
+      gap: 1px;
       margin-top: 1.75rem;
+      background: var(--ry-line-strong);
+      border: 1px solid var(--ry-line-strong);
     }
 
     .card {
       display: flex;
       flex-direction: column;
       background: var(--ry-paper);
-      border: 1px solid var(--ry-line);
-      border-radius: var(--ry-radius);
-      overflow: hidden;
-      transition:
-        border-color 0.25s var(--ry-ease),
-        transform 0.25s var(--ry-ease);
+      transition: box-shadow var(--ry-fast) var(--ry-ease);
     }
 
-    .card:hover {
-      border-color: var(--ry-gold);
-      transform: translateY(-3px);
+    .card:hover,
+    .card:focus-within {
+      box-shadow: inset 0 2px 0 var(--ry-gold);
     }
 
     .card__media {
       display: block;
       aspect-ratio: 4 / 3;
       overflow: hidden;
-      background: #efe7d3;
+      background: var(--ry-mint);
     }
 
     .card__media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.5s var(--ry-ease);
+      transition: transform var(--ry-slow) var(--ry-ease);
     }
 
     .card:hover .card__media img {
-      transform: scale(1.045);
+      transform: scale(1.03);
     }
 
     .card__body {
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
-      padding: 1rem 1.1rem 1.15rem;
+      gap: 0.25rem;
+      padding: 0.85rem 0.9rem 1rem;
       flex: 1;
     }
 
     .card__name {
       font-family: var(--ry-font-body);
-      font-size: var(--ry-step-0);
+      font-size: 0.92rem;
       font-weight: 600;
-      line-height: 1.65;
+      line-height: 1.7;
       color: var(--ry-forest);
     }
 
+    .card__name a:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--ry-gold);
+      text-underline-offset: 3px;
+    }
+
     .card__meta {
-      font-size: var(--ry-step--1);
+      font-size: 0.76rem;
       color: var(--ry-muted);
     }
 
     .card__link {
       margin-top: auto;
-      padding-top: 0.55rem;
-      font-size: var(--ry-step--1);
+      padding-top: 0.6rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--ry-green);
-      border-bottom: 1px solid transparent;
       align-self: flex-start;
-      transition: border-color 0.2s var(--ry-ease);
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--ry-fast) var(--ry-ease);
     }
 
     .card__link:hover {
-      border-bottom-color: currentColor;
+      border-bottom-color: var(--ry-green);
     }
 
     .band__foot {
       display: flex;
-      justify-content: center;
-      margin-top: 2rem;
+      justify-content: flex-start;
+      margin-top: 1.75rem;
     }
 
-    .empty {
-      margin-top: 2rem;
-      color: var(--ry-muted);
+    .empty-note {
+      margin-top: 1.5rem;
+      border-color: var(--ry-line-strong);
     }
 
     @media (max-width: 1080px) {
@@ -234,7 +247,6 @@ import { href } from '../../core/content/href';
       .band__head {
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.75rem;
       }
 
       .band__all {

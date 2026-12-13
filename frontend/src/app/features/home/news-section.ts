@@ -66,6 +66,11 @@ import { href } from '../../core/content/href';
               }
             </ul>
           </div>
+        } @else {
+          <p class="empty-note" role="status">
+            <strong>هنوز خبری منتشر نشده است.</strong>
+            <span>پس از ثبت نخستین خبر در پنل مدیریت، اینجا نمایش داده می‌شود.</span>
+          </p>
         }
       </div>
     </section>
@@ -79,15 +84,20 @@ import { href } from '../../core/content/href';
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 1.5rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--ry-line);
+      gap: 1rem 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--ry-ink);
+    }
+
+    .news__head > div {
+      display: grid;
+      gap: 0.4rem;
     }
 
     .news__grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
-      gap: clamp(1.25rem, 2.5vw, 2.25rem);
+      gap: clamp(1.5rem, 3vw, 2.75rem);
       margin-top: 1.75rem;
       align-items: start;
     }
@@ -100,39 +110,46 @@ import { href } from '../../core/content/href';
     .lead {
       display: flex;
       flex-direction: column;
-      border: 1px solid var(--ry-line);
-      border-radius: var(--ry-radius);
+    }
+
+    .lead__media {
+      display: block;
+      border: 1px solid var(--ry-ink);
       overflow: hidden;
-      background: var(--ry-paper);
+      background: var(--ry-mint);
     }
 
     .lead__media img {
       width: 100%;
       aspect-ratio: 16 / 9;
       object-fit: cover;
-      transition: transform 0.5s var(--ry-ease);
+      transition: transform var(--ry-slow) var(--ry-ease);
     }
 
     .lead:hover .lead__media img {
-      transform: scale(1.03);
+      transform: scale(1.02);
     }
 
     .lead__body {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
-      padding: 1.3rem 1.4rem 1.5rem;
+      gap: 0.45rem;
+      padding: 1rem 0 0;
       align-items: flex-start;
+      border-bottom: 1px solid var(--ry-line);
+      padding-bottom: 1.1rem;
     }
 
     .lead__title {
       font-size: var(--ry-step-3);
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .lead__title a:hover,
     .mini__title a:hover {
-      color: var(--ry-green);
+      text-decoration: underline;
+      text-decoration-color: var(--ry-gold);
+      text-underline-offset: 3px;
     }
 
     .lead__text {
@@ -147,16 +164,20 @@ import { href } from '../../core/content/href';
 
     .news__list {
       display: grid;
-      gap: 1rem;
+      gap: 0;
       align-content: start;
     }
 
     .mini {
       display: grid;
-      grid-template-columns: 132px 1fr;
+      grid-template-columns: 128px 1fr;
       gap: 0.9rem;
-      padding-bottom: 1rem;
+      padding-block: 1rem;
       border-bottom: 1px solid var(--ry-line);
+    }
+
+    .mini:first-child {
+      padding-top: 0;
     }
 
     .mini:last-child {
@@ -166,6 +187,7 @@ import { href } from '../../core/content/href';
     .mini__media {
       border-radius: var(--ry-radius-sm);
       overflow: hidden;
+      background: var(--ry-mint);
     }
 
     .mini__media img {
@@ -180,6 +202,7 @@ import { href } from '../../core/content/href';
       font-weight: 600;
       line-height: 1.7;
       color: var(--ry-forest);
+      margin-top: 0.15rem;
     }
 
     .mini__text {
@@ -207,7 +230,6 @@ import { href } from '../../core/content/href';
       .news__head {
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.6rem;
       }
     }
   `,

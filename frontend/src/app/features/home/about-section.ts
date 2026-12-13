@@ -60,16 +60,21 @@ import { href } from '../../core/content/href';
 
     .about__media {
       margin: 0;
-      border-radius: var(--ry-radius);
+      border: 1px solid var(--ry-ink);
       overflow: hidden;
-      border: 1px solid var(--ry-line);
+      aspect-ratio: 3 / 2;
+      background: var(--ry-mint);
     }
 
     .about__media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      aspect-ratio: 3 / 2;
+    }
+
+    .about__copy {
+      display: grid;
+      justify-items: start;
     }
 
     .about__text {
@@ -80,30 +85,58 @@ import { href } from '../../core/content/href';
     }
 
     .facts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1.75rem;
-      margin: 1.75rem 0;
-      padding-top: 1.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      width: 100%;
+      margin: 1.9rem 0;
       border-top: 1px solid var(--ry-line);
+      border-bottom: 1px solid var(--ry-line);
+    }
+
+    .facts__item {
+      padding: 0.75rem 0 0.8rem 0.9rem;
+      border-inline-start: 1px solid var(--ry-line);
+    }
+
+    .facts__item:first-child {
+      border-inline-start: 0;
+      padding-inline: 0 0.9rem;
     }
 
     .facts__item dt {
-      font-size: var(--ry-step--1);
+      font-size: 0.72rem;
       color: var(--ry-muted);
     }
 
     .facts__item dd {
       margin: 0.15rem 0 0;
       font-family: var(--ry-font-display);
-      font-size: 1.5rem;
+      font-weight: 600;
+      font-size: 1.05rem;
       color: var(--ry-forest);
-      line-height: 1.3;
+      line-height: 1.5;
     }
 
     @media (max-width: 860px) {
       .about__grid {
         grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 460px) {
+      .facts {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .facts__item {
+        border-inline-start: 0;
+        padding-inline: 0;
+        border-top: 1px solid var(--ry-line);
+      }
+
+      .facts__item:first-child {
+        border-top: 0;
       }
     }
   `,

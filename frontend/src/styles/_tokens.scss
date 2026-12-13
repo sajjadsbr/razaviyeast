@@ -1,52 +1,57 @@
-// Razavi Yeast design tokens
-// Palette follows the brand rules: green is dominant, gold is a limited accent.
+// Razavi Yeast design tokens — "technical docket" system.
+// Brand limits hold: green is the structural colour, gold is a marker only.
 
 :root {
-  // Green scale
-  --ry-forest: #0f3520; // deep institutional green, top bar and footer
-  --ry-green: #1c6b3a; // primary brand green
-  --ry-green-soft: #2c8349; // hover state on green
-  --ry-leaf: #7ba83f; // light complementary green
-  --ry-mint: #dfe9db; // pale green wash
+  // Green field
+  --ry-forest: #0e2f1d; // structural field: utility bar, hero plate, footer
+  --ry-forest-deep: #08200f; // pressed states, rules on green
+  --ry-green: #1c6b3a; // primary action, active state
+  --ry-green-soft: #2c8349; // hover on green
+  --ry-leaf: #7ba83f; // secondary marker
+  --ry-mint: #e9eee3; // washed field behind product images
 
-  // Warm neutrals
-  --ry-paper: #fbf8ef; // page background
-  --ry-cream: #f2ead7; // product band, cards
-  --ry-cream-deep: #e7dcc2; // hairlines on cream
+  // Paper
+  --ry-paper: #fbf9f2; // page ground
+  --ry-cream: #f1ead8; // printed insert band
+  --ry-cream-deep: #e4dbc4; // rule on cream
 
-  // Accent
+  // Marker
   --ry-gold: #d8a227;
   --ry-gold-soft: #f0d99b;
+  --ry-gold-ink: #2a1e06; // text on gold
 
   // Text
-  --ry-ink: #14251a;
-  --ry-ink-soft: #3f5145;
-  --ry-muted: #64715f;
-  --ry-on-green: #f6f3e8;
-  --ry-on-green-muted: #c3d3c0;
+  --ry-ink: #10231a;
+  --ry-ink-soft: #364740;
+  --ry-muted: #5c6b60;
+  --ry-on-green: #f4f2e8;
+  --ry-on-green-muted: #bfcfc0;
 
-  // Lines
-  --ry-line: #ddd4bf;
-  --ry-line-strong: #c9bea6;
+  // Rules
+  --ry-line: #d8d3c2;
+  --ry-line-strong: #bdb6a1;
+  --ry-line-on-green: rgba(244, 242, 232, 0.22);
 
   // Type
-  --ry-font-body: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
-  --ry-font-display: 'Markazi Text', 'Vazirmatn', Georgia, serif;
+  --ry-font-body: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --ry-font-display: 'Noto Kufi Arabic', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
 
-  --ry-step--1: 0.8125rem; // 13px meta
-  --ry-step-0: 0.9375rem; // 15px body small
-  --ry-step-1: 1.0625rem; // 17px body
-  --ry-step-2: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
-  --ry-step-3: clamp(1.6rem, 1.25rem + 1.6vw, 2.35rem);
-  --ry-step-4: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
-  --ry-step-5: clamp(2.6rem, 1.6rem + 4.4vw, 4.75rem);
+  --ry-step--1: 0.78rem; // docket meta, 12.5px
+  --ry-step-0: 0.9rem; // controls, labels
+  --ry-step-1: 1.03rem; // body
+  --ry-step-2: clamp(1.2rem, 1rem + 0.8vw, 1.55rem);
+  --ry-step-3: clamp(1.45rem, 1.1rem + 1.5vw, 2.15rem);
+  --ry-step-4: clamp(1.85rem, 1.25rem + 2.8vw, 3rem);
+  --ry-step-5: clamp(2.35rem, 1.35rem + 4.6vw, 4.4rem);
 
-  // Layout
-  --ry-shell: 1240px;
-  --ry-gutter: clamp(1rem, 3vw, 2.5rem);
-  --ry-radius: 10px;
-  --ry-radius-sm: 6px;
-  --ry-shadow: 0 18px 40px -28px rgba(15, 53, 32, 0.45);
+  // Measure
+  --ry-shell: 1280px;
+  --ry-gutter: clamp(1rem, 3.2vw, 2.75rem);
+  --ry-radius: 4px;
+  --ry-radius-sm: 2px;
 
-  --ry-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  // Motion
+  --ry-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ry-fast: 0.16s;
+  --ry-slow: 0.45s;
 }

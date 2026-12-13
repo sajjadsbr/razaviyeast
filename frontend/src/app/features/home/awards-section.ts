@@ -12,15 +12,15 @@ import { href } from '../../core/content/href';
         <header class="awards__head">
           <div>
             <h2 class="section-title">افتخارات و استانداردها</h2>
-            <p class="section-lede">لوح‌ها و گواهی‌های تقدیر شرکت در سال‌های گذشته</p>
+            <p class="section-lede">لوح‌ها و گواهی‌های تقدیر empresa در سال‌های گذشته</p>
           </div>
           <a class="link-quiet" [routerLink]="href('/honors')">همه افتخارات</a>
         </header>
 
-        <ul class="awards__row">
+        <div class="awards__carousel">
           @for (award of items(); track award.image) {
-            <li class="award">
-              <a class="award__media" [routerLink]="href('/honors')">
+            <div class="award-item">
+              <a class="award__media" [routerLink]="'/honors'">
                 <img [src]="award.image" [alt]="award.title" loading="lazy" />
               </a>
               <div class="award__body">
@@ -29,9 +29,15 @@ import { href } from '../../core/content/href';
                   <p class="award__year">سال {{ award.year }}</p>
                 }
               </div>
-            </li>
+            </div>
           }
-        </ul>
+          @if (items().length === 0) {
+            <p class="empty-note" role="status">
+              <strong>هنوز افتخاری ثبت نشده است.</strong>
+              <span>در پنل مدیریت ثبت کنید.</span>
+            </p>
+          }
+        </div>
       </div>
     </section>
   `,
@@ -44,83 +50,132 @@ import { href } from '../../core/content/href';
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 1.5rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--ry-line);
+      gap: 1rem 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--ry-ink);
     }
 
-    .awards__row {
+    .awards__head > div {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 1rem;
-      margin-top: 1.75rem;
+      gap: 0.4rem;
     }
 
-    .award {
+    .section-lede {
+      color: var(--ry-muted);
+      font-size: var(--ry-step-0);
+      margin-top: 0.25rem;
+    }
+
+    .awards__carousel {
       display: flex;
-      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem 0;
+      margin-top: 1.5rem;
+      overflow: hidden;
+      scroll-snap-type: x mandatory;
+      touch-action: pan-y;
+    }
+
+    .award-item {
+      flex: 0 0 calc(20% - 0.5rem);
       background: var(--ry-paper);
       border: 1px solid var(--ry-line);
       border-radius: var(--ry-radius);
       overflow: hidden;
-      transition: border-color 0.25s var(--ry-ease);
+      transition:
+        transform var(--ry-slow) var(--ry-ease),
+        box-shadow var(--ry-fast) var(--ry-ease);
+      scroll-snap-align: center;
+      transform: scale(0.85);
+      opacity: 0.6;
     }
 
-    .award:hover {
-      border-color: var(--ry-gold);
+    .award-item--active {
+      flex: 0 0 calc(25% - 0.5rem);
+      transform: scale(1);
+      opacity: 1;
+      border-color: var(--ry-green);
+      box-shadow: 0 0 0 1px var(--ry-green);
+    }
+
+    .award-item:hover {
+      transform: translateX(-0.5rem);
+      box-shadow: 0 8px 24px rgba(14, 47, 29, 0.15);
     }
 
     .award__media {
       display: block;
       aspect-ratio: 4 / 3;
       overflow: hidden;
-      background: var(--ry-cream);
+      background: var(--ry-mint);
     }
 
     .award__media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.45s var(--ry-ease);
+      transition: transform var(--ry-slow) var(--ry-ease);
     }
 
-    .award:hover .award__media img {
-      transform: scale(1.04);
+    .award-item--active .award__media img {
+      transform: scale(1.05);
+    }
+
+    .award-item:hover .award__media img {
+      transform: scale(1.03);
     }
 
     .award__body {
-      padding: 0.75rem 0.85rem 0.9rem;
+      padding: 0.75rem 0.85rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .award__title {
-      font-family: var(--ry-font-body);
-      font-size: 0.8rem;
+      font-family: var(--ry-font-display);
+      font-size: 0.82rem;
       font-weight: 600;
-      line-height: 1.7;
+      line-height: 1.4;
       color: var(--ry-forest);
+      margin: 0;
     }
 
     .award__year {
-      margin-top: 0.2rem;
-      font-size: 0.72rem;
+      margin-top: 0.15rem;
+      font-size: 0.68rem;
       color: var(--ry-muted);
+      line-height: 1.4;
     }
 
     @media (max-width: 1100px) {
-      .awards__row {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+      .award-item {
+        flex: 0 0 calc(33.333% - 0.33rem);
+      }
+
+      .award-item--active {
+        flex: 0 0 calc(40% - 0.33rem);
       }
     }
 
     @media (max-width: 780px) {
-      .awards__head {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.6rem;
+      .award-item {
+        flex: 0 0 calc(50% - 0.15rem);
       }
 
-      .awards__row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .award-item--active {
+        flex: 0 0 calc(60% - 0.15rem);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .award-item {
+        flex: 0 0 100%;
+      }
+
+      .award-item--active {
+        flex: 0 0 90%;
       }
     }
   `,

@@ -26,36 +26,29 @@ import { Component, signal } from '@angular/core';
         </form>
       </div>
 
-      @if (note()) {
-        <div class="shell">
-          <p class="letter__note" role="status">{{ note() }}</p>
-        </div>
-      }
-
+      <div class="shell">
+        <p class="letter__note" role="status" aria-live="polite">{{ note() }}</p>
+      </div>
     </section>
   `,
   styles: `
     .letter {
-      position: relative;
-      background: var(--ry-green);
+      background: var(--ry-forest);
       color: var(--ry-on-green);
-      border-radius: var(--ry-radius);
-      width: min(100% - (var(--ry-gutter) * 2), var(--ry-shell));
-      margin-inline: auto;
-      padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.75rem);
-      overflow: hidden;
+      border-top: 3px solid var(--ry-gold);
+      padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
     }
 
     .letter__row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5rem;
+      gap: 1.5rem 2.5rem;
       flex-wrap: wrap;
     }
 
     .letter__copy {
-      max-width: 40ch;
+      max-width: 46ch;
     }
 
     .letter__title {
@@ -66,39 +59,50 @@ import { Component, signal } from '@angular/core';
     .letter__text {
       margin-top: 0.4rem;
       font-size: var(--ry-step-0);
-      color: rgba(246, 243, 232, 0.85);
+      color: var(--ry-on-green-muted);
+      line-height: 1.9;
     }
 
     .letter__form {
       display: flex;
-      gap: 0.6rem;
-      flex: 1;
-      min-width: 280px;
+      gap: 0.5rem;
+      flex: 1 1 320px;
       max-width: 480px;
     }
 
     .letter__form input {
       flex: 1;
       min-width: 0;
-      padding: 0.75rem 1.1rem;
-      border-radius: 999px;
-      border: 1px solid rgba(246, 243, 232, 0.45);
-      background: rgba(251, 248, 239, 0.1);
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--ry-radius-sm);
+      border: 1px solid var(--ry-line-on-green);
+      background: rgba(244, 242, 232, 0.07);
       color: var(--ry-on-green);
       font-family: inherit;
       font-size: var(--ry-step-0);
     }
 
     .letter__form input::placeholder {
-      color: rgba(246, 243, 232, 0.7);
+      color: rgba(244, 242, 232, 0.62);
+    }
+
+    .letter__form input:focus {
+      outline: 2px solid var(--ry-gold);
+      outline-offset: 1px;
     }
 
     .letter__note {
-      margin-top: 0.9rem;
+      margin-top: 0.8rem;
       font-size: var(--ry-step--1);
       color: var(--ry-gold-soft);
+      min-height: 1.6em;
     }
 
+    @media (max-width: 560px) {
+      .letter__form {
+        flex-direction: column;
+      }
+    }
   `,
 })
 export class NewsletterSection {
