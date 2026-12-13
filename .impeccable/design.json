@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:00:00Z",
+  "title": "Design System: Razavi Yeast",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary",
+        "canonical": "#1c6b3a",
+        "tonalRamp": [
+          "oklch(15% 0.05 150)",
+          "oklch(25% 0.07 150)",
+          "oklch(35% 0.1 150)",
+          "oklch(45% 0.12 150)",
+          "oklch(55% 0.13 150)",
+          "oklch(65% 0.12 150)",
+          "oklch(80% 0.08 150)",
+          "oklch(93% 0.04 150)"
+        ]
+      },
+      "primary-deep": {
+        "role": "primary",
+        "displayName": "Primary Deep",
+        "canonical": "#0f3520",
+        "tonalRamp": [
+          "oklch(15% 0.035 155)",
+          "oklch(25% 0.05 155)",
+          "oklch(35% 0.06 155)",
+          "oklch(45% 0.07 155)",
+          "oklch(55% 0.08 155)",
+          "oklch(65% 0.08 155)",
+          "oklch(80% 0.06 155)",
+          "oklch(92% 0.03 155)"
+        ]
+      },
+      "primary-light": {
+        "role": "primary",
+        "displayName": "Primary Light",
+        "canonical": "#7ba83f",
+        "tonalRamp": [
+          "oklch(15% 0.05 125)",
+          "oklch(28% 0.08 125)",
+          "oklch(40% 0.11 125)",
+          "oklch(52% 0.13 125)",
+          "oklch(65% 0.14 125)",
+          "oklch(75% 0.13 125)",
+          "oklch(86% 0.09 125)",
+          "oklch(95% 0.04 125)"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Accent",
+        "canonical": "#d8a227",
+        "tonalRamp": [
+          "oklch(18% 0.05 82)",
+          "oklch(30% 0.08 82)",
+          "oklch(42% 0.1 82)",
+          "oklch(54% 0.12 82)",
+          "oklch(66% 0.13 82)",
+          "oklch(74% 0.14 82)",
+          "oklch(86% 0.1 82)",
+          "oklch(95% 0.05 82)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Background",
+        "canonical": "#fbf8ef",
+        "tonalRamp": [
+          "oklch(18% 0.01 95)",
+          "oklch(30% 0.015 95)",
+          "oklch(45% 0.02 95)",
+          "oklch(60% 0.02 95)",
+          "oklch(75% 0.018 95)",
+          "oklch(86% 0.015 95)",
+          "oklch(93% 0.012 95)",
+          "oklch(97% 0.01 95)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#f2ead7",
+        "tonalRamp": [
+          "oklch(20% 0.02 90)",
+          "oklch(34% 0.025 90)",
+          "oklch(48% 0.03 90)",
+          "oklch(62% 0.03 90)",
+          "oklch(74% 0.028 90)",
+          "oklch(83% 0.03 90)",
+          "oklch(93% 0.03 90)",
+          "oklch(97% 0.015 90)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#14251a",
+        "tonalRamp": [
+          "oklch(18% 0.02 155)",
+          "oklch(23% 0.03 155)",
+          "oklch(35% 0.03 155)",
+          "oklch(48% 0.03 155)",
+          "oklch(62% 0.025 155)",
+          "oklch(76% 0.02 155)",
+          "oklch(88% 0.012 155)",
+          "oklch(95% 0.008 155)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "عنوان هیرو و شعار، فقط اندازه بزرگ." },
+      "headline": { "displayName": "Headline", "purpose": "عنوان بخش‌های صفحه اصلی و داخلی." },
+      "title": { "displayName": "Title", "purpose": "عنوان خبر شاخص و عنوان فرعی بخش‌ها." },
+      "body": { "displayName": "Body", "purpose": "متن توضیحی، خط حداکثر ۶۲ کاراکتر." },
+      "label": { "displayName": "Label", "purpose": "دکمه، تاریخ، برچسب فرم و توضیح کوتاه." }
+    },
+    "shadows": [
+      {
+        "name": "menu-panel",
+        "value": "0 18px 40px -28px rgba(15, 53, 32, 0.45)",
+        "purpose": "تنها سایه سیستم؛ فقط زیر پنل منوی بازشو."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+        "purpose": "همه تغییرهای رنگ و حاشیه، ۰.۲ تا ۰.۲۵ ثانیه."
+      },
+      {
+        "name": "card-lift",
+        "value": "translateY(-3px)",
+        "purpose": "بالا آمدن کارت در hover، همراه با حاشیه طلایی."
+      }
+    ],
+    "breakpoints": [
+      { "name": "nav-collapse", "value": "1100px" },
+      { "name": "news-stack", "value": "960px" },
+      { "name": "about-stack", "value": "860px" },
+      { "name": "products-two", "value": "780px" },
+      { "name": "mobile", "value": "460px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "عمل اصلی هر بخش؛ سبز برند با متن کاغذی.",
+      "html": "<button class=\"ds-btn-primary\">مشاهده محصولات</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.72rem 1.5rem; border: 1px solid transparent; border-radius: 999px; background: var(--ry-green, #1c6b3a); color: var(--ry-on-green, #f6f3e8); font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), color 0.25s cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-btn-primary:hover { background: var(--ry-forest, #0f3520); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ry-gold, #d8a227); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "عمل دوم؛ حاشیه هم‌رنگ متن که در hover پر می‌شود.",
+      "html": "<button class=\"ds-btn-outline\">آشنایی با شرکت</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.72rem 1.5rem; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: var(--ry-forest, #0f3520); font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), color 0.25s cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-btn-outline:hover { background: var(--ry-forest, #0f3520); color: var(--ry-on-green, #f6f3e8); } .ds-btn-outline:focus-visible { outline: 2px solid var(--ry-gold, #d8a227); outline-offset: 3px; }"
+    },
+    {
+      "name": "Gold Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "تأکید کم‌تکرار؛ فقط جایی که یک عمل باید بدرخشد.",
+      "html": "<button class=\"ds-btn-gold\">جست‌وجو</button>",
+      "css": ".ds-btn-gold { display: inline-flex; align-items: center; padding: 0.72rem 1.5rem; border: 1px solid transparent; border-radius: 999px; background: var(--ry-gold, #d8a227); color: #2a1e06; font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-btn-gold:hover { background: var(--ry-gold-soft, #f0d99b); } .ds-btn-gold:focus-visible { outline: 2px solid var(--ry-forest, #0f3520); outline-offset: 3px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter-active",
+      "description": "ریل دسته‌بندی محصولات؛ فعال با زمینه سبز.",
+      "html": "<div class=\"ds-chip-row\"><button class=\"ds-chip\">همه</button><button class=\"ds-chip ds-chip--active\">خمیرمایه</button><button class=\"ds-chip\">بهبوددهنده</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ds-chip { padding: 0.5rem 1.1rem; border-radius: 999px; border: 1px solid var(--ry-line-strong, #c9bea6); background: transparent; color: var(--ry-ink-soft, #3f5145); font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: background 0.2s cubic-bezier(0.22, 0.61, 0.36, 1), color 0.2s cubic-bezier(0.22, 0.61, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-chip:hover { border-color: var(--ry-green, #1c6b3a); color: var(--ry-green, #1c6b3a); } .ds-chip--active { background: var(--ry-green, #1c6b3a); border-color: var(--ry-green, #1c6b3a); color: var(--ry-on-green, #f6f3e8); } .ds-chip:focus-visible { outline: 2px solid var(--ry-gold, #d8a227); outline-offset: 3px; }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "کارت با تصویر غالب، خط مویی، و حاشیه طلایی در hover.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card__media\" style=\"display:grid;place-items:center;background:#efe7d3;color:#64715f;font-size:12px\">تصویر محصول</div><div class=\"ds-card__body\"><h3 class=\"ds-card__name\">خمیرمایه خشک ۵۰۰ گرمی رضوی</h3><p class=\"ds-card__meta\">بسته ۵۰۰ گرمی</p><a class=\"ds-card__link\" href=\"#\">مشاهده جزئیات</a></div></article>",
+      "css": ".ds-card { display: flex; flex-direction: column; background: var(--ry-paper, #fbf8ef); border: 1px solid var(--ry-line, #ddd4bf); border-radius: 10px; overflow: hidden; transition: border-color 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-card:hover { border-color: var(--ry-gold, #d8a227); transform: translateY(-3px); } .ds-card__media { aspect-ratio: 4 / 3; } .ds-card__body { display: flex; flex-direction: column; gap: 0.3rem; padding: 1rem 1.1rem 1.15rem; } .ds-card__name { margin: 0; font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.9375rem; font-weight: 600; line-height: 1.65; color: var(--ry-forest, #0f3520); } .ds-card__meta { margin: 0; font-size: 0.8125rem; color: var(--ry-muted, #64715f); } .ds-card__link { margin-top: 0.55rem; align-self: flex-start; border-bottom: 1px solid transparent; font-family: 'Vazirmatn', sans-serif; font-size: 0.8125rem; font-weight: 600; color: var(--ry-green, #1c6b3a); text-decoration: none; } .ds-card__link:hover { border-bottom-color: currentColor; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "فیلد فرم با گوشه ۶px و حلقه فوکوس طلایی.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field__label\">نام و نام خانوادگی</span><input class=\"ds-field__input\" type=\"text\" placeholder=\"مثلاً محمد رضایی\" /></label>",
+      "css": ".ds-field { display: grid; gap: 0.35rem; } .ds-field__label { font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.8125rem; color: var(--ry-ink-soft, #3f5145); } .ds-field__input { width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--ry-line-strong, #c9bea6); border-radius: 6px; background: var(--ry-paper, #fbf8ef); color: var(--ry-ink, #14251a); font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.9375rem; } .ds-field__input::placeholder { color: var(--ry-muted, #64715f); } .ds-field__input:focus { outline: 2px solid var(--ry-gold, #d8a227); outline-offset: 1px; border-color: var(--ry-gold, #d8a227); }"
+    },
+    {
+      "name": "Site Navigation Bar",
+      "kind": "nav",
+      "description": "نوار سبز خدماتی بالای هدر با لینک بورس، زبان و جست‌وجو.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav__link\" href=\"#\">۰۵۱۴۶۱۲۶۶۲۲</a><a class=\"ds-nav__stock\" href=\"#\"><span class=\"ds-nav__dot\"></span>خمیرمایه رضوی در بورس<span class=\"ds-nav__symbol\">غرضوی</span></a><a class=\"ds-nav__link\" href=\"#\">جست‌وجو</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 1.25rem; min-height: 42px; padding-inline: 1.2rem; background: var(--ry-forest, #0f3520); color: var(--ry-on-green-muted, #c3d3c0); font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif; font-size: 0.8125rem; } .ds-nav__link { color: inherit; text-decoration: none; transition: color 0.2s cubic-bezier(0.22, 0.61, 0.36, 1); } .ds-nav__link:hover { color: var(--ry-on-green, #f6f3e8); } .ds-nav__stock { display: inline-flex; align-items: center; gap: 0.45rem; margin-inline-start: auto; color: var(--ry-on-green, #f6f3e8); text-decoration: none; } .ds-nav__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ry-gold, #d8a227); } .ds-nav__symbol { padding-inline-start: 0.3rem; border-inline-start: 1px solid rgba(246, 243, 232, 0.25); color: var(--ry-gold, #d8a227); font-weight: 600; } .ds-nav a:focus-visible { outline: 2px solid var(--ry-gold, #d8a227); outline-offset: 3px; }"
+    },
+    {
+      "name": "Newsletter Band",
+      "kind": "custom",
+      "description": "نوار سبز گرد با فرم عضویت در خبرنامه.",
+      "html": "<section class=\"ds-letter\"><div><h2 class=\"ds-letter__title\">از خبرهای رضوی باخبر شوید</h2><p class=\"ds-letter__text\">خبر محصول و رویدادها را در ایمیل بگیرید.</p></div><form class=\"ds-letter__form\"><input class=\"ds-letter__input\" type=\"email\" placeholder=\"ایمیل شما\" /><button class=\"ds-letter__btn\">عضویت</button></form></section>",
+      "css": ".ds-letter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 2rem 2.2rem; border-radius: 10px; background: var(--ry-green, #1c6b3a); color: var(--ry-on-green, #f6f3e8); } .ds-letter__title { margin: 0; font-family: 'Markazi Text', 'Vazirmatn', Georgia, serif; font-size: 1.75rem; font-weight: 700; line-height: 1.4; color: var(--ry-on-green, #f6f3e8); } .ds-letter__text { margin: 0.4rem 0 0; font-family: 'Vazirmatn', sans-serif; font-size: 0.9375rem; color: rgba(246, 243, 232, 0.85); } .ds-letter__form { display: flex; gap: 0.6rem; flex: 1; min-width: 260px; max-width: 460px; } .ds-letter__input { flex: 1; min-width: 0; padding: 0.75rem 1.1rem; border-radius: 999px; border: 1px solid rgba(246, 243, 232, 0.45); background: rgba(251, 248, 239, 0.1); color: var(--ry-on-green, #f6f3e8); font-family: 'Vazirmatn', sans-serif; font-size: 0.9375rem; } .ds-letter__input::placeholder { color: rgba(246, 243, 232, 0.7); } .ds-letter__btn { padding: 0.72rem 1.5rem; border: 1px solid transparent; border-radius: 999px; background: var(--ry-gold, #d8a227); color: #2a1e06; font-family: 'Vazirmatn', sans-serif; font-size: 0.9375rem; font-weight: 600; cursor: pointer; } .ds-letter__btn:hover { background: var(--ry-gold-soft, #f0d99b); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "«دفتر گندم» — The Wheat Ledger",
+    "overview": "سیستم بصری از دنیای واقعی کار شرکت ساخته شده است: گندم، خمیر، نان و خط تولید. این دنیا به شکل یک دفتر رسمی بیان می‌شود، نه یک تابلوی تبلیغاتی: صفحه‌ها منظم، خطوط مویی، جدول‌های مرتب و اعداد دقیق. لحن آرام، معتبر و صنعتی است. سبز جنگلی ساختار صفحه را می‌سازد و طلایی گندم فقط برای تأکید کم‌تکرار می‌آید. کارت‌ها با خط مویی و لایه‌های کرم/کاغذ از هم جدا می‌شوند، نه با سایه.",
+    "keyCharacteristics": [
+      "سبز جنگلی به‌عنوان اسکلت صفحه، کاغذ گرم به‌عنوان زمینه.",
+      "سریف فارسی فقط در تیترهای بزرگ؛ متن رابط با وزیرمتن.",
+      "تخت در حالت استراحت: خط مویی و لایه رنگی جای سایه را می‌گیرد.",
+      "گوشه‌های نرم: کارت ۱۰px، فیلد ۶px، دکمه و چیپ کاملاً گرد.",
+      "راست‌به‌چپ به‌عنوان پیش‌فرض؛ تاریخ شمسی و ارقام فارسی."
+    ],
+    "rules": [
+      {
+        "name": "The Gold Minority Rule",
+        "body": "طلایی روی هر نما کمتر از ۱۰٪ سطح را می‌گیرد و فقط برای تأکید است؛ اگر طلایی به رنگ دوم تبدیل شد، آن نما خطا دارد.",
+        "section": "colors"
+      },
+      {
+        "name": "The Green Spine Rule",
+        "body": "سبز جنگلی ستون صفحه است: نوار بالایی، هیرو و فوتر. رنگ‌های دیگر داخل این ستون زندگی می‌کنند، نه کنار آن.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Display Voice Rule",
+        "body": "Markazi Text فقط در اندازه‌های بزرگ به کار می‌رود. عنوان کارت محصول، آیتم منو و متن دکمه با وزیرمتن نوشته می‌شوند.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-at-Rest Rule",
+        "body": "کارت و بخش در حالت عادی سایه ندارد. اگر چیزی باید جدا شود، خط مویی یا تغییر زمینه می‌گیرد. سایه فقط به حالت (منوی باز) تعلق دارد.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do از توکن‌های --ry-* استفاده کنید؛ رنگ خام جدید تعریف نکنید.",
+      "Do سبز جنگلی را برای نوار بالایی، هیرو و فوتر نگه دارید.",
+      "Do جداکننده را با خط 1px و لایه رنگی بسازید، نه با سایه.",
+      "Do دکمه و چیپ را کاملاً گرد و کارت را 10px نگه دارید.",
+      "Do تاریخ‌ها را شمسی و ارقام را فارسی بنویسید.",
+      "Do تصویر محصول را بخش اصلی کارت کنید و فضای کافی اطراف آن بگذارید.",
+      "Do در hover کارت را حداکثر 3px بالا بیاورید و حاشیه را طلایی کنید."
+    ],
+    "donts": [
+      "Don't لوگو را بازطراحی نکنید، رنگش را تغییر ندهید و نسبت ابعادش را نشکنید.",
+      "Don't گرادیان تزئینی اضافه نکنید؛ گرادیان فقط برای لایه هیرو است.",
+      "Don't طلایی را به رنگ دوم تبدیل نکنید؛ سهمش کمتر از ۱۰٪ است.",
+      "Don't برچسب تمام‌حروفی با فاصله حروف بالای تیترها نگذارید.",
+      "Don't فلش تزئینی به انتهای همه لینک‌ها اضافه نکنید.",
+      "Don't مارکزی را در متن رابط، عنوان کارت یا دکمه به کار نبرید.",
+      "Don't برای هر بخش قالب یکسان و بی‌هویت نسازید."
+    ]
+  }
+}
