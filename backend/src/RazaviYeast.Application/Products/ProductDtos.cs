@@ -24,6 +24,6 @@ public record ProductDetailDto(
     string Summary,
     string? Description);
 
-public record GetProductsQuery(string? Category, string? Search) : Abstractions.IQuery<IReadOnlyList<ProductSummaryDto>>;
+public record GetProductsQuery(string? Category, string? Search, string Locale = "fa") : Abstractions.IQuery<IReadOnlyList<ProductSummaryDto>>;
 
-public record GetProductBySlugQuery(string Slug) : Abstractions.IQuery<ProductDetailDto?>;
+public record GetProductBySlugQuery(string Slug, string Locale = "fa") : Abstractions.IQuery<ProductDetailDto?>;

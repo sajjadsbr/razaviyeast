@@ -75,6 +75,23 @@ public sealed class PublicApiFactory : WebApplicationFactory<Program>
             return;
         }
 
+        var adminRole = new Domain.Identity.Role
+        {
+            Name = "Admin",
+            Permissions = string.Join(',', Application.Security.Permissions.All),
+        };
+        context.Roles.Add(adminRole);
+        context.SaveChanges();
+        context.Users.Add(new Domain.Identity.AppUser
+        {
+            UserName = "admin",
+            DisplayName = "مدیر آزمون",
+            PasswordHash = new Infrastructure.Security.PasswordHasher().Hash("TestPass123"),
+            IsActive = true,
+            UserRoles = { new Domain.Identity.UserRole { RoleId = adminRole.Id } },
+        });
+        context.SaveChanges();
+
         context.Products.Add(new Domain.Products.Product
         {
             Slug = "khoshk-500-razavi",

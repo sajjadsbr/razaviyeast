@@ -1,11 +1,20 @@
+using System.Text;
 using System.Threading.RateLimiting;
-using RazaviYeast.Application.Abstractions;
-using RazaviYeast.Application.Products;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using RazaviYeast.Api.Endpoints;
+using RazaviYeast.Application.Common;
+using RazaviYeast.Application.Security;
 using RazaviYeast.Infrastructure;
+using RazaviYeast.Infrastructure.Persistence;
+using RazaviYeast.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
+var jwt = JwtConfiguration.Resolve(builder.Configuration, builder.Environment.EnvironmentName);
 
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, jwt);
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
@@ -16,37 +25,90 @@ builder.WebHost.ConfigureKestrel(options =>
     options.AddServerHeader = false;
 });
 
-// Rate limit the public read API. One partition per client IP.
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = "name",
+            RoleClaimType = "role",
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    foreach (var permission in Permissions.All)
+    {
+        options.AddPolicy(permission, policy => policy.RequireClaim("perm", permission));
+    }
+});
+
+// One partition per client IP. Login and public forms get much tighter limits.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("api", context =>
+
+    AddFixedWindow(options, "api", 120);
+    AddFixedWindow(options, "login", 5);
+    AddFixedWindow(options, "forms", 5);
+});
+
+static void AddFixedWindow(Microsoft.AspNetCore.RateLimiting.RateLimiterOptions options, string name, int permits)
+{
+    options.AddPolicy(name, context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 120,
+                PermitLimit = permits,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
                 AutoReplenishment = true,
             }));
-});
+}
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
         policy.WithOrigins(allowedOrigins)
-            .WithMethods("GET", "POST")
-            .WithHeaders("Content-Type", "Accept")));
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+            .WithHeaders("Content-Type", "Accept", "Authorization")));
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    var feature = context.Features.Get<IExceptionHandlerFeature>();
+    var exception = feature?.Error;
+
+    var (status, code, message) = exception switch
+    {
+        AppException { Code: "invalid-credentials" or "two-factor" } => (StatusCodes.Status401Unauthorized, "auth", "نام کاربری یا گذرواژه درست نیست."),
+        AppException { Code: "locked" } => (StatusCodes.Status429TooManyRequests, "locked", "حساب شما موقتاً قفل است. چند دقیقه بعد دوباره تلاش کنید."),
+        AppException app => (StatusCodes.Status400BadRequest, app.Code, app.Message),
+        _ => (StatusCodes.Status500InternalServerError, "server-error", "خطای غیرمنتظره رخ داد."),
+    };
+
+    context.Response.StatusCode = status;
+    context.Response.ContentType = "application/json";
+    await context.Response.WriteAsJsonAsync(new { code, message }).ConfigureAwait(false);
+}));
+
 app.UseStatusCodePages();
 app.UseHsts();
 app.UseHttpsRedirection();
 
-// Security headers. The CSP is strict because the API returns JSON only.
+// The API returns JSON only, so the page CSP can be as narrow as possible.
 app.Use(async (context, next) =>
 {
     var headers = context.Response.Headers;
@@ -61,6 +123,8 @@ app.Use(async (context, next) =>
 
 app.UseCors();
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -70,30 +134,19 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/health");
 app.MapGet("/health/live", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 
-app.MapGet("/api/products", async (
-        ICqrsDispatcher dispatcher,
-        string? category,
-        string? q,
-        CancellationToken cancellationToken) =>
-    {
-        var products = await dispatcher
-            .QueryAsync(new GetProductsQuery(category, q), cancellationToken)
-            .ConfigureAwait(false);
-        return Results.Ok(products);
-    })
-    .RequireRateLimiting("api");
+app.MapPublicEndpoints();
+app.MapAuthEndpoints();
+app.MapAdminEndpoints();
+app.MapMediaEndpoints();
 
-app.MapGet("/api/products/{slug}", async (
-        string slug,
-        ICqrsDispatcher dispatcher,
-        CancellationToken cancellationToken) =>
-    {
-        var product = await dispatcher
-            .QueryAsync(new GetProductBySlugQuery(slug), cancellationToken)
-            .ConfigureAwait(false);
-        return product is null ? Results.NotFound() : Results.Ok(product);
-    })
-    .RequireRateLimiting("api");
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+    await db.Database.MigrateAsync().ConfigureAwait(false);
+    await DatabaseSeeder.SeedAsync(db, hasher, app.Configuration).ConfigureAwait(false);
+}
 
 await app.RunAsync().ConfigureAwait(false);
 

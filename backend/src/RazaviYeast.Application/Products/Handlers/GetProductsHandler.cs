@@ -7,13 +7,12 @@ public sealed class GetProductsHandler(IApplicationDbContext db)
     : IQueryHandler<GetProductsQuery, IReadOnlyList<ProductSummaryDto>>,
       IQueryHandlerUntyped
 {
-    private const string Language = "fa";
-
     public async Task<IReadOnlyList<ProductSummaryDto>> HandleAsync(
         GetProductsQuery query,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
+        var language = Normalize(query.Locale);
 
         var products = db.Products
             .AsNoTracking()
@@ -30,7 +29,7 @@ public sealed class GetProductsHandler(IApplicationDbContext db)
             var term = query.Search.Trim();
             products = products.Where(product =>
                 product.Translations.Any(translation =>
-                    translation.LanguageCode == Language && translation.Name.Contains(term)));
+                    translation.LanguageCode == language && translation.Name.Contains(term)));
         }
 
         return await products
@@ -39,7 +38,7 @@ public sealed class GetProductsHandler(IApplicationDbContext db)
             .Select(product => new ProductSummaryDto(
                 product.Slug,
                 product.Translations
-                    .Where(translation => translation.LanguageCode == Language)
+                    .Where(translation => translation.LanguageCode == language)
                     .Select(translation => translation.Name)
                     .FirstOrDefault() ?? product.Slug,
                 product.Brand,
@@ -49,6 +48,9 @@ public sealed class GetProductsHandler(IApplicationDbContext db)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }
+
+    internal static string Normalize(string? locale) =>
+        locale is "fa" or "en" or "ar" or "ru" ? locale : "fa";
 
     Task<object?> IQueryHandlerUntyped.ExecuteAsync(object query, CancellationToken cancellationToken)
         => ExecuteCoreAsync((GetProductsQuery)query, cancellationToken);
@@ -61,11 +63,10 @@ public sealed class GetProductBySlugHandler(IApplicationDbContext db)
     : IQueryHandler<GetProductBySlugQuery, ProductDetailDto?>,
       IQueryHandlerUntyped
 {
-    private const string Language = "fa";
-
     public Task<ProductDetailDto?> HandleAsync(GetProductBySlugQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
+        var language = GetProductsHandler.Normalize(query.Locale);
 
         return db.Products
             .AsNoTracking()
@@ -73,7 +74,7 @@ public sealed class GetProductBySlugHandler(IApplicationDbContext db)
             .Select(product => new ProductDetailDto(
                 product.Slug,
                 product.Translations
-                    .Where(translation => translation.LanguageCode == Language)
+                    .Where(translation => translation.LanguageCode == language)
                     .Select(translation => translation.Name)
                     .FirstOrDefault() ?? product.Slug,
                 product.Brand,
@@ -85,11 +86,11 @@ public sealed class GetProductBySlugHandler(IApplicationDbContext db)
                 product.Code,
                 product.ImagePath,
                 product.Translations
-                    .Where(translation => translation.LanguageCode == Language)
+                    .Where(translation => translation.LanguageCode == language)
                     .Select(translation => translation.Summary)
                     .FirstOrDefault() ?? string.Empty,
                 product.Translations
-                    .Where(translation => translation.LanguageCode == Language)
+                    .Where(translation => translation.LanguageCode == language)
                     .Select(translation => translation.Description)
                     .FirstOrDefault()))
             .FirstOrDefaultAsync(cancellationToken);

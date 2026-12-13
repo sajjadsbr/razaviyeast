@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/auth/admin.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'fa' },
@@ -70,6 +71,51 @@ export const routes: Routes = [
   {
     path: 'fa/contact/:section',
     loadComponent: () => import('./features/pages/contact.page').then((m) => m.ContactPage),
+  },
+  {
+    path: 'admin/login',
+    loadComponent: () => import('./features/admin/login.page').then((m) => m.AdminLoginPage),
+    title: 'ورود به پنل مدیریت | خمیرمایه رضوی',
+  },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./features/admin/admin-layout').then((m) => m.AdminLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/admin/dashboard.page').then((m) => m.AdminDashboard),
+        title: 'داشبورد | پنل مدیریت',
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./features/admin/products.page').then((m) => m.AdminProductsPage),
+        title: 'محصولات | پنل مدیریت',
+      },
+      {
+        path: 'news',
+        loadComponent: () => import('./features/admin/news.page').then((m) => m.AdminNewsPage),
+        title: 'اخبار | پنل مدیریت',
+      },
+      {
+        path: 'forms',
+        loadComponent: () => import('./features/admin/forms.page').then((m) => m.AdminFormsPage),
+        title: 'فرم‌ها | پنل مدیریت',
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./features/admin/users.page').then((m) => m.AdminUsersPage),
+        title: 'کاربران | پنل مدیریت',
+      },
+      {
+        path: 'audit',
+        loadComponent: () => import('./features/admin/audit.page').then((m) => m.AdminAuditPage),
+        title: 'گزارش رویدادها | پنل مدیریت',
+      },
+    ],
   },
   {
     path: '**',

@@ -1,5 +1,9 @@
-<app-site-header />
+@if (!isAdmin()) {
+  <app-site-header />
+}
 <main id="main">
   <router-outlet />
 </main>
-<app-site-footer />
+@if (!isAdmin()) {
+  <app-site-footer />
+}

@@ -1,0 +1,211 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+
+export interface CaptchaChallenge {
+  id: string;
+  question: string;
+}
+
+export interface LoginResult {
+  token: string;
+  expiresAt: string;
+  displayName: string;
+  roles: string[];
+  permissions: string[];
+  twoFactorRequired: boolean;
+}
+
+export interface ProductTranslation {
+  languageCode: string;
+  name: string;
+  summary: string;
+  description?: string | null;
+}
+
+export interface ProductAdmin {
+  id: number;
+  slug: string;
+  brand?: string | null;
+  category: number;
+  package?: string | null;
+  shelfLife?: string | null;
+  storage?: string | null;
+  dosage?: string | null;
+  code?: string | null;
+  imagePath?: string | null;
+  isPublished: boolean;
+  sortOrder: number;
+  translations: ProductTranslation[];
+}
+
+export interface NewsTranslation {
+  languageCode: string;
+  title: string;
+  summary: string;
+  body?: string | null;
+}
+
+export interface NewsAdmin {
+  id: number;
+  slug: string;
+  publishedAt: string;
+  isHighlighted: boolean;
+  isPublished: boolean;
+  imagePath?: string | null;
+  translations: NewsTranslation[];
+}
+
+export interface FormSubmission {
+  id: number;
+  kind: string;
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  subject?: string | null;
+  message: string;
+  status: string;
+  createdAt: string;
+  handledAt?: string | null;
+}
+
+export interface UserRow {
+  id: number;
+  userName: string;
+  displayName: string;
+  isActive: boolean;
+  isTwoFactorEnabled: boolean;
+  roles: string[];
+}
+
+export interface AuditEntry {
+  id: number;
+  actor: string;
+  action: string;
+  entityName: string;
+  entityId?: string | null;
+  details?: string | null;
+  ipAddress?: string | null;
+  createdAt: string;
+}
+
+/** Thin typed wrapper over the .NET API. The panel is same-origin in production. */
+@Injectable({ providedIn: 'root' })
+export class ApiClient {
+  private readonly http = inject(HttpClient);
+  private readonly base = '/api';
+
+  captcha() {
+    return this.http.get<CaptchaChallenge>(`${this.base}/auth/captcha`);
+  }
+
+  login(body: {
+    userName: string;
+    password: string;
+    totpCode?: string | null;
+    captchaId: string;
+    captchaAnswer: string;
+  }) {
+    return this.http.post<LoginResult>(`${this.base}/auth/login`, body);
+  }
+
+  me() {
+    return this.http.get<{ id: string; name: string; displayName: string; roles: string[]; permissions: string[] }>(
+      `${this.base}/admin/me`,
+    );
+  }
+
+  twoFactorSetup() {
+    return this.http.post<{ secret: string; otpAuthUri: string }>(`${this.base}/admin/me/2fa/setup`, {});
+  }
+
+  twoFactorEnable(code: string) {
+    return this.http.post<void>(`${this.base}/admin/me/2fa/enable`, { code });
+  }
+
+  twoFactorDisable() {
+    return this.http.post<void>(`${this.base}/admin/me/2fa/disable`, {});
+  }
+
+  products() {
+    return this.http.get<ProductAdmin[]>(`${this.base}/admin/products`);
+  }
+
+  product(id: number) {
+    return this.http.get<ProductAdmin>(`${this.base}/admin/products/${id}`);
+  }
+
+  createProduct(input: Omit<ProductAdmin, 'id'>) {
+    return this.http.post<{ id: number }>(`${this.base}/admin/products`, input);
+  }
+
+  updateProduct(id: number, input: Omit<ProductAdmin, 'id'>) {
+    return this.http.put<void>(`${this.base}/admin/products/${id}`, input);
+  }
+
+  deleteProduct(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/products/${id}`);
+  }
+
+  news() {
+    return this.http.get<NewsAdmin[]>(`${this.base}/admin/news`);
+  }
+
+  createNews(input: Omit<NewsAdmin, 'id'>) {
+    return this.http.post<{ id: number }>(`${this.base}/admin/news`, input);
+  }
+
+  updateNews(id: number, input: Omit<NewsAdmin, 'id'>) {
+    return this.http.put<void>(`${this.base}/admin/news/${id}`, input);
+  }
+
+  deleteNews(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/news/${id}`);
+  }
+
+  forms(kind = '', status = '') {
+    let params = new HttpParams();
+    if (kind) {
+      params = params.set('kind', kind);
+    }
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<FormSubmission[]>(`${this.base}/admin/forms`, { params });
+  }
+
+  setFormStatus(id: number, status: string) {
+    return this.http.patch<void>(`${this.base}/admin/forms/${id}`, { status });
+  }
+
+  users() {
+    return this.http.get<UserRow[]>(`${this.base}/admin/users`);
+  }
+
+  createUser(body: { userName: string; displayName: string; password: string; roles: string[] }) {
+    return this.http.post<{ id: number }>(`${this.base}/admin/users`, body);
+  }
+
+  updateUser(
+    id: number,
+    body: { displayName: string; isActive: boolean; roles: string[]; newPassword?: string | null },
+  ) {
+    return this.http.put<void>(`${this.base}/admin/users/${id}`, body);
+  }
+
+  audit() {
+    return this.http.get<AuditEntry[]>(`${this.base}/admin/audit`);
+  }
+
+  submitForm(body: {
+    kind: string;
+    name: string;
+    phone?: string | null;
+    email?: string | null;
+    subject?: string | null;
+    message: string;
+    captchaId: string;
+    captchaAnswer: string;
+  }) {
+    return this.http.post<{ id: number }>(`${this.base}/forms`, body);
+  }
+}

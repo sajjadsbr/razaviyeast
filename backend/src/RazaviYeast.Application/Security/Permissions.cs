@@ -1,0 +1,22 @@
+namespace RazaviYeast.Application.Security;
+
+/// <summary>Permission names shared by the API, the seeder and the admin panel.</summary>
+public static class Permissions
+{
+    public const string ProductsWrite = "products.write";
+    public const string NewsWrite = "news.write";
+    public const string FormsRead = "forms.read";
+    public const string FormsWrite = "forms.write";
+    public const string UsersWrite = "users.write";
+    public const string AuditRead = "audit.read";
+
+    public static readonly string[] All =
+    [
+        ProductsWrite,
+        NewsWrite,
+        FormsRead,
+        FormsWrite,
+        UsersWrite,
+        AuditRead,
+    ];
+}

@@ -21,7 +21,7 @@ $web = Start-Process -FilePath 'npx.cmd' -ArgumentList 'ng serve --port 3000 --h
 Pop-Location
 
 $dotnet = Get-Command dotnet -ErrorAction SilentlyContinue
-if ($dotnet -and (Test-Path (Join-Path $backend 'RazaviYeast.sln'))) {
+if ($dotnet -and (Test-Path (Join-Path $backend 'RazaviYeast.slnx'))) {
     if (-not $env:ConnectionStrings__Default) {
         Write-Host 'متغیر ConnectionStrings__Default تنظیم نشده است؛ بک‌اند اجرا نمی‌شود.' -ForegroundColor Yellow
     }

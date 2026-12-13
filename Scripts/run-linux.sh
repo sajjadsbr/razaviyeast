@@ -24,7 +24,7 @@ npm start -- --port 3000 --host 0.0.0.0 --allowed-hosts localhost,127.0.0.1 &
 WEB_PID=$!
 
 API_PID=""
-if command -v dotnet >/dev/null 2>&1 && [ -f "$BACKEND/RazaviYeast.sln" ]; then
+if command -v dotnet >/dev/null 2>&1 && [ -f "$BACKEND/RazaviYeast.slnx" ]; then
   if [ -n "${ConnectionStrings__Default:-}" ]; then
     echo "راه‌اندازی API روی http://localhost:5080"
     (cd "$BACKEND" && dotnet run --project src/RazaviYeast.Api --urls http://localhost:5080) &

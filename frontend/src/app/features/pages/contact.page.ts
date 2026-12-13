@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { PageHead, Crumb } from '../../shared/page-head';
 import { COMPANY, FAQ } from '../../core/content/site-content';
+import { ApiClient, CaptchaChallenge } from '../../core/api/api-client';
 
 interface FormField {
   name: string;
@@ -47,9 +48,22 @@ interface FormField {
                 }
               </label>
             }
-            <button class="btn btn--solid" type="submit">ارسال</button>
+            <div class="form__field">
+              <span class="form__label">
+                تصویر امنیتی: {{ captcha()?.question ?? '…' }} = ?
+              </span>
+              <div class="form__captcha">
+                <input name="captchaAnswer" inputmode="numeric" required autocomplete="off" />
+                <button type="button" class="btn btn--ghost" (click)="loadCaptcha()">
+                  تصویر تازه
+                </button>
+              </div>
+            </div>
+            <button class="btn btn--solid" type="submit" [disabled]="busy()">
+              {{ busy() ? 'در حال ارسال…' : 'ارسال' }}
+            </button>
             @if (note()) {
-              <p class="form__note" role="status">{{ note() }}</p>
+              <p class="form__note" [class.form__note--error]="failed()" role="status">{{ note() }}</p>
             }
           </form>
         }
@@ -145,6 +159,20 @@ interface FormField {
     .form__note {
       font-size: var(--ry-step--1);
       color: var(--ry-green);
+    }
+
+    .form__note--error {
+      color: #a3261f;
+    }
+
+    .form__captcha {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .form__captcha input {
+      flex: 1;
     }
 
     .faq__item {
@@ -313,17 +341,62 @@ export class ContactPage {
     ];
   });
 
-      readonly note = signal('');
+  readonly note = signal('');
+  readonly failed = signal(false);
+  readonly busy = signal(false);
+  readonly captcha = signal<CaptchaChallenge | null>(null);
 
-    submit(event: Event): void {
-      event.preventDefault();
-      const form = event.target as HTMLFormElement;
-      if (!form.reportValidity()) {
-        return;
-      }
-      form.reset();
-      this.note.set(
-        'این فرم هنوز به سرور وصل نشده است. پس از راه‌اندازی سامانه فرم‌ها، پیام شما ثبت می‌شود.',
-      );
+  private readonly api = inject(ApiClient);
+
+  constructor() {
+    afterNextRender(() => this.loadCaptcha());
+  }
+
+  loadCaptcha(): void {
+    this.api.captcha().subscribe({
+      next: (challenge) => this.captcha.set(challenge),
+      error: () => this.note.set('دریافت تصویر امنیتی ممکن نشد. اتصال سرور را بررسی کنید.'),
+    });
+  }
+
+  submit(event: Event): void {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    if (!form.reportValidity()) {
+      return;
     }
+
+    const data = new FormData(form);
+    const text = (name: string): string => String(data.get(name) ?? '').trim();
+
+    this.busy.set(true);
+    this.failed.set(false);
+    this.note.set('');
+
+    this.api
+      .submitForm({
+        kind: this.section() || 'contact',
+        name: text('name') || 'بدون نام',
+        phone: text('phone') || null,
+        email: text('email') || null,
+        message: text('message') || text('score'),
+        captchaId: this.captcha()?.id ?? '',
+        captchaAnswer: text('captchaAnswer'),
+      })
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          form.reset();
+          this.loadCaptcha();
+          this.note.set('پیام شما ثبت شد. کارشناسان ما در اولین فرصت پاسخ می‌دهند.');
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.failed.set(true);
+          const body = (error as { error?: { message?: string } }).error;
+          this.note.set(body?.message ?? 'ارسال پیام ممکن نشد. دوباره تلاش کنید.');
+          this.loadCaptcha();
+        },
+      });
+  }
 }

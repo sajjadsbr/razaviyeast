@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RazaviYeast.Domain.Content;
+using RazaviYeast.Domain.Forms;
+using RazaviYeast.Domain.Identity;
 using RazaviYeast.Domain.Products;
 
 namespace RazaviYeast.Application.Abstractions;
@@ -10,5 +12,10 @@ public interface IApplicationDbContext
     DbSet<Product> Products { get; }
     DbSet<NewsItem> News { get; }
     DbSet<Award> Awards { get; }
+    DbSet<AppUser> Users { get; }
+    DbSet<Role> Roles { get; }
+    DbSet<UserRole> UserRoles { get; }
+    DbSet<FormSubmission> FormSubmissions { get; }
+    DbSet<RazaviYeast.Domain.Audit.AuditLog> AuditLogs { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
