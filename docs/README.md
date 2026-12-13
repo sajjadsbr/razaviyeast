@@ -2,6 +2,7 @@
 
 | فایل | موضوع |
 | --- | --- |
+| [installation.md](installation.md) | نصب و اجرای دستی فرانت‌اند و بک‌اند |
 | [architecture.md](architecture.md) | معماری کلان، مرز ماژول‌ها، مدل داده، امنیت، SEO، استقرار |
 | [design-system.md](design-system.md) | توکن‌های رنگ و تایپوگرافی، چیدمان، اجزای رابط کاربری |
 | [content-inventory.md](content-inventory.md) | محتوای واقعی منتقل‌شده از سایت فعلی و کمبودها |
