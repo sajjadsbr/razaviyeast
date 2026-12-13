@@ -28,6 +28,10 @@ public static class DependencyInjection
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<AppDbContext>());
 
         services.AddMemoryCache();
+        services.AddHttpContextAccessor();
+        services.AddSingleton<Logging.LogBuffer>();
+        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider, Logging.DbLoggerProvider>();
+        services.AddHostedService<Logging.LogWriter>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<ITotpService, TotpService>();

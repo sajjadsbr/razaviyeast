@@ -9,6 +9,7 @@ public static class Permissions
     public const string FormsWrite = "forms.write";
     public const string UsersWrite = "users.write";
     public const string AuditRead = "audit.read";
+    public const string LogsRead = "logs.read";
 
     public static readonly string[] All =
     [
@@ -18,5 +19,6 @@ public static class Permissions
         FormsWrite,
         UsersWrite,
         AuditRead,
+        LogsRead,
     ];
 }

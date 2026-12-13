@@ -21,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<FormSubmission> FormSubmissions => Set<FormSubmission>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<RazaviYeast.Domain.Observability.AppLog> Logs => Set<RazaviYeast.Domain.Observability.AppLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -127,6 +128,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(form => form.Status).HasMaxLength(20).IsRequired();
             entity.Property(form => form.IpAddress).HasMaxLength(64);
             entity.Property(form => form.HandledBy).HasMaxLength(64);
+        });
+
+        modelBuilder.Entity<RazaviYeast.Domain.Observability.AppLog>(entity =>
+        {
+            entity.HasIndex(log => new { log.Level, log.Timestamp });
+            entity.HasIndex(log => log.Timestamp);
+            entity.Property(log => log.Level).HasMaxLength(20).IsRequired();
+            entity.Property(log => log.Category).HasMaxLength(200).IsRequired();
+            entity.Property(log => log.Message).HasMaxLength(2000).IsRequired();
+            entity.Property(log => log.Exception).HasMaxLength(8000);
+            entity.Property(log => log.Path).HasMaxLength(500);
+            entity.Property(log => log.Method).HasMaxLength(10);
+            entity.Property(log => log.UserName).HasMaxLength(64);
+            entity.Property(log => log.IpAddress).HasMaxLength(64);
+            entity.Property(log => log.TraceId).HasMaxLength(64);
         });
 
         modelBuilder.Entity<AuditLog>(entity =>

@@ -13,28 +13,103 @@ public sealed record AuditEntryDto(
     string? IpAddress,
     DateTimeOffset CreatedAt);
 
+public sealed record CountBy(string Key, int Count);
+
+public sealed record AuditFilter(
+    string? Actor,
+    string? Action,
+    DateTimeOffset? From,
+    DateTimeOffset? To,
+    int Skip,
+    int Take);
+
+public sealed record AuditStats(
+    int Total,
+    int TodayLogins,
+    IReadOnlyList<CountBy> ByAction,
+    IReadOnlyList<CountBy> ByActor);
+
+public sealed record AuditPage(IReadOnlyList<AuditEntryDto> Items, int Total, AuditStats Stats);
+
 /// <summary>Reads the audit trail and records new entries.</summary>
 public sealed class AuditService(IApplicationDbContext db)
 {
-    public async Task<IReadOnlyList<AuditEntryDto>> ListAsync(int take, CancellationToken cancellationToken)
+    public async Task<AuditPage> QueryAsync(AuditFilter filter, CancellationToken cancellationToken)
     {
-        var limit = Math.Clamp(take, 1, 500);
-        var rows = await db.AuditLogs
-            .AsNoTracking()
+        ArgumentNullException.ThrowIfNull(filter);
+
+        var rows = db.AuditLogs.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(filter.Actor))
+        {
+            var actor = filter.Actor.Trim();
+            rows = rows.Where(entry => entry.Actor.Contains(actor));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Action))
+        {
+            var action = filter.Action.Trim();
+            rows = rows.Where(entry => entry.Action == action);
+        }
+
+        if (filter.From is { } from)
+        {
+            rows = rows.Where(entry => entry.CreatedAt >= from);
+        }
+
+        if (filter.To is { } to)
+        {
+            rows = rows.Where(entry => entry.CreatedAt <= to);
+        }
+
+        var total = await rows.CountAsync(cancellationToken).ConfigureAwait(false);
+        var skip = Math.Max(filter.Skip, 0);
+        var take = Math.Clamp(filter.Take, 1, 200);
+
+        var items = await rows
             .OrderByDescending(entry => entry.Id)
-            .Take(limit)
+            .Skip(skip)
+            .Take(take)
+            .Select(entry => new AuditEntryDto(
+                entry.Id,
+                entry.Actor,
+                entry.Action,
+                entry.EntityName,
+                entry.EntityId,
+                entry.Details,
+                entry.IpAddress,
+                entry.CreatedAt))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        return rows.Select(entry => new AuditEntryDto(
-            entry.Id,
-            entry.Actor,
-            entry.Action,
-            entry.EntityName,
-            entry.EntityId,
-            entry.Details,
-            entry.IpAddress,
-            entry.CreatedAt)).ToList();
+        var actionRows = await rows
+            .GroupBy(entry => entry.Action)
+            .Select(group => new { Key = group.Key, Count = group.Count() })
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var byAction = actionRows
+            .OrderByDescending(item => item.Count)
+            .Take(8)
+            .Select(item => new CountBy(item.Key, item.Count))
+            .ToList();
+
+        var actorRows = await rows
+            .GroupBy(entry => entry.Actor)
+            .Select(group => new { Key = group.Key, Count = group.Count() })
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var byActor = actorRows
+            .OrderByDescending(item => item.Count)
+            .Take(8)
+            .Select(item => new CountBy(item.Key, item.Count))
+            .ToList();
+
+        var today = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
+        var todayLogins = await db.AuditLogs
+            .AsNoTracking()
+            .CountAsync(entry => entry.Action == "login" && entry.CreatedAt >= today, cancellationToken)
+            .ConfigureAwait(false);
+
+        return new AuditPage(items, total, new AuditStats(total, todayLogins, byAction, byActor));
     }
 
     /// <summary>Adds and saves one audit row immediately.</summary>

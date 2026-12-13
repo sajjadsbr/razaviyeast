@@ -217,11 +217,32 @@ public static class AdminEndpoints
             .RequireAuthorization(Permissions.UsersWrite);
 
         group.MapGet("/audit", async (
+                string? actor,
+                string? action,
+                DateTimeOffset? from,
+                DateTimeOffset? to,
+                int? skip,
                 int? take,
                 AuditService audit,
                 CancellationToken cancellationToken) =>
-                Results.Ok(await audit.ListAsync(take ?? 200, cancellationToken).ConfigureAwait(false)))
+                Results.Ok(await audit
+                    .QueryAsync(new AuditFilter(actor, action, from, to, skip ?? 0, take ?? 50), cancellationToken)
+                    .ConfigureAwait(false)))
             .RequireAuthorization(Permissions.AuditRead);
+
+        group.MapGet("/logs", async (
+                string? level,
+                string? search,
+                DateTimeOffset? from,
+                DateTimeOffset? to,
+                int? skip,
+                int? take,
+                Application.Observability.LogService logs,
+                CancellationToken cancellationToken) =>
+                Results.Ok(await logs
+                    .QueryAsync(new Application.Observability.LogFilter(level, search, from, to, skip ?? 0, take ?? 50), cancellationToken)
+                    .ConfigureAwait(false)))
+            .RequireAuthorization(Permissions.LogsRead);
     }
 
     private static string Actor(ClaimsPrincipal principal) =>

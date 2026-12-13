@@ -48,7 +48,8 @@ export class AdminLayout {
     { label: 'اخبار', path: '/admin/news', permission: 'news.write' },
     { label: 'فرم‌های دریافتی', path: '/admin/forms', permission: 'forms.read' },
     { label: 'کاربران و نقش‌ها', path: '/admin/users', permission: 'users.write' },
-    { label: 'گزارش رویدادها', path: '/admin/audit', permission: 'audit.read' },
+    { label: 'فعالیت کاربران', path: '/admin/activity', permission: 'audit.read' },
+    { label: 'خطاها و لاگ‌ها', path: '/admin/logs', permission: 'logs.read' },
   ];
 
   readonly links = computed(() =>

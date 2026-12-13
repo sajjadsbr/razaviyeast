@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using RazaviYeast.Api.Endpoints;
 using RazaviYeast.Application.Common;
 using RazaviYeast.Application.Security;
@@ -15,7 +16,31 @@ var builder = WebApplication.CreateBuilder(args);
 var jwt = JwtConfiguration.Resolve(builder.Configuration, builder.Environment.EnvironmentName);
 
 builder.Services.AddInfrastructure(builder.Configuration, jwt);
-builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = builder.Configuration["Swagger:Title"] ?? "RazaviYeast API",
+        Version = builder.Configuration["Swagger:Version"] ?? "v1",
+        Description = "API وب‌سایت خمیرمایه رضوی. برای مسیرهای /api/admin ابتدا توکن بگیرید و دکمه Authorize را بزنید.",
+    });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "توکنی که از POST /api/auth/login گرفته‌اید را بدون کلمه Bearer وارد کنید.",
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = [],
+    });
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 
@@ -116,7 +141,9 @@ app.Use(async (context, next) =>
     headers["X-Frame-Options"] = "DENY";
     headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
-    headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+    headers["Content-Security-Policy"] = context.Request.Path.StartsWithSegments("/swagger")
+        ? "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:"
+        : "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
     headers["Cross-Origin-Opener-Policy"] = "same-origin";
     await next().ConfigureAwait(false);
 });
@@ -126,9 +153,15 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Environment.IsDevelopment())
+if (app.Configuration.GetValue("Swagger:Enabled", true))
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "RazaviYeast API v1");
+        options.RoutePrefix = "swagger";
+        options.DocumentTitle = "RazaviYeast API";
+    });
 }
 
 app.MapHealthChecks("/health");

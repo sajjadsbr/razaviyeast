@@ -88,6 +88,51 @@ export interface AuditEntry {
   createdAt: string;
 }
 
+export interface CountBy {
+  key: string;
+  count: number;
+}
+
+export interface AuditPage {
+  items: AuditEntry[];
+  total: number;
+  stats: {
+    total: number;
+    todayLogins: number;
+    byAction: CountBy[];
+    byActor: CountBy[];
+  };
+}
+
+export interface LogEntry {
+  id: number;
+  timestamp: string;
+  level: string;
+  category: string;
+  message: string;
+  exception?: string | null;
+  path?: string | null;
+  method?: string | null;
+  statusCode?: number | null;
+  userName?: string | null;
+  ipAddress?: string | null;
+  traceId?: string | null;
+}
+
+export interface LogPage {
+  items: LogEntry[];
+  total: number;
+  byLevel: CountBy[];
+  byCategory: CountBy[];
+}
+
+export interface PageFilter {
+  from?: string;
+  to?: string;
+  skip?: number;
+  take?: number;
+}
+
 /** Thin typed wrapper over the .NET API. The panel is same-origin in production. */
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
@@ -192,8 +237,16 @@ export class ApiClient {
     return this.http.put<void>(`${this.base}/admin/users/${id}`, body);
   }
 
-  audit() {
-    return this.http.get<AuditEntry[]>(`${this.base}/admin/audit`);
+  audit(filter: PageFilter & { actor?: string; action?: string } = {}) {
+    return this.http.get<AuditPage>(`${this.base}/admin/audit`, {
+      params: toParams(filter),
+    });
+  }
+
+  logs(filter: PageFilter & { level?: string; search?: string } = {}) {
+    return this.http.get<LogPage>(`${this.base}/admin/logs`, {
+      params: toParams(filter),
+    });
   }
 
   submitForm(body: {
@@ -208,4 +261,15 @@ export class ApiClient {
   }) {
     return this.http.post<{ id: number }>(`${this.base}/forms`, body);
   }
+}
+
+function toParams(values: object): HttpParams {
+  let params = new HttpParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value === undefined || value === null || value === '') {
+      continue;
+    }
+    params = params.set(key, String(value));
+  }
+  return params;
 }

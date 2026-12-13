@@ -4,7 +4,13 @@
 
 set -euo pipefail
 
-ROOT="$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)"
+# Use a user-local .NET install when dotnet is not on PATH (common on servers).
+if ! command -v dotnet >/dev/null 2>&1 && [ -x "$HOME/.dotnet/dotnet" ]; then
+  export DOTNET_ROOT="$HOME/.dotnet"
+  export PATH="$HOME/.dotnet:$PATH"
+fi
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FRONTEND="$ROOT/frontend"
 BACKEND="$ROOT/backend"
 LOGS="$ROOT/Scripts/logs"

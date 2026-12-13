@@ -212,14 +212,14 @@ public sealed class UserService(
 
     private static void ValidatePassword(string password)
     {
-        if (password.Length < 10 ||
+        if (password.Length < 8 ||
             !password.Any(char.IsUpper) ||
             !password.Any(char.IsLower) ||
             !password.Any(char.IsDigit))
         {
             throw new AppException(
                 "weak-password",
-                "گذرواژه باید حداقل ۱۰ نویسه و شامل حرف بزرگ، حرف کوچک و رقم باشد.");
+                "گذرواژه باید حداقل ۸ نویسه و شامل حرف بزرگ، حرف کوچک و رقم باشد.");
         }
     }
 }

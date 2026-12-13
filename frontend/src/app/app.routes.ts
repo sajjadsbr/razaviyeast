@@ -111,9 +111,15 @@ export const routes: Routes = [
         title: 'کاربران | پنل مدیریت',
       },
       {
-        path: 'audit',
-        loadComponent: () => import('./features/admin/audit.page').then((m) => m.AdminAuditPage),
-        title: 'گزارش رویدادها | پنل مدیریت',
+        path: 'activity',
+        loadComponent: () =>
+          import('./features/admin/activity.page').then((m) => m.AdminActivityPage),
+        title: 'فعالیت کاربران | پنل مدیریت',
+      },
+      {
+        path: 'logs',
+        loadComponent: () => import('./features/admin/logs.page').then((m) => m.AdminLogsPage),
+        title: 'خطاها و لاگ‌ها | پنل مدیریت',
       },
     ],
   },

@@ -17,5 +17,6 @@ public interface IApplicationDbContext
     DbSet<UserRole> UserRoles { get; }
     DbSet<FormSubmission> FormSubmissions { get; }
     DbSet<RazaviYeast.Domain.Audit.AuditLog> AuditLogs { get; }
+    DbSet<RazaviYeast.Domain.Observability.AppLog> Logs { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

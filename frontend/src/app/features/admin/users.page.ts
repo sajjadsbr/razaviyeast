@@ -47,7 +47,7 @@ const ROLES = ['Admin', 'Editor', 'Support'];
           <button class="admin-btn admin-btn--solid" type="submit">ساخت کاربر</button>
         </div>
         <p class="admin-note admin-field--wide">
-          گذرواژه باید حداقل ۱۰ نویسه و شامل حرف بزرگ، حرف کوچک و رقم باشد.
+          گذرواژه باید حداقل ۸ نویسه و شامل حرف بزرگ، حرف کوچک و رقم باشد.
         </p>
       </form>
     </section>
