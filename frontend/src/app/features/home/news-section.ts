@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { LocaleService } from '../../core/i18n/locale.service';
 import { RouterLink } from '@angular/router';
 import { NewsItem } from '../../core/content/site-content';
 import { href } from '../../core/content/href';
@@ -11,10 +12,10 @@ import { href } from '../../core/content/href';
       <div class="shell">
         <header class="news__head">
           <div>
-            <h2 class="section-title">آخرین اخبار</h2>
-            <p class="section-lede">خبرهای شرکت، بازار سرمایه و صنعت</p>
+            <h2 class="section-title">{{ i18n.t('news.title') }}</h2>
+            <p class="section-lede">{{ i18n.t('news.lede') }}</p>
           </div>
-          <a class="link-quiet" [routerLink]="href('/news')">مشاهده همه اخبار</a>
+          <a class="link-quiet" [routerLink]="href('/news')">{{ i18n.t('news.all') }}</a>
         </header>
 
         @if (lead(); as main) {
@@ -37,7 +38,7 @@ import { href } from '../../core/content/href';
                   <a [routerLink]="href('/news')">{{ main.title }}</a>
                 </h3>
                 <p class="lead__text">{{ main.summary }}</p>
-                <a class="link-quiet" [routerLink]="href('/news')">ادامه خبر</a>
+                <a class="link-quiet" [routerLink]="href('/news')">{{ i18n.t('news.more') }}</a>
               </div>
             </article>
 
@@ -213,6 +214,7 @@ import { href } from '../../core/content/href';
   `,
 })
 export class NewsSection {
+  readonly i18n = inject(LocaleService);
   readonly items = input<NewsItem[]>([]);
   readonly href = href;
   readonly lead = computed(() => this.items()[0]);

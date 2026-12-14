@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LocaleService } from '../../core/i18n/locale.service';
 import { COMPANY } from '../../core/content/site-content';
 import { href } from '../../core/content/href';
 import { Icon } from '../../shared/icon';
@@ -22,65 +23,60 @@ import { Icon } from '../../shared/icon';
           <figcaption class="about__badge">
             <span class="about__badge-icon"><app-icon name="factory" [size]="20" /></span>
             <span>
-              <strong>کارخانه در جاده مشهد – قوچان</strong>
-              <small>در حال تولید از تیر ۱۳۸۰</small>
+              <strong>{{ i18n.t('about.factory') }}</strong>
+              <small>{{ i18n.t('about.since') }}</small>
             </span>
           </figcaption>
 
           <div class="about__stat">
             <strong>۲</strong>
-            <span>برند فعال</span>
-            <small>رضوی و عالیمایه</small>
+            <span>{{ i18n.t('about.brandsCount') }}</span>
+            <small>{{ i18n.t('about.brandsSub') }}</small>
           </div>
         </figure>
 
         <div class="about__copy">
           <span class="about__eyebrow">
             <app-icon name="leaf" [size]="15" />
-            معرفی شرکت
+            {{ i18n.t('about.eyebrow') }}
           </span>
 
-          <h2 class="section-title">خمیرمایه‌ای که نان را بهتر می‌کند</h2>
+          <h2 class="section-title">{{ i18n.t('about.title') }}</h2>
 
-          <p class="about__text">
-            شرکت خمیرمایه رضوی (سهامی عام) در ۲۷ مهر ۱۳۷۶ تاسیس شد و کارخانه آن در کیلومتر
-            ۶۷ جاده مشهد – قوچان قرار دارد. بهره‌برداری از کارخانه در تیرماه ۱۳۸۰ با تولید
-            خمیرمایه تازه آغاز شد و امروز انواع خمیرمایه خشک و بهبوددهنده‌های نان در آن تولید
-            می‌شود.
-          </p>
+          <p class="about__text">{{ i18n.t('about.body') }}</p>
 
           <dl class="facts">
             <div class="facts__item">
               <span class="facts__icon"><app-icon name="award" [size]="18" /></span>
               <span>
-                <dt>تأسیس شرکت</dt>
+                <dt>{{ i18n.t('about.founded') }}</dt>
                 <dd>{{ company.founded }}</dd>
               </span>
             </div>
             <div class="facts__item">
               <span class="facts__icon"><app-icon name="chart" [size]="18" /></span>
               <span>
-                <dt>نماد بورسی</dt>
+                <dt>{{ i18n.t('about.symbol') }}</dt>
                 <dd>{{ company.symbol }}</dd>
               </span>
             </div>
             <div class="facts__item">
               <span class="facts__icon"><app-icon name="globe" [size]="18" /></span>
               <span>
-                <dt>بازار</dt>
-                <dd>داخلی و صادراتی</dd>
+                <dt>{{ i18n.t('about.market') }}</dt>
+                <dd>{{ i18n.t('about.marketValue') }}</dd>
               </span>
             </div>
           </dl>
 
           <div class="about__actions">
             <a class="btn btn--solid" [routerLink]="href('/about/history')">
-              درباره ما
+              {{ i18n.t('about.cta') }}
               <app-icon name="arrow-left" [size]="16" />
             </a>
             <a class="btn btn--outline" [routerLink]="href('/honors')">
               <app-icon name="award" [size]="16" />
-              افتخارات شرکت
+              {{ i18n.t('about.honors') }}
             </a>
           </div>
         </div>
@@ -297,4 +293,5 @@ import { Icon } from '../../shared/icon';
 export class AboutSection {
   readonly company = COMPANY;
   readonly href = href;
+  readonly i18n = inject(LocaleService);
 }

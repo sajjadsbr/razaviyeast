@@ -14,38 +14,63 @@
     <div class="utility__side utility__side--end">
       <a class="utility__stock" [routerLink]="href('/stock')">
         <span class="utility__pulse" aria-hidden="true"></span>
-        خمیرمایه رضوی در بورس
+        {{ i18n.t('util.stock') }}
         <span class="utility__symbol">{{ company.symbol }}</span>
       </a>
 
-      <nav class="langs" aria-label="انتخاب زبان">
-        @for (locale of locales; track locale.code) {
-          <a
-            class="langs__item"
-            [class.langs__item--active]="locale.code === 'fa'"
-            [routerLink]="'/' + locale.code"
-            [attr.aria-current]="locale.code === 'fa' ? 'page' : null"
+      <div class="tools">
+        <div class="lang-switch">
+          <button
+            type="button"
+            class="lang-switch__button"
+            (click)="toggleLang()"
+            [attr.aria-expanded]="langOpen()"
+            aria-haspopup="listbox"
+            [attr.aria-label]="i18n.t('util.lang')"
           >
-            {{ locale.label }}
+            <app-icon name="globe" [size]="16" />
+            <span class="lang-switch__code">{{ i18n.current().short }}</span>
+          </button>
+
+          @if (langOpen()) {
+            <ul class="lang-switch__menu" role="listbox" [attr.aria-label]="i18n.t('util.lang')">
+              @for (locale of locales; track locale.code) {
+                <li>
+                  <button
+                    type="button"
+                    role="option"
+                    class="lang-switch__item"
+                    [class.lang-switch__item--active]="locale.code === i18n.locale()"
+                    [attr.aria-selected]="locale.code === i18n.locale()"
+                    (click)="chooseLocale(locale.code)"
+                  >
+                    <span>{{ locale.label }}</span>
+                    <small>{{ locale.short }}</small>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        @if (showAdminLogin()) {
+          <a class="utility__admin" routerLink="/admin/login" [attr.title]="i18n.t('util.admin')">
+            <app-icon name="lock" [size]="14" />
+            <span>{{ i18n.t('util.admin') }}</span>
           </a>
         }
-      </nav>
 
-      <a class="utility__admin" routerLink="/admin/login">
-        <app-icon name="lock" [size]="13" />
-        <span>ورود مدیران</span>
-      </a>
-
-      <button
-        type="button"
-        class="utility__search"
-        (click)="openSearch()"
-        aria-haspopup="dialog"
-        aria-label="باز کردن جست‌وجو"
-      >
-        <app-icon name="search" [size]="15" />
-        <span>جست‌وجو</span>
-      </button>
+        <button
+          type="button"
+          class="utility__search"
+          (click)="openSearch()"
+          aria-haspopup="dialog"
+          [attr.aria-label]="i18n.t('util.search')"
+        >
+          <app-icon name="search" [size]="15" />
+          <span>{{ i18n.t('util.search') }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -56,7 +81,7 @@
       <img src="media/logo.png" alt="شرکت خمیرمایه رضوی" width="146" height="92" />
       <span class="brand__text">
         <strong>خمیرمایه رضوی</strong>
-        <small>رضوی، انتخاب سلامتی</small>
+        <small>{{ i18n.t('brand.tagline') }}</small>
       </span>
     </a>
 
@@ -75,7 +100,7 @@
                 @if (item.icon) {
                   <app-icon [name]="$any(item.icon)" [size]="16" />
                 }
-                {{ item.label }}
+                {{ label(item.path, item.label) }}
                 <app-icon
                   name="chevron-down"
                   [size]="12"
@@ -89,7 +114,7 @@
                     <app-icon [name]="$any(item.icon ?? 'grid')" [size]="18" />
                   </span>
                   <div>
-                    <strong>{{ item.label }}</strong>
+                    <strong>{{ label(item.path, item.label) }}</strong>
                     <small>{{ item.children!.length }} گزینه</small>
                   </div>
                 </div>
@@ -107,7 +132,7 @@
                           @if (child.icon) {
                             <app-icon [name]="$any(child.icon)" [size]="16" />
                           }
-                          {{ child.label }}
+                          {{ label(child.path, child.label) }}
                           <app-icon name="external" [size]="13" class="nav__panel-external" />
                         </a>
                       } @else {
@@ -119,7 +144,7 @@
                           @if (child.icon) {
                             <app-icon [name]="$any(child.icon)" [size]="16" />
                           }
-                          {{ child.label }}
+                          {{ label(child.path, child.label) }}
                         </a>
                       }
                     </li>
@@ -131,7 +156,7 @@
                 @if (item.icon) {
                   <app-icon [name]="$any(item.icon)" [size]="16" />
                 }
-                {{ item.label }}
+                {{ label(item.path, item.label) }}
               </a>
             } @else {
               <a
@@ -144,7 +169,7 @@
                 @if (item.icon) {
                   <app-icon [name]="$any(item.icon)" [size]="16" />
                 }
-                {{ item.label }}
+                {{ label(item.path, item.label) }}
               </a>
             }
           </li>
@@ -177,7 +202,7 @@
 
     <aside class="drawer__panel" id="mobile-nav" aria-label="منوی موبایل">
       <div class="drawer__head">
-        <span class="drawer__title">منو</span>
+        <span class="drawer__title">{{ i18n.t('drawer.title') }}</span>
         <button type="button" class="drawer__close" (click)="closeMobile()" aria-label="بستن منو">
           <app-icon name="close" [size]="20" />
         </button>
@@ -185,7 +210,7 @@
 
       <button type="button" class="drawer__search" (click)="openSearch()">
         <app-icon name="search" [size]="18" />
-        جست‌وجو در محصولات و مطالب
+        {{ i18n.t('search.placeholder') }}
       </button>
 
       <ul class="drawer__list">
@@ -202,7 +227,7 @@
                   @if (item.icon) {
                     <app-icon [name]="$any(item.icon)" [size]="18" />
                   }
-                  {{ item.label }}
+                  {{ label(item.path, item.label) }}
                 </span>
                 <app-icon
                   name="chevron-down"
@@ -218,14 +243,14 @@
                     <li>
                       @if (isExternal(child)) {
                         <a [href]="child.path" target="_blank" rel="noopener noreferrer">
-                          {{ child.label }}
+                          {{ label(child.path, child.label) }}
                           <app-icon name="external" [size]="13" />
                         </a>
                       } @else {
                         <a
                           [routerLink]="href(child.path ?? '/')"
                           (click)="closeMobile()"
-                        >{{ child.label }}</a>
+                        >{{ label(child.path, child.label) }}</a>
                       }
                     </li>
                   }
@@ -241,7 +266,7 @@
                   @if (item.icon) {
                     <app-icon [name]="$any(item.icon)" [size]="18" />
                   }
-                  {{ item.label }}
+                  {{ label(item.path, item.label) }}
                 </span>
                 <app-icon name="chevron-left" [size]="16" />
               </a>
@@ -260,7 +285,7 @@
           {{ company.contact.email }}
         </a>
         <a class="btn btn--solid drawer__cta" [routerLink]="href('/contact')" (click)="closeMobile()">
-          ارتباط با ما
+          {{ i18n.t('page.contact') }}
         </a>
       </div>
     </aside>

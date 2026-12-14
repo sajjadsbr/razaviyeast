@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { LocaleService } from '../../core/i18n/locale.service';
 
 @Component({
   selector: 'app-newsletter-section',
@@ -6,23 +7,21 @@ import { Component, signal } from '@angular/core';
     <section class="letter">
       <div class="shell letter__row">
         <div class="letter__copy">
-          <h2 class="letter__title">عضویت در خبرنامه</h2>
-          <p class="letter__text">
-            برای دریافت خبرهای شرکت، اطلاعیه‌ها و اطلاعات محصولات در خبرنامه عضو شوید.
-          </p>
+          <h2 class="letter__title">{{ i18n.t('letter.title') }}</h2>
+          <p class="letter__text">{{ i18n.t('letter.text') }}</p>
         </div>
 
         <form class="letter__form" (submit)="submit($event)">
-          <label class="sr-only" for="newsletter-email">ایمیل</label>
+          <label class="sr-only" for="newsletter-email">{{ i18n.t('footer.email') }}</label>
           <input
             id="newsletter-email"
             type="email"
             name="email"
             required
-            placeholder="آدرس ایمیل خود را وارد کنید"
+            [placeholder]="i18n.t('letter.placeholder')"
             autocomplete="email"
           />
-          <button class="btn btn--gold" type="submit">عضویت</button>
+          <button class="btn btn--gold" type="submit">{{ i18n.t('letter.cta') }}</button>
         </form>
       </div>
 
@@ -102,6 +101,7 @@ import { Component, signal } from '@angular/core';
   `,
 })
 export class NewsletterSection {
+  readonly i18n = inject(LocaleService);
   readonly note = signal('');
 
   submit(event: Event): void {
@@ -110,7 +110,7 @@ export class NewsletterSection {
     if (!form.reportValidity()) {
       return;
     }
-    this.note.set('این فرم هنوز به سرور وصل نشده است؛ ثبت عضویت پس از راه‌اندازی سرویس انجام می‌شود.');
+    this.note.set(this.i18n.t('letter.note'));
     form.reset();
   }
 }

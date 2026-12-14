@@ -30,6 +30,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Agency> Agencies => Set<Agency>();
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<RazaviYeast.Domain.Settings.FooterSettings> FooterSettings => Set<RazaviYeast.Domain.Settings.FooterSettings>();
+    public DbSet<RazaviYeast.Domain.Settings.SiteSettings> SiteSettings => Set<RazaviYeast.Domain.Settings.SiteSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -178,7 +178,17 @@ app.MapAuthEndpoints();
 app.MapAdminEndpoints();
 app.MapMediaEndpoints();
 
-if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+// Migrations are SQL Server specific. A local SQLite run creates the schema
+// from the model instead, which is what the integration tests do too.
+if (app.Configuration.GetValue<bool>("Database:EnsureCreated"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+    await db.Database.EnsureCreatedAsync().ConfigureAwait(false);
+    await DatabaseSeeder.SeedAsync(db, hasher, app.Configuration).ConfigureAwait(false);
+}
+else if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();

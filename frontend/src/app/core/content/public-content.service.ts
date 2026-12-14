@@ -1,4 +1,14 @@
-import { Injectable, afterNextRender, computed, inject, signal } from '@angular/core';
+import {
+  Injectable,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { LocaleService } from '../i18n/locale.service';
 import {
   ApiClient,
   PublicAward,
@@ -30,6 +40,8 @@ export interface PublicStockGroup extends StockReportGroup {
 @Injectable({ providedIn: 'root' })
 export class PublicContentService {
   private readonly api = inject(ApiClient);
+  private readonly i18n = inject(LocaleService);
+  private readonly injector = inject(Injector);
 
   readonly awards = signal<PublicAward[] | null>(null);
   readonly managers = signal<PublicPerson[] | null>(null);
@@ -87,18 +99,26 @@ export class PublicContentService {
     return links.filter((link): link is { label: string; url: string; icon: string } => !!link.url);
   });
 
-  private started = false;
-
   constructor() {
-    afterNextRender(() => this.load());
+    // Reload the editable content when the visitor picks another language.
+    afterNextRender(() => {
+      effect(
+        () => {
+          const locale = this.i18n.locale();
+          untracked(() => this.load(locale));
+        },
+        { injector: this.injector },
+      );
+    });
   }
 
-  private load(): void {
-    if (this.started) {
-      return;
-    }
-    this.started = true;
-    const locale = currentLocale();
+  private load(locale: string): void {
+    this.awards.set(null);
+    this.managers.set(null);
+    this.board.set(null);
+    this.stock.set(null);
+    this.pages.set(null);
+    this.footer.set(null);
 
     this.api.publicAwards(locale).subscribe({
       next: (rows) => rows.length > 0 && this.awards.set(rows),
@@ -149,10 +169,4 @@ function toPerson(row: PublicPerson): Person {
   };
 }
 
-export function currentLocale(): string {
-  if (typeof window === 'undefined') {
-    return 'fa';
-  }
-  const first = window.location.pathname.split('/').filter(Boolean)[0] ?? '';
-  return ['en', 'ar', 'ru'].includes(first) ? first : 'fa';
-}
+

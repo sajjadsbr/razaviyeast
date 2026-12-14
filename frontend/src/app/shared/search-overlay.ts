@@ -2,6 +2,7 @@ import { Component, ElementRef, afterNextRender, computed, inject, output, signa
 import { Router } from '@angular/router';
 import { PRODUCTS, NEWS, ABOUT_PAGES, PRODUCT_CATEGORIES } from '../core/content/site-content';
 import { href } from '../core/content/href';
+import { LocaleService } from '../core/i18n/locale.service';
 import { Icon, IconName } from './icon';
 
 interface SearchEntry {
@@ -82,7 +83,7 @@ function normalize(value: string): string {
   template: `
     <div class="backdrop" (click)="close.emit()" aria-hidden="true"></div>
 
-    <div class="panel" role="dialog" aria-modal="true" aria-label="جست‌وجو در سایت">
+    <div class="panel" role="dialog" aria-modal="true" [attr.aria-label]="i18n.t('search.title')">
       <div class="panel__bar">
         <app-icon name="search" [size]="20" />
         <input
@@ -92,7 +93,7 @@ function normalize(value: string): string {
           (input)="term.set(value($event))"
           (keydown.escape)="close.emit()"
           (keydown.enter)="openFirst()"
-          placeholder="نام محصول، خبر یا صفحه را بنویسید…"
+          [placeholder]="i18n.t('search.placeholder')"
           autocomplete="off"
           aria-label="عبارت جست‌وجو"
         />
@@ -102,14 +103,14 @@ function normalize(value: string): string {
           </button>
         }
         <button type="button" class="panel__close" (click)="close.emit()" aria-label="بستن جست‌وجو">
-          بستن
+          {{ i18n.t('search.close') }}
           <span class="panel__key">Esc</span>
         </button>
       </div>
 
       <div class="panel__body">
         @if (!term().trim()) {
-          <p class="panel__hint">جست‌وجو در {{ total }} مورد: محصولات، اخبار، صفحه‌ها و بخش‌های سایت.</p>
+          <p class="panel__hint">{{ i18n.t('search.hint') }}</p>
           <ul class="chips">
             @for (category of categories; track category.id) {
               <li>
@@ -117,7 +118,7 @@ function normalize(value: string): string {
               </li>
             }
           </ul>
-          <h3 class="panel__title">پیشنهاد ما</h3>
+          <h3 class="panel__title">{{ i18n.t('search.popular') }}</h3>
           <ul class="results">
             @for (item of popular; track item.path) {
               <li>
@@ -135,7 +136,7 @@ function normalize(value: string): string {
         } @else if (groups().length === 0) {
           <div class="empty">
             <app-icon name="search" [size]="30" />
-            <p>نتیجه‌ای برای «{{ term() }}» پیدا نشد.</p>
+            <p>{{ i18n.t('search.empty') }}</p>
             <span>واژه کوتاه‌تری بنویسید یا یکی از دسته‌ها را انتخاب کنید.</span>
           </div>
         } @else {
@@ -421,6 +422,7 @@ function normalize(value: string): string {
 })
 export class SearchOverlay {
   private readonly router = inject(Router);
+  readonly i18n = inject(LocaleService);
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
 
   readonly close = output<void>();

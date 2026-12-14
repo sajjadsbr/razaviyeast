@@ -242,6 +242,11 @@ export type PublicMenuItem = Omit<
   'location' | 'isPublished' | 'isExternal' | 'highlight'
 > & { isExternal: boolean; highlight: boolean };
 
+export interface SiteSettings {
+  /** When false, the public header hides the admin login lock. */
+  showAdminLogin: boolean;
+}
+
 export interface PublicFooter {
   intro: string;
   factoryAddress: string;
@@ -457,6 +462,18 @@ savePage(id: number | null, input: Omit<PageAdmin, 'id'>): Observable<unknown> {
 
   saveFooter(input: FooterAdmin) {
     return this.http.put<void>(`${this.base}/admin/footer`, input);
+  }
+
+  siteSettings() {
+    return this.http.get<SiteSettings>(`${this.base}/admin/site-settings`);
+  }
+
+  saveSiteSettings(input: SiteSettings) {
+    return this.http.put<SiteSettings>(`${this.base}/admin/site-settings`, input);
+  }
+
+  publicSiteSettings() {
+    return this.http.get<SiteSettings>(`${this.base}/site/settings`);
   }
 
   summaryPdf() {

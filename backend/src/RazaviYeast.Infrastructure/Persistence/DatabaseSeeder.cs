@@ -32,6 +32,7 @@ public static class DatabaseSeeder
         await SeedAgenciesAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedMenuAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedFooterAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedSiteSettingsAsync(db, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task SeedPagesAsync(AppDbContext db, CancellationToken cancellationToken)
@@ -243,6 +244,17 @@ public static class DatabaseSeeder
             CodalUrl = "https://codal.ir",
         });
 
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task SeedSiteSettingsAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.SiteSettings.AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        db.SiteSettings.Add(new RazaviYeast.Domain.Settings.SiteSettings { ShowAdminLogin = true });
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 

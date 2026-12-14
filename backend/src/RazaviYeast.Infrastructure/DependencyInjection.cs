@@ -24,7 +24,20 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(
                 "Connection string 'Default' is missing. Set ConnectionStrings__Default in the environment.");
 
-        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+        // SQLite keeps local runs and demos independent of SQL Server. Any other
+        // value keeps the production provider.
+        var provider = configuration["Database:Provider"] ?? "SqlServer";
+        services.AddDbContext<AppDbContext>(options =>
+        {
+            if (string.Equals(provider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                options.UseSqlite(connectionString);
+            }
+            else
+            {
+                options.UseSqlServer(connectionString);
+            }
+        });
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<AppDbContext>());
 
         services.AddMemoryCache();

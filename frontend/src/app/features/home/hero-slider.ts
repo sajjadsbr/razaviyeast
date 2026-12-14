@@ -1,8 +1,9 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { href } from '../../core/content/href';
+import { LocaleService } from '../../core/i18n/locale.service';
 
-interface Slide {
+interface SlideCopy {
   image: string;
   alt: string;
   title: string;
@@ -10,20 +11,16 @@ interface Slide {
   body: string;
 }
 
-const SLIDES: Slide[] = [
+const SLIDE_IMAGES = [
   {
     image: 'media/hero/banner-01.webp',
     alt: 'بسته خمیرمایه فوری رضوی در کنار خوشه‌های گندم',
-    title: 'رضوی، انتخاب سلامتی',
-    subtitle: 'همراه همیشگی سلامت و کیفیت زندگی',
-    body: 'خمیرمایه خشک و تازه و بهبوددهنده‌های نان رضوی، برای نانوایی‌ها و صنایع غذایی در سراسر کشور.',
+    key: 'hero.1',
   },
   {
     image: 'media/hero/banner-05.webp',
     alt: 'کاتالوگ معرفی شرکت و محصولات خمیرمایه رضوی',
-    title: 'محصولات رضوی و عالیمایه',
-    subtitle: 'دو برند، یک استاندارد کیفیت',
-    body: 'خمیرمایه خشک در بسته‌های ۸۵ گرمی تا ۲۰ کیلوگرمی و بهبوددهنده‌های نان برگر، تست و باگت.',
+    key: 'hero.2',
   },
 ];
 
@@ -32,7 +29,7 @@ const SLIDES: Slide[] = [
   imports: [RouterLink],
   template: `
     <section class="hero" aria-roledescription="اسلایدر" aria-label="معرفی شرکت">
-      @for (slide of slides; track slide.image; let i = $index) {
+      @for (slide of slides(); track slide.image; let i = $index) {
         @if (i === index()) {
           <div class="hero__media">
             <img [src]="slide.image" [alt]="slide.alt" [attr.fetchpriority]="i === 0 ? 'high' : 'auto'" />
@@ -43,8 +40,8 @@ const SLIDES: Slide[] = [
               <p class="hero__subtitle">{{ slide.subtitle }}</p>
               <p class="hero__body">{{ slide.body }}</p>
               <div class="hero__actions">
-                <a class="btn btn--gold" [routerLink]="href('/products')">مشاهده محصولات</a>
-                <a class="btn btn--on-dark" [routerLink]="href('/about')">آشنایی با شرکت</a>
+                <a class="btn btn--gold" [routerLink]="href('/products')">{{ i18n.t('hero.products') }}</a>
+                <a class="btn btn--on-dark" [routerLink]="href('/about')">{{ i18n.t('hero.about') }}</a>
               </div>
             </div>
           </div>
@@ -53,7 +50,7 @@ const SLIDES: Slide[] = [
 
       <div class="hero__controls shell">
         <div class="hero__dots" role="tablist" aria-label="اسلایدها">
-          @for (slide of slides; track slide.image; let i = $index) {
+          @for (slide of slides(); track slide.image; let i = $index) {
             <button
               type="button"
               role="tab"
@@ -66,8 +63,8 @@ const SLIDES: Slide[] = [
           }
         </div>
         <div class="hero__arrows">
-          <button type="button" (click)="prev()" aria-label="اسلاید قبلی">‹</button>
-          <button type="button" (click)="next()" aria-label="اسلاید بعدی">›</button>
+          <button type="button" (click)="prev()" [attr.aria-label]="i18n.t('hero.prev')">‹</button>
+          <button type="button" (click)="next()" [attr.aria-label]="i18n.t('hero.next')">›</button>
         </div>
       </div>
     </section>
@@ -195,6 +192,16 @@ const SLIDES: Slide[] = [
       background: var(--ry-green);
     }
 
+    /* Latin, Arabic and Cyrillic headlines sit wider than Persian ones. */
+    :host-context([dir='ltr']) .hero__title {
+      font-size: clamp(2rem, 4.6vw, 3.4rem);
+      max-width: 18ch;
+    }
+
+    :host-context([dir='ltr']) .hero__copy {
+      max-width: 34rem;
+    }
+
     @media (max-width: 700px) {
       .hero__controls {
         bottom: 1rem;
@@ -203,16 +210,25 @@ const SLIDES: Slide[] = [
   `,
 })
 export class HeroSlider {
-  readonly slides = SLIDES;
+  readonly i18n = inject(LocaleService);
   readonly href = href;
   readonly index = signal(0);
-  readonly current = computed(() => SLIDES[this.index()]);
+
+  readonly slides = computed<SlideCopy[]>(() =>
+    SLIDE_IMAGES.map((row) => ({
+      image: row.image,
+      alt: row.alt,
+      title: this.i18n.t(`${row.key}.title`),
+      subtitle: this.i18n.t(`${row.key}.subtitle`),
+      body: this.i18n.t(`${row.key}.body`),
+    })),
+  );
 
   next(): void {
-    this.index.update((i) => (i + 1) % SLIDES.length);
+    this.index.update((i) => (i + 1) % this.slides().length);
   }
 
   prev(): void {
-    this.index.update((i) => (i - 1 + SLIDES.length) % SLIDES.length);
+    this.index.update((i) => (i - 1 + this.slides().length) % this.slides().length);
   }
 }

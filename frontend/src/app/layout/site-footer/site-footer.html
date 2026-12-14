@@ -6,13 +6,10 @@
       <div class="cta__copy">
         <span class="cta__eyebrow">
           <app-icon name="sparkle" [size]="15" />
-          همراه شما در هر پخت
+          {{ i18n.t('footer.ctaEyebrow') }}
         </span>
-        <h2 class="cta__title">برای انتخاب محصول درست، مشاوره بگیرید.</h2>
-        <p class="cta__text">
-          کارشناسان فنی خمیرمایه رضوی برای انتخاب خمیرمایه و بهبوددهنده مناسب خط تولید شما
-          آماده پاسخ‌گویی هستند.
-        </p>
+        <h2 class="cta__title">{{ i18n.t('footer.ctaTitle') }}</h2>
+        <p class="cta__text">{{ i18n.t('footer.ctaText') }}</p>
       </div>
       <div class="cta__actions">
         <a class="btn btn--gold" [href]="'tel:' + contact().factoryPhone">
@@ -20,7 +17,7 @@
           {{ contact().factoryPhone }}
         </a>
         <a class="btn btn--ghost" [routerLink]="href('/contact')">
-          فرم ارتباط با ما
+          {{ i18n.t('footer.form') }}
           <app-icon name="arrow-left" [size]="16" />
         </a>
       </div>
@@ -35,7 +32,7 @@
         <p class="foot__intro">{{ intro() }}</p>
 
         @if (socials().length) {
-          <ul class="socials" aria-label="شبکه‌های اجتماعی">
+          <ul class="socials" [attr.aria-label]="i18n.t('footer.social')">
             @for (social of socials(); track social.url) {
               <li>
                 <a
@@ -64,22 +61,22 @@
         </div>
       </div>
 
-      <nav class="foot__col" aria-label="دسترسی سریع">
-        <h3 class="foot__title">دسترسی سریع</h3>
+      <nav class="foot__col" [attr.aria-label]="i18n.t('footer.quick')">
+        <h3 class="foot__title">{{ i18n.t('footer.quick') }}</h3>
         <ul class="foot__list">
           @for (link of quickLinks(); track link.label) {
             <li>
               <a [routerLink]="href(link.path ?? '/')">
                 <app-icon name="chevron-left" [size]="13" />
-                {{ link.label }}
+                {{ label(link.path, link.label) }}
               </a>
             </li>
           }
         </ul>
       </nav>
 
-      <nav class="foot__col" aria-label="محصولات">
-        <h3 class="foot__title">محصولات</h3>
+      <nav class="foot__col" [attr.aria-label]="i18n.t('footer.products')">
+        <h3 class="foot__title">{{ i18n.t('footer.products') }}</h3>
         <ul class="foot__list">
           @for (category of categories; track category.id) {
             <li>
@@ -92,35 +89,35 @@
           <li>
             <a [routerLink]="href('/brands')">
               <app-icon name="chevron-left" [size]="13" />
-              نمانام‌ها
+              {{ i18n.t('page.brands') }}
             </a>
           </li>
           <li>
             <a [routerLink]="href('/agencies')">
               <app-icon name="chevron-left" [size]="13" />
-              نمایندگی‌ها
+              {{ i18n.t('nav.agencies') }}
             </a>
           </li>
         </ul>
       </nav>
 
       <div class="foot__col foot__col--contact">
-        <h3 class="foot__title">ارتباط با ما</h3>
+        <h3 class="foot__title">{{ i18n.t('footer.contact') }}</h3>
         <ul class="contact">
           <li>
             <span class="contact__icon"><app-icon name="location" [size]="16" /></span>
             <span>
-              <small>کارخانه</small>
+              <small>{{ i18n.t('footer.factory') }}</small>
               {{ contact().factory }}
             </span>
           </li>
           <li>
             <span class="contact__icon"><app-icon name="phone" [size]="16" /></span>
             <span>
-              <small>تلفن</small>
+              <small>{{ i18n.t('footer.phone') }}</small>
               <a [href]="'tel:' + contact().factoryPhone">{{ contact().factoryPhone }}</a>
               <span class="contact__row">
-                <span class="contact__tag">دفتر</span>
+                <span class="contact__tag">{{ i18n.t('footer.officeShort') }}</span>
                 <a [href]="'tel:' + contact().officePhone">{{ contact().officePhone }}</a>
               </span>
             </span>
@@ -128,21 +125,21 @@
           <li>
             <span class="contact__icon"><app-icon name="fax" [size]="16" /></span>
             <span>
-              <small>فکس</small>
+              <small>{{ i18n.t('footer.fax') }}</small>
               {{ contact().factoryFax }}
             </span>
           </li>
           <li>
             <span class="contact__icon"><app-icon name="mail" [size]="16" /></span>
             <span>
-              <small>ایمیل</small>
+              <small>{{ i18n.t('footer.email') }}</small>
               <a [href]="'mailto:' + contact().email">{{ contact().email }}</a>
             </span>
           </li>
           <li>
             <span class="contact__icon"><app-icon name="clock" [size]="16" /></span>
             <span>
-              <small>ساعت کاری</small>
+              <small>{{ i18n.t('footer.hours') }}</small>
               {{ contact().workingHours }}
             </span>
           </li>
@@ -151,7 +148,7 @@
         @if (contact().mapUrl) {
           <a class="foot__map" [href]="contact().mapUrl" target="_blank" rel="noopener noreferrer">
             <app-icon name="map-pin" [size]="15" />
-            مشاهده روی نقشه
+            {{ i18n.t('footer.map') }}
           </a>
         }
       </div>
@@ -160,7 +157,7 @@
     <div class="useful">
       <h3 class="useful__title">
         <app-icon name="external" [size]="15" />
-        لینک‌های مفید
+        {{ i18n.t('footer.links') }}
       </h3>
       <ul class="useful__list">
         @for (link of usefulLinks; track link.url) {
@@ -178,21 +175,21 @@
         @if (year()) {
           <span>© {{ year() }} </span>
         }
-        کلیه حقوق مادی و معنوی این وب‌سایت متعلق به شرکت خمیرمایه رضوی است.
+        {{ i18n.t('footer.copyright') }}
       </p>
 
-      <nav class="foot__legal" aria-label="لینک‌های حقوقی">
-        <a [routerLink]="href('/p/privacy')">حریم خصوصی</a>
-        <a [routerLink]="href('/p/terms')">شرایط استفاده</a>
-        <a [routerLink]="href('/contact')">پشتیبانی</a>
-        <a [href]="contact().codalUrl" target="_blank" rel="noopener noreferrer">کدال</a>
+      <nav class="foot__legal" [attr.aria-label]="i18n.t('footer.legal')">
+        <a [routerLink]="href('/p/privacy')">{{ i18n.t('footer.privacy') }}</a>
+        <a [routerLink]="href('/p/terms')">{{ i18n.t('footer.terms') }}</a>
+        <a [routerLink]="href('/contact')">{{ i18n.t('footer.support') }}</a>
+        <a [href]="contact().codalUrl" target="_blank" rel="noopener noreferrer">{{ i18n.t('footer.codal') }}</a>
       </nav>
 
       <div class="foot__meta">
         @if (today()) {
           <span class="foot__today">{{ today() }}</span>
         }
-        <button type="button" class="to-top" (click)="backToTop()" aria-label="بازگشت به بالای صفحه">
+        <button type="button" class="to-top" (click)="backToTop()" [attr.aria-label]="i18n.t('footer.top')" [attr.title]="i18n.t('footer.top')">
           <app-icon name="arrow-up" [size]="17" />
         </button>
       </div>

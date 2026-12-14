@@ -6,6 +6,7 @@ import { href } from '../../core/content/href';
 import { PublicContentService } from '../../core/content/public-content.service';
 import { SiteMenuService } from '../../core/content/site-menu.service';
 import { Icon } from '../../shared/icon';
+import { LocaleService } from '../../core/i18n/locale.service';
 
 @Component({
   selector: 'app-site-footer',
@@ -27,6 +28,8 @@ export class SiteFooter {
   readonly intro = this.content.intro;
   readonly quickLinks = this.menus.footerLinks;
 
+  readonly i18n = inject(LocaleService);
+
   readonly year = signal<string | null>(null);
   readonly today = signal<string | null>(null);
 
@@ -35,6 +38,10 @@ export class SiteFooter {
       this.year.set(toPersianDigits(currentJalaliYear()));
       this.today.set(todayJalali());
     });
+  }
+
+  label(path: string | undefined, fallback: string): string {
+    return this.i18n.navLabel(path, fallback);
   }
 
   backToTop(): void {

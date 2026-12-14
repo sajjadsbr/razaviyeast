@@ -115,6 +115,8 @@ public sealed record PublicStockItemDto(int Id, string Title, string? FilePath, 
 public sealed record PublicStockGroupDto(int Id, string Slug, string Title, IReadOnlyList<PublicStockItemDto> Items);
 public sealed record PublicPageDto(string Slug, string Title, string Lede, string? Body);
 
+public sealed record SiteSettingsDto(bool ShowAdminLogin);
+
 public sealed record PublicFooterDto(
     string Intro,
     string FactoryAddress,
@@ -698,6 +700,36 @@ public sealed class ContentService(IApplicationDbContext db)
             settings.LinkedinUrl,
             settings.AparatUrl,
             settings.WhatsappUrl);
+    }
+
+    // ---------------- Site settings ----------------
+
+    public async Task<SiteSettingsDto> SiteSettingsAsync(CancellationToken cancellationToken)
+    {
+        var row = await db.SiteSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        // No row yet means the site keeps its default look.
+        return new SiteSettingsDto(row?.ShowAdminLogin ?? true);
+    }
+
+    public async Task SaveSiteSettingsAsync(SiteSettingsDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var row = await db.SiteSettings.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (row is null)
+        {
+            row = new RazaviYeast.Domain.Settings.SiteSettings();
+            db.SiteSettings.Add(row);
+        }
+
+        row.ShowAdminLogin = input.ShowAdminLogin;
+        row.UpdatedAt = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     // ---------------- Agencies ----------------

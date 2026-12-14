@@ -1,5 +1,6 @@
-import { Component, ElementRef, computed, effect, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LocaleService } from '../../core/i18n/locale.service';
 import {
   PRODUCT_CATEGORIES,
   Product,
@@ -19,38 +20,36 @@ import { Icon } from '../../shared/icon';
           <div>
             <span class="products__eyebrow">
               <app-icon name="package" [size]="15" />
-              سبد محصولات
+              {{ i18n.t('products.eyebrow') }}
             </span>
-            <h2 class="section-title">محصولات ما</h2>
-            <p class="section-lede">
-              از بسته‌های خانگی تا کیسه‌های صنعتی، برای هر پخت و هر خط تولید.
-            </p>
+            <h2 class="section-title">{{ i18n.t('products.title') }}</h2>
+            <p class="section-lede">{{ i18n.t('products.lede') }}</p>
           </div>
 
           <div class="products__head-actions">
             <a class="btn btn--outline" [routerLink]="href('/products')">
-              همه محصولات
+              {{ i18n.t('products.all') }}
               <app-icon name="arrow-left" [size]="16" />
             </a>
             <div class="nav-pair">
-              <button type="button" (click)="scrollBy(-1)" aria-label="محصول قبلی">
+              <button type="button" (click)="scrollBy(-1)" [attr.aria-label]="i18n.t('hero.prev')">
                 <app-icon name="chevron-right" [size]="18" />
               </button>
-              <button type="button" (click)="scrollBy(1)" aria-label="محصول بعدی">
+              <button type="button" (click)="scrollBy(1)" [attr.aria-label]="i18n.t('hero.next')">
                 <app-icon name="chevron-left" [size]="18" />
               </button>
             </div>
           </div>
         </header>
 
-        <div class="chips" role="group" aria-label="دسته‌بندی محصولات">
+        <div class="chips" role="group" [attr.aria-label]="i18n.t('products.group')">
           <button
             type="button"
             class="chip"
             [class.chip--active]="category() === 'all'"
             (click)="select('all')"
           >
-            همه محصولات
+            {{ i18n.t('products.all') }}
           </button>
           @for (item of categories; track item.id) {
             <button
@@ -59,7 +58,7 @@ import { Icon } from '../../shared/icon';
               [class.chip--active]="category() === item.id"
               (click)="select(item.id)"
             >
-              {{ item.name }}
+              {{ catLabel(item.id, item.name) }}
             </button>
           }
         </div>
@@ -87,14 +86,14 @@ import { Icon } from '../../shared/icon';
                 </h3>
                 <p class="card__meta">
                   <app-icon name="package" [size]="14" />
-                  {{ product.pack ?? 'بسته‌بندی صنعتی' }}
+                  {{ product.pack ?? i18n.t('products.industrial') }}
                 </p>
                 <div class="card__foot">
                   <span class="card__tag">{{ categoryName(product.category) }}</span>
                   <a
                     class="card__link"
                     [routerLink]="href('/products/' + product.slug)"
-                    [attr.aria-label]="'جزئیات ' + product.name"
+                    [attr.aria-label]="i18n.t('products.details') + ' ' + product.name"
                   >
                     <app-icon name="arrow-left" [size]="16" />
                   </a>
@@ -105,14 +104,14 @@ import { Icon } from '../../shared/icon';
 
           <a class="card card--more" [routerLink]="href('/products')">
             <span class="card--more__icon"><app-icon name="grid" [size]="22" /></span>
-            <strong>{{ visible().length }} محصول در این دسته</strong>
-            <span>مشاهده فهرست کامل محصولات</span>
+            <strong>{{ fa(visible().length) }} {{ i18n.t('products.inCategory') }}</strong>
+            <span>{{ i18n.t('products.fullList') }}</span>
             <span class="card--more__arrow"><app-icon name="arrow-left" [size]="18" /></span>
           </a>
         </div>
 
         @if (visible().length === 0) {
-          <p class="empty">محصولی در این دسته ثبت نشده است.</p>
+          <p class="empty">{{ i18n.t('products.empty') }}</p>
         }
 
         <div class="progress" aria-hidden="true">
@@ -474,6 +473,7 @@ import { Icon } from '../../shared/icon';
   `,
 })
 export class ProductsSection {
+  readonly i18n = inject(LocaleService);
   readonly products = input<Product[]>([]);
   readonly categories = PRODUCT_CATEGORIES;
   readonly href = href;
@@ -537,7 +537,12 @@ export class ProductsSection {
   }
 
   categoryName(id: ProductCategoryId): string {
-    return this.categories.find((item) => item.id === id)?.name ?? '';
+    return this.catLabel(id, this.categories.find((item) => item.id === id)?.name ?? '');
+  }
+
+  catLabel(id: ProductCategoryId | string, fallback: string): string {
+    const text = this.i18n.t(`cat.${id}`);
+    return text === `cat.${id}` ? fallback : text;
   }
 
   fa(value: number): string {

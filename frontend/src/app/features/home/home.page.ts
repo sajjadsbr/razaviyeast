@@ -32,7 +32,7 @@ import { HONORS } from '../../core/content/honors.generated';
 })
 export class HomePage {
   readonly products = PRODUCTS;
-  readonly awards = HONORS.slice(0, 6);
+  readonly awards = HONORS.slice(0, 5);
   readonly managers = MANAGERS;
   readonly news = NEWS;
 }

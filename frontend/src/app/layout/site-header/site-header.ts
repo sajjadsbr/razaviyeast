@@ -1,6 +1,8 @@
 import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { COMPANY, LOCALES, NavItem, NavLink } from '../../core/content/site-content';
+import { COMPANY, NavItem, NavLink } from '../../core/content/site-content';
+import { LocaleCode, LocaleService, SITE_LOCALES } from '../../core/i18n/locale.service';
+import { SiteSettingsService } from '../../core/content/site-settings.service';
 import { SiteMenuService } from '../../core/content/site-menu.service';
 import { href } from '../../core/content/href';
 import { Icon } from '../../shared/icon';
@@ -16,12 +18,16 @@ export class SiteHeader {
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly menus = inject(SiteMenuService);
+  private readonly settings = inject(SiteSettingsService);
 
+  readonly i18n = inject(LocaleService);
   readonly nav = this.menus.header;
   readonly company = COMPANY;
-  readonly locales = LOCALES;
+  readonly locales = SITE_LOCALES;
+  readonly showAdminLogin = this.settings.showAdminLogin;
   readonly href = href;
 
+  readonly langOpen = signal(false);
   readonly openMenu = signal<string | null>(null);
   readonly mobileOpen = signal(false);
   readonly mobileGroup = signal<string | null>(null);
@@ -31,6 +37,7 @@ export class SiteHeader {
   constructor() {
     this.router.events.subscribe(() => {
       this.openMenu.set(null);
+      this.langOpen.set(false);
       this.mobileOpen.set(false);
       this.mobileGroup.set(null);
       this.searchOpen.set(false);
@@ -44,6 +51,21 @@ export class SiteHeader {
 
   closeMenu(): void {
     this.openMenu.set(null);
+  }
+
+  toggleLang(): void {
+    this.openMenu.set(null);
+    this.langOpen.update((open) => !open);
+  }
+
+  chooseLocale(code: LocaleCode): void {
+    this.i18n.set(code);
+    this.langOpen.set(false);
+    this.closeMobile();
+  }
+
+  label(path: string | undefined, fallback: string): string {
+    return this.i18n.navLabel(path, fallback);
   }
 
   toggleMobile(): void {
@@ -81,6 +103,10 @@ export class SiteHeader {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.langOpen()) {
+      this.langOpen.set(false);
+      return;
+    }
     if (this.searchOpen()) {
       this.closeSearch();
       return;
@@ -94,11 +120,12 @@ export class SiteHeader {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (!this.openMenu()) {
+    if (!this.openMenu() && !this.langOpen()) {
       return;
     }
     if (!this.host.nativeElement.contains(event.target as Node)) {
       this.openMenu.set(null);
+      this.langOpen.set(false);
     }
   }
 

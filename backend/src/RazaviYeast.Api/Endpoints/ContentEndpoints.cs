@@ -34,6 +34,8 @@ public static class ContentEndpoints
             Results.Ok(await content.PublicMenuAsync(location, ct).ConfigureAwait(false)));
         publicGroup.MapGet("/agencies", async (bool? foreign, ContentService content, CancellationToken ct) =>
             Results.Ok(await content.PublicAgenciesAsync(foreign, ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/site/settings", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.SiteSettingsAsync(ct).ConfigureAwait(false)));
 
         var admin = app.MapGroup("/api/admin").RequireAuthorization(Permissions.NewsWrite);
 
@@ -78,6 +80,14 @@ public static class ContentEndpoints
             var bytes = await reports.SummaryPdfAsync(ct).ConfigureAwait(false);
             return Results.File(bytes, "application/pdf", "razavi-summary.pdf");
         });
+
+        admin.MapGet("/site-settings", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.SiteSettingsAsync(ct).ConfigureAwait(false)));
+        admin.MapPut("/site-settings", async (SiteSettingsDto input, ContentService content, CancellationToken ct) =>
+            {
+                await content.SaveSiteSettingsAsync(input, ct).ConfigureAwait(false);
+                return Results.Ok(input);
+            });
 
         admin.MapGet("/footer", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.FooterAsync(ct).ConfigureAwait(false)));

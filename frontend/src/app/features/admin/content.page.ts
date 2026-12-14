@@ -7,11 +7,12 @@ import {
   FooterAdmin,
   PageAdmin,
   PersonAdmin,
+  SiteSettings,
   StockGroupAdmin,
   StockItemAdmin,
 } from '../../core/api/api-client';
 
-type Tab = 'awards' | 'people' | 'stock' | 'pages' | 'footer';
+type Tab = 'awards' | 'people' | 'stock' | 'pages' | 'footer' | 'settings';
 type EditorKind = 'award' | 'person' | 'stock' | 'page' | null;
 
 const LOCALES = [
@@ -408,6 +409,31 @@ function blankTranslations(): ContentTranslation[] {
           </section>
         }
       }
+
+      @case ('settings') {
+        <section class="admin-card">
+          <h2 style="font-size: 1rem; margin-bottom: 0.4rem">نمایش بخش‌های سایت</h2>
+          <p style="font-size: 0.85rem; color: var(--ry-muted); line-height: 1.9">
+            این گزینه‌ها روی ظاهر سایت عمومی اثر می‌گذارند.
+          </p>
+
+          @if (siteSettings(); as settings) {
+            <label class="admin-field" style="display: flex; align-items: center; gap: 0.6rem; margin-top: 1rem">
+              <input
+                type="checkbox"
+                style="width: 18px; height: 18px; accent-color: var(--ry-green)"
+                [ngModel]="settings.showAdminLogin"
+                (ngModelChange)="setShowAdminLogin($event)"
+              />
+              <span>نمایش دکمه قفل ورود مدیران در هدر سایت</span>
+            </label>
+
+            <button class="admin-btn admin-btn--solid" type="button" style="margin-top: 1rem" (click)="saveSiteSettings()">
+              ذخیره تنظیمات
+            </button>
+          }
+        </section>
+      }
     }
   `,
 })
@@ -420,6 +446,7 @@ export class AdminContentPage {
     { value: 'stock', label: 'گزارش‌های بورسی' },
     { value: 'pages', label: 'صفحات درباره ما' },
     { value: 'footer', label: 'فوتر' },
+    { value: 'settings', label: 'نمایش سایت' },
   ];
   readonly locales = LOCALES;
 
@@ -431,6 +458,7 @@ export class AdminContentPage {
   readonly stock = signal<StockGroupAdmin[]>([]);
   readonly pages = signal<PageAdmin[]>([]);
   readonly footer = signal<FooterAdmin | null>(null);
+  readonly siteSettings = signal<SiteSettings | null>(null);
   readonly translations = signal<ContentTranslation[]>(blankTranslations());
   readonly items = signal<StockItemAdmin[]>([]);
   readonly slug = signal('');
@@ -464,9 +492,35 @@ export class AdminContentPage {
       this.api.stockGroups().subscribe({ next: (rows) => this.stock.set(rows) });
     } else if (tab === 'pages') {
       this.api.pages().subscribe({ next: (rows) => this.pages.set(rows) });
+    } else if (tab === 'settings') {
+      this.api.siteSettings().subscribe({ next: (row) => this.siteSettings.set(row) });
     } else {
       this.api.footer().subscribe({ next: (row) => this.footer.set(row) });
     }
+  }
+
+  setShowAdminLogin(value: boolean): void {
+    this.siteSettings.update((row) => (row ? { ...row, showAdminLogin: value } : row));
+  }
+
+  saveSiteSettings(): void {
+    const row = this.siteSettings();
+    if (!row) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.api.saveSiteSettings(row).subscribe({
+      next: (saved) => {
+        this.saving.set(false);
+        this.siteSettings.set(saved);
+        this.message.set('تنظیمات سایت ذخیره شد.');
+      },
+      error: () => {
+        this.saving.set(false);
+        this.error.set('ذخیره تنظیمات ممکن نشد.');
+      },
+    });
   }
 
   kindLabel(kind: EditorKind): string {

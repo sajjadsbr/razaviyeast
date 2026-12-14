@@ -1033,6 +1033,31 @@ namespace RazaviYeast.Infrastructure.Persistence.Migrations
                     b.ToTable("FooterSettings");
                 });
 
+            modelBuilder.Entity("RazaviYeast.Domain.Settings.SiteSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowAdminLogin")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SiteSettings");
+                });
+
             modelBuilder.Entity("RazaviYeast.Domain.Content.AwardTranslation", b =>
                 {
                     b.HasOne("RazaviYeast.Domain.Content.Award", "Award")
