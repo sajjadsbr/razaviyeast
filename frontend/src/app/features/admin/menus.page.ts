@@ -79,7 +79,7 @@ function emptyDraft(): Draft {
             <span>زیرمجموعه</span>
             <select
               [ngModel]="form.parentId"
-              (ngModelChange)="patch('parentId', $event === '' ? null : +$event)"
+              (ngModelChange)="patch('parentId', $event === null || $event === '' ? null : +$event)"
             >
               <option [ngValue]="null">— بدون والد (آیتم اصلی) —</option>
               @for (parent of possibleParents(form); track parent.id) {

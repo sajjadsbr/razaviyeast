@@ -138,6 +138,7 @@
                 class="nav__link"
                 [routerLink]="href(item.path)"
                 routerLinkActive="nav__link--active"
+                [routerLinkActiveOptions]="{ exact: item.path === '/' }"
                 (click)="closeMenu()"
               >
                 @if (item.icon) {

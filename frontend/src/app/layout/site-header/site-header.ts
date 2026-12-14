@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { COMPANY, LOCALES, NavItem, NavLink } from '../../core/content/site-content';
 import { SiteMenuService } from '../../core/content/site-menu.service';
 import { href } from '../../core/content/href';
@@ -8,7 +8,7 @@ import { SearchOverlay } from '../../shared/search-overlay';
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, Icon, SearchOverlay],
+  imports: [RouterLink, RouterLinkActive, Icon, SearchOverlay],
   templateUrl: './site-header.html',
   styleUrl: './site-header.scss',
 })
