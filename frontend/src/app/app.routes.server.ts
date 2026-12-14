@@ -9,14 +9,12 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'fa/honors', renderMode: RenderMode.Prerender },
   { path: 'fa/brands', renderMode: RenderMode.Prerender },
   { path: 'fa/news', renderMode: RenderMode.Prerender },
-  { path: 'fa/agencies', renderMode: RenderMode.Prerender },
-  { path: 'fa/agencies/foreign', renderMode: RenderMode.Prerender },
+  { path: 'fa/agencies', renderMode: RenderMode.Server },
+  { path: 'fa/agencies/foreign', renderMode: RenderMode.Server },
   { path: 'fa/other', renderMode: RenderMode.Prerender },
   {
     path: 'fa/p/:slug',
-    renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () =>
-      ['tenders', 'media', 'blog', 'privacy', 'terms'].map((slug) => ({ slug })),
+    renderMode: RenderMode.Server,
   },
   { path: 'fa/stock', renderMode: RenderMode.Prerender },
   { path: 'fa/contact', renderMode: RenderMode.Prerender },
