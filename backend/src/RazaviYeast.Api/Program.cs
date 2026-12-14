@@ -196,9 +196,11 @@ static Task WriteHealthAsync(HttpContext context, Microsoft.Extensions.Diagnosti
     });
 }
 
+var mediaRoot = Path.Combine(app.Environment.ContentRootPath, "media");
+Directory.CreateDirectory(mediaRoot);
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(Path.Combine(app.Environment.ContentRootPath, "media")),
+    FileProvider = new PhysicalFileProvider(mediaRoot),
     RequestPath = "/media",
 });
 
