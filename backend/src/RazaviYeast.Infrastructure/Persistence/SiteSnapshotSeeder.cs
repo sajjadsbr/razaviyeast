@@ -267,8 +267,8 @@ public static class SiteSnapshotSeeder
             var fa = history.Translations.FirstOrDefault(row => row.LanguageCode == "fa");
             if (fa is not null)
             {
-                fa.Title = AboutTitle;
-                fa.Lede = "شرکت خمیرمایه رضوی (سهامی عام)، تولیدکننده خمیرمایه خشک و تازه و بهبوددهنده‌های نان.";
+                fa.Title = "تاریخچه";
+                fa.Lede = "از ثبت شرکت در سال ۱۳۷۶ تا بهره‌برداری از کارخانه و طرح‌های توسعه.";
                 fa.Body = AboutBody;
             }
         }

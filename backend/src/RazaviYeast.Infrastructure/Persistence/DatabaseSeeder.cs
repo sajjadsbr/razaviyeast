@@ -40,6 +40,10 @@ public static class DatabaseSeeder
     {
         if (await db.Pages.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
         {
+            await EnsurePageAsync(db, "history", 0, "تاریخچه",
+                "از ثبت شرکت در سال ۱۳۷۶ تا بهره‌برداری از کارخانه و طرح‌های توسعه.",
+                SiteSnapshotSeeder.AboutBody,
+                cancellationToken).ConfigureAwait(false);
             await EnsurePageAsync(db, "live-shrine", 6, "حریم مطهر رضوی (زنده)",
                 "پخش زنده و تصاویر حریم مطهر رضوی.",
                 "پخش زنده حرم مطهر رضوی و تصاویر منتخب از فضای معنوی حرم، برای مخاطبان شرکت خمیرمایه رضوی در دسترس است.",
@@ -49,6 +53,9 @@ public static class DatabaseSeeder
 
         var pages = new (string Slug, int Sort, string Title, string Lede, string Body)[]
         {
+            ("history", 0, "تاریخچه",
+                "از ثبت شرکت در سال ۱۳۷۶ تا بهره‌برداری از کارخانه و طرح‌های توسعه.",
+                SiteSnapshotSeeder.AboutBody),
             ("tenders", 1, "مزایدات و مناقصات",
                 "فرصت‌های همکاری با شرکت خمیرمایه رضوی در قالب مزایدات و مناقصات.",
                 "شرکت خمیرمایه رضوی در چارچوب قانون برگزاری مناقصات، مزایدات و مناقصات خود را از همین صفحه اطلاع‌رسانی می‌کند. برای دریافت اسناد و ثبت پیشنهاد، با دفتر بازرگانی شرکت تماس بگیرید."),

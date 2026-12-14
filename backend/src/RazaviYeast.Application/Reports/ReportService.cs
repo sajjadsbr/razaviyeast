@@ -53,6 +53,7 @@ public sealed class ReportService
             {
                 page.Size(PageSizes.A4);
                 page.Margin(2, Unit.Centimetre);
+                page.ContentFromRightToLeft();
                 page.DefaultTextStyle(style => style.FontFamily(FontFamily).FontSize(10).DirectionFromRightToLeft());
 
                 page.Header().Column(column =>

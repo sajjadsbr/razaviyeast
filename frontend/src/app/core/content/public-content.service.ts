@@ -68,7 +68,27 @@ export class PublicContentService {
       }));
   });
   readonly stockList = computed<StockReportGroup[]>(() => this.stock() ?? STOCK_REPORTS);
-  readonly aboutList = computed<AboutPage[]>(() => this.pages() ?? ABOUT_PAGES);
+  readonly aboutList = computed<AboutPage[]>(() => {
+    const rows = this.pages();
+    if (!rows || rows.length === 0) {
+      return ABOUT_PAGES;
+    }
+    const merged = ABOUT_PAGES.map((page) => ({ ...page }));
+    for (const row of rows) {
+      const index = merged.findIndex((page) => page.slug === row.slug);
+      if (index >= 0) {
+        merged[index] = {
+          ...merged[index],
+          title: row.title || merged[index].title,
+          lede: row.lede || merged[index].lede,
+          paragraphs: row.paragraphs && row.paragraphs.length > 0 ? row.paragraphs : merged[index].paragraphs,
+        };
+      } else {
+        merged.push(row);
+      }
+    }
+    return merged;
+  });
   readonly intro = computed<string>(() => this.footer()?.intro || COMPANY.intro);
   readonly contact = computed(() => {
     const row = this.footer();

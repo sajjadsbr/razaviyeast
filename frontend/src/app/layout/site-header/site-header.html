@@ -109,15 +109,6 @@
               </button>
 
               <div class="nav__panel" role="menu">
-                <div class="nav__panel-head">
-                  <span class="nav__panel-icon">
-                    <app-icon [name]="$any(item.icon ?? 'grid')" [size]="18" />
-                  </span>
-                  <div>
-                    <strong>{{ label(item.path, item.label) }}</strong>
-                    <small>{{ item.children!.length }} گزینه</small>
-                  </div>
-                </div>
                 <ul class="nav__panel-list">
                   @for (child of item.children!; track child.label) {
                     <li>
