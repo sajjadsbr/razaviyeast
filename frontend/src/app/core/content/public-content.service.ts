@@ -84,7 +84,7 @@ export class PublicContentService {
           paragraphs: row.paragraphs && row.paragraphs.length > 0 ? row.paragraphs : merged[index].paragraphs,
         };
       } else {
-        merged.push(row);
+        // Non-about pages (tenders, media, ...) are rendered by StaticPage, not here.
       }
     }
     return merged;
