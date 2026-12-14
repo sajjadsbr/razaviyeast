@@ -1,0 +1,48 @@
+{
+  "name": "خمیرمایه رضوی | رضوی، انتخاب سلامتی",
+  "short_name": "خمیرمایه رضوی",
+  "description": "شرکت خمیرمایه رضوی، تولیدکننده خمیرمایه خشک و تازه و بهبوددهنده‌های نان.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/fa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f3e8",
+  "theme_color": "#0f3520",
+  "categories": ["business", "food", "shopping"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "محصولات",
+      "short_name": "محصولات",
+      "url": "/fa/products",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "ارتباط با ما",
+      "short_name": "تماس",
+      "url": "/fa/contact",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

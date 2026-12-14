@@ -67,6 +67,13 @@ import { Icon } from '../../shared/icon';
                 <dd>{{ i18n.t('about.marketValue') }}</dd>
               </span>
             </div>
+            <a class="facts__item facts__item--link" routerLink="/fa/agencies">
+              <span class="facts__icon"><app-icon name="map-pin" [size]="18" /></span>
+              <span>
+                <dt>{{ i18n.t('about.agencies') }}</dt>
+                <dd>{{ i18n.t('about.agenciesValue') }}</dd>
+              </span>
+            </a>
           </dl>
 
           <div class="about__actions">
@@ -218,7 +225,7 @@ import { Icon } from '../../shared/icon';
 
     .facts {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.75rem;
       margin: 1.6rem 0;
     }
@@ -236,6 +243,18 @@ import { Icon } from '../../shared/icon';
     .facts__icon {
       color: var(--ry-green);
       margin-top: 0.2rem;
+    }
+
+    .facts__item--link {
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.2s var(--ry-ease), border-color 0.2s var(--ry-ease);
+    }
+
+    .facts__item--link:hover {
+      transform: translateY(-2px);
+      border-color: var(--ry-green);
     }
 
     .facts__item dt {

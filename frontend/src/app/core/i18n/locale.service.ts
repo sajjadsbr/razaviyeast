@@ -100,6 +100,8 @@ const TEXT: Record<string, [string, string, string, string]> = {
   'about.symbol': ['نماد بورسی', 'Stock symbol', 'رمز السهم', 'Тикер'],
   'about.market': ['بازار', 'Market', 'السوق', 'Рынок'],
   'about.marketValue': ['داخلی و صادراتی', 'Domestic and export', 'محلي وتصديري', 'Внутренний и экспорт'],
+  'about.agencies': ['نمایندگی‌ها', 'Agencies', 'الوكلاء', 'Дистрибьюторы'],
+  'about.agenciesValue': ['داخلی و خارجی', 'Domestic and foreign', 'محلية وخارجية', 'Внутренние и зарубежные'],
   'about.factory': ['کارخانه در جاده مشهد – قوچان', 'Plant on the Mashhad–Quchan road', 'المصنع على طريق مشهد–قوتشان', 'Завод на дороге Мешхед — Кучан'],
   'about.since': ['در حال تولید از تیر ۱۳۸۰', 'Producing since July 2001', 'ينتج منذ يوليو ٢٠٠١', 'Работает с июля 2001'],
   'about.brandsCount': ['برند فعال', 'active brands', 'علامة نشطة', 'активных бренда'],
