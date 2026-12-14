@@ -33,6 +33,7 @@ jobs:
             ADMIN_USERNAME=${{ secrets.ADMIN_USERNAME }}
             ADMIN_PASSWORD=${{ secrets.ADMIN_PASSWORD }}
             JWT_KEY=${{ secrets.JWT_KEY }}
+            CONNECTION_STRING=${{ secrets.CONNECTION_STRING }}
             EOF
             docker compose up -d --build
             docker image prune -f

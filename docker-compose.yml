@@ -10,9 +10,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
-      Database__Provider: Sqlite
-      ConnectionStrings__Default: Data Source=/data/razavi.db
-      Database__EnsureCreated: "true"
+      Database__Provider: SqlServer
+      ConnectionStrings__Default: ${CONNECTION_STRING}
+      Database__EnsureCreated: "false"
+      Database__ApplyMigrations: "true"
       AllowedHosts: "localhost;127.0.0.1;94.182.18.134"
       Cors__AllowedOrigins__0: "http://94.182.18.134:35102"
       Admin__UserName: ${ADMIN_USERNAME}
