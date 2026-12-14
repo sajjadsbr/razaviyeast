@@ -78,16 +78,17 @@
   <div class="shell brandbar__row">
     <a class="brand" [routerLink]="href('/')" aria-label="خمیرمایه رضوی، صفحه اصلی">
       <img src="media/logo.png" alt="شرکت خمیرمایه رضوی" width="146" height="92" />
-      <span class="brand__text">
-        <strong>خمیرمایه رضوی</strong>
-        <small>{{ i18n.t('brand.tagline') }}</small>
-      </span>
     </a>
 
     <nav class="nav" aria-label="منوی اصلی">
       <ul class="nav__list">
         @for (item of nav(); track item.label) {
-          <li class="nav__item" [class.nav__item--open]="openMenu() === item.label">
+          <li
+            class="nav__item"
+            [class.nav__item--open]="openMenu() === item.label"
+            (mouseenter)="cancelCloseMenu()"
+            (mouseleave)="scheduleCloseMenu()"
+          >
             @if (item.children?.length) {
               <button
                 type="button"

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, signal, OnDestroy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { COMPANY, NavItem, NavLink } from '../../core/content/site-content';
 import { LocaleCode, LocaleService, SITE_LOCALES } from '../../core/i18n/locale.service';
@@ -14,7 +14,7 @@ import { SearchOverlay } from '../../shared/search-overlay';
   templateUrl: './site-header.html',
   styleUrl: './site-header.scss',
 })
-export class SiteHeader {
+export class SiteHeader implements OnDestroy {
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly menus = inject(SiteMenuService);
@@ -29,6 +29,7 @@ export class SiteHeader {
 
   readonly langOpen = signal(false);
   readonly openMenu = signal<string | null>(null);
+  private closeTimer: ReturnType<typeof setTimeout> | null = null;
   readonly mobileOpen = signal(false);
   readonly mobileGroup = signal<string | null>(null);
   readonly searchOpen = signal(false);
@@ -46,7 +47,24 @@ export class SiteHeader {
   }
 
   toggleMenu(label: string): void {
+    this.clearCloseTimer();
     this.openMenu.update((current) => (current === label ? null : label));
+  }
+
+  scheduleCloseMenu(): void {
+    this.clearCloseTimer();
+    this.closeTimer = setTimeout(() => this.openMenu.set(null), 1000);
+  }
+
+  cancelCloseMenu(): void {
+    this.clearCloseTimer();
+  }
+
+  private clearCloseTimer(): void {
+    if (this.closeTimer !== null) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = null;
+    }
   }
 
   closeMenu(): void {
@@ -139,6 +157,10 @@ export class SiteHeader {
       return;
     }
     document.body.style.overflow = lock ? 'hidden' : '';
+  }
+
+  ngOnDestroy(): void {
+    this.clearCloseTimer();
   }
 
   private unlock(): void {

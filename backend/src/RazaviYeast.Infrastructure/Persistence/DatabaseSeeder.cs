@@ -40,6 +40,10 @@ public static class DatabaseSeeder
     {
         if (await db.Pages.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
         {
+            await EnsurePageAsync(db, "live-shrine", 6, "حریم مطهر رضوی (زنده)",
+                "پخش زنده و تصاویر حریم مطهر رضوی.",
+                "پخش زنده حرم مطهر رضوی و تصاویر منتخب از فضای معنوی حرم، برای مخاطبان شرکت خمیرمایه رضوی در دسترس است.",
+                cancellationToken).ConfigureAwait(false);
             return;
         }
 
@@ -132,6 +136,7 @@ public static class DatabaseSeeder
     {
         if (await db.MenuItems.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
         {
+            await EnsureMissingMenuItemsAsync(db, cancellationToken).ConfigureAwait(false);
             return;
         }
 
@@ -185,11 +190,15 @@ public static class DatabaseSeeder
         db.MenuItems.Add(NewMenu(header[8].Id, "انتقادات و پیشنهادات", "/contact/feedback", "message", 3));
         db.MenuItems.Add(NewMenu(header[8].Id, "درخواست همکاری", "/contact/cooperation", "users", 4));
         db.MenuItems.Add(NewMenu(header[8].Id, "نظرسنجی مشتریان", "/contact/customer-survey", "star", 5));
+        db.MenuItems.Add(NewMenu(header[8].Id, "نظرسنجی کارکنان", "/contact/employees-survey", "users", 6));
+        db.MenuItems.Add(NewMenu(header[8].Id, "نظرسنجی نمایندگان فروش", "/contact/agencies-survey", "map-pin", 7));
+        db.MenuItems.Add(NewMenu(header[8].Id, "نظرسنجی تأمین‌کنندگان", "/contact/suppliers-survey", "file", 8));
 
         db.MenuItems.Add(NewMenu(header[9].Id, "مزایدات و مناقصات", "/p/tenders", "file", 1));
         db.MenuItems.Add(NewMenu(header[9].Id, "مدیا", "/p/media", "image", 2));
         db.MenuItems.Add(NewMenu(header[9].Id, "اخبار", "/news", "news", 3));
         db.MenuItems.Add(NewMenu(header[9].Id, "مقالات", "/p/blog", "pen", 4));
+        db.MenuItems.Add(NewMenu(header[9].Id, "حریم مطهر رضوی (زنده)", "/p/live-shrine", "image", 5));
 
         var footer = new (string Label, string Path, string Icon)[]
         {
@@ -575,6 +584,75 @@ public static class DatabaseSeeder
             NewNews("1597", "عرضه اولیه شرکت خمیرمایه رضوی به روش ترکیبی در نماد معاملاتی غمایه", at(2025, 12, 22), false, "media/news/news-13.webp", null),
             NewNews("1596", "تولید و تجاری‌سازی محصولی دانش‌بنیان برای بهبود کیفیت نان در شرکت خمیرمایه رضوی", at(2025, 12, 22), false, "media/news/news-14.webp", null),
             NewNews("1595", "درخشش شرکت‌های آستان قدس در گردهمایی تولیدکنندگان صنایع غذایی خراسان رضوی", at(2025, 12, 22), false, "media/news/news-15.webp", null));
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task EnsurePageAsync(
+        AppDbContext db,
+        string slug,
+        int sort,
+        string title,
+        string lede,
+        string body,
+        CancellationToken cancellationToken)
+    {
+        if (await db.Pages.IgnoreQueryFilters().AnyAsync(p => p.Slug == slug, cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        db.Pages.Add(new Page
+        {
+            Slug = slug,
+            SortOrder = sort,
+            IsPublished = true,
+            Translations =
+            {
+                new PageTranslation
+                {
+                    LanguageCode = "fa",
+                    Title = title,
+                    Lede = lede,
+                    Body = body,
+                },
+            },
+        });
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task EnsureMissingMenuItemsAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        var parentOther = await db.MenuItems.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(m => m.Label == "سایر" && m.ParentId == null, cancellationToken)
+            .ConfigureAwait(false);
+        if (parentOther is not null &&
+            !await db.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.Path == "/p/live-shrine", cancellationToken).ConfigureAwait(false))
+        {
+            db.MenuItems.Add(NewMenu(parentOther.Id, "حریم مطهر رضوی (زنده)", "/p/live-shrine", "image", 5));
+        }
+
+        var parentContact = await db.MenuItems.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(m => m.Label == "ارتباط با ما" && m.ParentId == null, cancellationToken)
+            .ConfigureAwait(false);
+        if (parentContact is not null)
+        {
+            var missing = new (string Label, string Path, string Icon, int Sort)[]
+            {
+                ("نظرسنجی کارکنان", "/contact/employees-survey", "users", 6),
+                ("نظرسنجی نمایندگان فروش", "/contact/agencies-survey", "map-pin", 7),
+                ("نظرسنجی تأمین‌کنندگان", "/contact/suppliers-survey", "file", 8),
+            };
+            foreach (var item in missing)
+            {
+                if (await db.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.Path == item.Path, cancellationToken).ConfigureAwait(false))
+                {
+                    continue;
+                }
+                db.MenuItems.Add(NewMenu(parentContact.Id, item.Label, item.Path, item.Icon, item.Sort));
+            }
+        }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
