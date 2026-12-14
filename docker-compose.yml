@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: razavi-backend
+    restart: unless-stopped
+    ports:
+      - "35101:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Database__Provider: Sqlite
+      ConnectionStrings__Default: Data Source=/data/razavi.db
+      Database__EnsureCreated: "true"
+      AllowedHosts: "localhost;127.0.0.1;94.182.18.134"
+      Cors__AllowedOrigins__0: "http://94.182.18.134:35102"
+      Admin__UserName: ${ADMIN_USERNAME}
+      Admin__Password: ${ADMIN_PASSWORD}
+      Jwt__Key: ${JWT_KEY}
+    volumes:
+      - backend-data:/data
+      - backend-media:/app/media
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: razavi-frontend
+    restart: unless-stopped
+    ports:
+      - "35102:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend-data:
+  backend-media:
