@@ -1,4 +1,4 @@
-<div class="utility" [class.utility--hidden]="utilityHidden()">
+<div class="utility" [class.utility--hidden]="scrolled()">
   <div class="shell utility__row">
     <div class="utility__side">
       <a class="utility__item" [href]="'tel:' + company.contact.factoryPhone">
@@ -54,7 +54,7 @@
 
         @if (showAdminLogin()) {
           <a class="utility__admin" routerLink="/admin/login" [attr.title]="i18n.t('util.admin')">
-            <app-icon name="lock" [size]="14" />
+            <app-icon name="user" [size]="14" />
             <span>{{ i18n.t('util.admin') }}</span>
           </a>
         }

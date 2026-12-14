@@ -1,4 +1,4 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, isDevMode, provideAppInitializer, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -17,6 +17,10 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     DigitLocalizer,
+    // Instantiate the digit localizer early so digits follow the selected locale.
+    provideAppInitializer(() => {
+      inject(DigitLocalizer);
+    }),
     // The service worker makes the site installable and keeps it usable offline.
     // It is off in development so `ng serve` never serves stale files.
     provideServiceWorker('ngsw-worker.js', {

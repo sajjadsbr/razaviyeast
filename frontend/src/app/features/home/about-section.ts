@@ -29,7 +29,7 @@ import { Icon } from '../../shared/icon';
           </figcaption>
 
           <div class="about__stat">
-            <strong>۲</strong>
+            <strong>2</strong>
             <span>{{ i18n.t('about.brandsCount') }}</span>
             <small>{{ i18n.t('about.brandsSub') }}</small>
           </div>

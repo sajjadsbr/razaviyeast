@@ -13,15 +13,16 @@ export class DigitLocalizer {
 
   constructor() {
     const view = this.document.defaultView;
-    if (!view) {
-      this.observer = null;
-      return;
-    }
 
     effect(() => {
       const locale = this.i18n.locale();
       this.convert(this.document.body, locale);
     });
+
+    if (!view || typeof view.MutationObserver !== 'function') {
+      this.observer = null;
+      return;
+    }
 
     this.observer = new view.MutationObserver((records) => {
       const locale = this.i18n.locale();
