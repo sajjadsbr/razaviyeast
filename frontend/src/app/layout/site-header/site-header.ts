@@ -33,6 +33,8 @@ export class SiteHeader {
   readonly mobileGroup = signal<string | null>(null);
   readonly searchOpen = signal(false);
   readonly scrolled = signal(false);
+  readonly utilityHidden = signal(false);
+  private lastScrollY = 0;
 
   constructor() {
     this.router.events.subscribe(() => {
@@ -131,7 +133,16 @@ export class SiteHeader {
 
   @HostListener('window:scroll')
   onScroll(): void {
-    this.scrolled.set(window.scrollY > 8);
+    const y = window.scrollY;
+    this.scrolled.set(y > 8);
+    if (y <= 0) {
+      this.utilityHidden.set(false);
+    } else if (y > this.lastScrollY && y > 80) {
+      this.utilityHidden.set(true);
+    } else if (y < this.lastScrollY) {
+      this.utilityHidden.set(false);
+    }
+    this.lastScrollY = y;
   }
 
   private syncScrollLock(lock: boolean): void {

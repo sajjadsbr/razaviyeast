@@ -9,6 +9,22 @@
   background: var(--ry-forest);
   color: var(--ry-on-green-muted);
   font-size: var(--ry-step--1);
+  max-height: 64px;
+  overflow: hidden;
+  transition:
+    max-height 0.3s var(--ry-ease),
+    opacity 0.3s var(--ry-ease),
+    padding 0.3s var(--ry-ease);
+}
+
+.utility--hidden {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+}
+
+.utility--hidden .utility__row {
+  min-height: 0;
 }
 
 .utility__row {
