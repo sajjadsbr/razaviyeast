@@ -81,7 +81,8 @@ import { Icon } from '../../shared/icon';
   `,
   styles: `
     .awards {
-      padding-top: 0;
+      /* Keep a clear gap between the product slider and the award wall. */
+      padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
       position: relative;
     }
 

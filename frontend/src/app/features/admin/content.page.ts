@@ -432,6 +432,17 @@ function blankTranslations(): ContentTranslation[] {
               ذخیره تنظیمات
             </button>
           }
+
+          <hr style="margin: 1.4rem 0; border: 0; border-top: 1px solid var(--ry-line)" />
+
+          <h2 style="font-size: 1rem; margin-bottom: 0.4rem">محتوای استخراج‌شده از سایت اصلی</h2>
+          <p style="font-size: 0.85rem; color: var(--ry-muted); line-height: 1.9">
+            محصولات، افتخارات، مدیران، اخبار و اطلاعات تماس از razaviyeast.com در یک سند ذخیره شده‌اند.
+            با این دکمه همان محتوا روی جدول‌های سایت نوشته می‌شود.
+          </p>
+          <button class="admin-btn" type="button" style="margin-top: 0.8rem" (click)="applySnapshot()" [disabled]="snapshotBusy()">
+            {{ snapshotBusy() ? 'در حال اعمال…' : 'اعمال محتوای سایت اصلی' }}
+          </button>
         </section>
       }
     }
@@ -497,6 +508,22 @@ export class AdminContentPage {
     } else {
       this.api.footer().subscribe({ next: (row) => this.footer.set(row) });
     }
+  }
+
+  readonly snapshotBusy = signal(false);
+
+  applySnapshot(): void {
+    this.snapshotBusy.set(true);
+    this.api.applySiteSnapshot().subscribe({
+      next: () => {
+        this.snapshotBusy.set(false);
+        this.message.set('محتوای سایت اصلی اعمال شد. صفحه‌های عمومی را تازه کنید.');
+      },
+      error: () => {
+        this.snapshotBusy.set(false);
+        this.error.set('اعمال محتوای پایه ممکن نشد.');
+      },
+    });
   }
 
   setShowAdminLogin(value: boolean): void {

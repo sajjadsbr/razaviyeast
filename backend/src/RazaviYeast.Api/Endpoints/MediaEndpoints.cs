@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using RazaviYeast.Application.Audit;
 using RazaviYeast.Application.Security;
+using RazaviYeast.Application.Storage;
 
 namespace RazaviYeast.Api.Endpoints;
 
@@ -16,8 +17,7 @@ public static class MediaEndpoints
 
         app.MapPost("/api/admin/media", async (
                 IFormFile file,
-                IWebHostEnvironment environment,
-                IConfiguration configuration,
+                IObjectStorage storage,
                 AuditService audit,
                 ClaimsPrincipal principal,
                 CancellationToken cancellationToken) =>
@@ -38,28 +38,21 @@ public static class MediaEndpoints
                     return Results.BadRequest(new { code = "invalid-type", message = "محتوای فایل با پسوند آن هم‌خوان نیست." });
                 }
 
-                var relativeRoot = configuration["Media:UploadRoot"] ?? "media/uploads";
-                var root = Path.Combine(environment.ContentRootPath, relativeRoot);
-                Directory.CreateDirectory(root);
+                await using var stream = file.OpenReadStream();
+                var saved = await storage
+                    .SaveAsync(stream, extension, file.ContentType, cancellationToken)
+                    .ConfigureAwait(false);
 
-                var name = $"{Guid.NewGuid():N}{extension}";
-                var fullPath = Path.Combine(root, name);
-                await using (var target = File.Create(fullPath))
-                {
-                    await file.CopyToAsync(target, cancellationToken).ConfigureAwait(false);
-                }
-
-                var url = $"/{relativeRoot.Replace('\\', '/').Trim('/')}/{name}";
                 await audit.RecordAsync(
                     principal.FindFirstValue("name") ?? "unknown",
                     "media-uploaded",
                     "MediaFile",
                     null,
-                    url,
+                    saved.Url,
                     null,
                     cancellationToken).ConfigureAwait(false);
 
-                return Results.Ok(new { url });
+                return Results.Ok(new { url = saved.Url, key = saved.Key, storage = storage.Kind });
             })
             .RequireAuthorization(Permissions.ProductsWrite)
             .DisableAntiforgery();

@@ -42,7 +42,8 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddProblemDetails();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<RazaviYeast.Infrastructure.Health.DatabaseHealthCheck>("database", tags: ["ready"]);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -169,8 +170,30 @@ if (app.Configuration.GetValue("Swagger:Enabled", true))
     });
 }
 
+// Liveness only shows that the process answers. Readiness also checks the
+// database and any optional service that is switched on.
 app.MapHealthChecks("/health");
-app.MapGet("/health/live", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready") || check.Name is "storage" or "elasticsearch",
+    ResponseWriter = WriteHealthAsync,
+});
+app.MapGet("/health/live", () => Results.Ok(new { status = "ok", time = DateTimeOffset.UtcNow })).AllowAnonymous();
+
+static Task WriteHealthAsync(HttpContext context, Microsoft.Extensions.Diagnostics.HealthChecks.HealthReport report)
+{
+    context.Response.ContentType = "application/json; charset=utf-8";
+    return context.Response.WriteAsJsonAsync(new
+    {
+        status = report.Status.ToString(),
+        checks = report.Entries.Select(entry => new
+        {
+            name = entry.Key,
+            status = entry.Value.Status.ToString(),
+            description = entry.Value.Description,
+        }),
+    });
+}
 
 app.MapPublicEndpoints();
 app.MapContentEndpoints();

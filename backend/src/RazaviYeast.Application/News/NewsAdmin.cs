@@ -130,7 +130,8 @@ public sealed class GetNewsHandler(IApplicationDbContext db)
         return await db.News
             .AsNoTracking()
             .Where(news => news.IsPublished)
-            .OrderByDescending(news => news.PublishedAt)
+            // SQLite cannot sort DateTimeOffset; Id order matches publish order.
+            .OrderByDescending(news => news.Id)
             .Select(news => new NewsSummaryDto(
                 news.Slug,
                 news.Translations
@@ -215,7 +216,7 @@ public sealed class GetAdminNewsHandler(IApplicationDbContext db)
         var rows = await db.News
             .AsNoTracking()
             .Include(news => news.Translations)
-            .OrderByDescending(news => news.PublishedAt)
+            .OrderByDescending(news => news.Id)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 

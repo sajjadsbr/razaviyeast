@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<RazaviYeast.Domain.Settings.FooterSettings> FooterSettings => Set<RazaviYeast.Domain.Settings.FooterSettings>();
     public DbSet<RazaviYeast.Domain.Settings.SiteSettings> SiteSettings => Set<RazaviYeast.Domain.Settings.SiteSettings>();
+    public DbSet<SiteSnapshot> SiteSnapshots => Set<SiteSnapshot>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -233,6 +234,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasForeignKey(item => item.ParentId)
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasQueryFilter(item => !item.IsDeleted);
+        });
+
+        modelBuilder.Entity<SiteSnapshot>(entity =>
+        {
+            entity.Property(snapshot => snapshot.Source).HasMaxLength(200);
+            entity.Property(snapshot => snapshot.Json).IsRequired();
         });
 
         modelBuilder.Entity<RazaviYeast.Domain.Settings.FooterSettings>(entity =>

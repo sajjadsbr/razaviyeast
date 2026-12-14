@@ -476,6 +476,15 @@ savePage(id: number | null, input: Omit<PageAdmin, 'id'>): Observable<unknown> {
     return this.http.get<SiteSettings>(`${this.base}/site/settings`);
   }
 
+  /** Writes the stored snapshot content back into the editable tables. */
+  applySiteSnapshot() {
+    return this.http.post<{ applied: boolean }>(`${this.base}/admin/site-snapshot/apply`, {});
+  }
+
+  publicSiteSnapshot() {
+    return this.http.get<unknown>(`${this.base}/site/snapshot`);
+  }
+
   summaryPdf() {
     return this.http.get(`${this.base}/admin/reports/summary.pdf`, { responseType: 'blob' });
   }

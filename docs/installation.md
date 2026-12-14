@@ -73,6 +73,8 @@ dotnet run --project src/RazaviYeast.Api --urls http://localhost:5080
 | فرانت‌اند | http://localhost:3000 |
 | بک‌اند API | http://localhost:5080 |
 | Health Check | http://localhost:5080/health |
+| Readiness | http://localhost:5080/health/ready |
+| Liveness | http://localhost:5080/health/live |
 | OpenAPI JSON | http://localhost:5080/openapi/v1.json |
 
 ## اجرای خودکار با اسکریپت

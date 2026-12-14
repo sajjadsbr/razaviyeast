@@ -6,8 +6,10 @@
 
 | متد | مسیر | توضیح |
 | --- | --- | --- |
-| GET | `/health` | سلامت سرویس |
-| GET | `/health/live` | زنده بودن پروسه |
+| GET | `/health` | سلامت کامل سرویس |
+| GET | `/health/live` | زنده بودن پروسه (liveness) |
+| GET | `/health/ready` | آماده بودن برای ترافیک: دیتابیس، ذخیره‌سازی، Elastic (readiness) |
+| GET | `/api/site/snapshot` | سند محتوای استخراج‌شده از سایت اصلی |
 | GET | `/api/auth/captcha` | تصویر امنیتی تازه؛ پاسخ `{ id, image }` و `image` یک data URI از SVG با پنج کاراکتر است |
 | GET | `/api/products?locale=fa&category=&q=` | فهرست محصولات منتشرشده |
 | GET | `/api/products/{slug}?locale=fa` | جزئیات محصول |

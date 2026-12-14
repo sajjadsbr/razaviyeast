@@ -1,5 +1,7 @@
 using System.Security.Claims;
+using RazaviYeast.Application.Audit;
 using RazaviYeast.Application.Content;
+using RazaviYeast.Infrastructure.Persistence;
 using RazaviYeast.Application.Reports;
 using RazaviYeast.Application.Security;
 
@@ -36,6 +38,13 @@ public static class ContentEndpoints
             Results.Ok(await content.PublicAgenciesAsync(foreign, ct).ConfigureAwait(false)));
         publicGroup.MapGet("/site/settings", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.SiteSettingsAsync(ct).ConfigureAwait(false)));
+
+        // The whole public content as one JSON document (the blob snapshot).
+        publicGroup.MapGet("/site/snapshot", async (AppDbContext db, CancellationToken ct) =>
+            {
+                var json = await SiteSnapshotSeeder.ReadAsync(db, ct).ConfigureAwait(false);
+                return Results.Content(json, "application/json; charset=utf-8");
+            });
 
         var admin = app.MapGroup("/api/admin").RequireAuthorization(Permissions.NewsWrite);
 
@@ -80,6 +89,31 @@ public static class ContentEndpoints
             var bytes = await reports.SummaryPdfAsync(ct).ConfigureAwait(false);
             return Results.File(bytes, "application/pdf", "razavi-summary.pdf");
         });
+
+        admin.MapPost("/site-snapshot/apply", async (
+                AppDbContext db,
+                AuditService audit,
+                ClaimsPrincipal principal,
+                CancellationToken ct) =>
+            {
+                await SiteSnapshotSeeder.ApplyAsync(db, ct).ConfigureAwait(false);
+                await audit.RecordAsync(
+                    principal.FindFirstValue("name") ?? "unknown",
+                    "site-snapshot-applied",
+                    "SiteSnapshot",
+                    null,
+                    "razaviyeast.com",
+                    null,
+                    ct).ConfigureAwait(false);
+
+                return Results.Ok(new { applied = true });
+            });
+
+        admin.MapGet("/site-snapshot", async (AppDbContext db, CancellationToken ct) =>
+            {
+                var json = await SiteSnapshotSeeder.ReadAsync(db, ct).ConfigureAwait(false);
+                return Results.Content(json, "application/json; charset=utf-8");
+            });
 
         admin.MapGet("/site-settings", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.SiteSettingsAsync(ct).ConfigureAwait(false)));

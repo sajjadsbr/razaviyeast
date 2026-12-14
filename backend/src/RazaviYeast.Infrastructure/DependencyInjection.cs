@@ -1,9 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using RazaviYeast.Application;
 using RazaviYeast.Application.Abstractions;
 using RazaviYeast.Application.Security;
+using RazaviYeast.Application.Storage;
+using RazaviYeast.Infrastructure.Health;
+using RazaviYeast.Infrastructure.Logging;
+using RazaviYeast.Infrastructure.Storage;
 using RazaviYeast.Infrastructure.Persistence;
 using RazaviYeast.Infrastructure.Security;
 
@@ -39,6 +44,31 @@ public static class DependencyInjection
             }
         });
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<AppDbContext>());
+
+        // Object storage is off by default. Turning it on moves uploads to MinIO/S3.
+        if (configuration.GetValue("ObjectStorage:Enabled", false))
+        {
+            services.AddSingleton<IObjectStorage, S3ObjectStorage>();
+        }
+        else
+        {
+            services.AddSingleton<IObjectStorage, LocalObjectStorage>();
+        }
+
+        // Elasticsearch logging is optional and reads its switches from appsettings.
+        var elastic = ElasticsearchOptions.From(configuration);
+        services.AddSingleton(elastic);
+        services.AddHttpClient();
+        if (elastic.Enabled)
+        {
+            services.AddSingleton<ElasticsearchBuffer>();
+            services.AddHostedService<ElasticsearchWriter>();
+            services.AddSingleton<ILoggerProvider, ElasticsearchLoggerProvider>();
+        }
+
+        services.AddHealthChecks()
+            .AddCheck<ObjectStorageHealthCheck>("storage")
+            .AddCheck<ElasticsearchHealthCheck>("elasticsearch");
 
         services.AddMemoryCache();
         services.AddHttpContextAccessor();

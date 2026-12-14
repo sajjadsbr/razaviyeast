@@ -33,6 +33,7 @@ public static class DatabaseSeeder
         await SeedMenuAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedFooterAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedSiteSettingsAsync(db, cancellationToken).ConfigureAwait(false);
+        await SiteSnapshotSeeder.ApplyAsync(db, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task SeedPagesAsync(AppDbContext db, CancellationToken cancellationToken)

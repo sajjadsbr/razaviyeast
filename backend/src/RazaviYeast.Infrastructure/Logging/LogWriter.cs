@@ -17,6 +17,18 @@ public sealed class LogWriter(
     {
         var batch = new List<Domain.Observability.AppLog>(BatchSize);
 
+        try
+        {
+            await DrainAsync(batch, stoppingToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            // Normal shutdown; the host is stopping this service.
+        }
+    }
+
+    private async Task DrainAsync(List<Domain.Observability.AppLog> batch, CancellationToken stoppingToken)
+    {
         while (await queue.Reader.WaitToReadAsync(stoppingToken).ConfigureAwait(false))
         {
             while (batch.Count < BatchSize && queue.Reader.TryRead(out var entry))
