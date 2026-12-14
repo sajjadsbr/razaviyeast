@@ -25,9 +25,12 @@ public interface ITotpService
     string BuildUri(string secret, string userName);
 }
 
-public sealed record CaptchaChallenge(string Id, string Question);
+/// <summary>A captcha image ready to render and the opaque id that ties it to the answer.</summary>
+/// <param name="Id">Opaque identifier; the answer itself never leaves the server.</param>
+/// <param name="Image">SVG data URI with five distorted characters.</param>
+public sealed record CaptchaChallenge(string Id, string Image);
 
-/// <summary>Short-lived arithmetic captcha. Answers never leave the server.</summary>
+/// <summary>Short-lived image captcha. Answers never leave the server.</summary>
 public interface ICaptchaService
 {
     CaptchaChallenge Create();

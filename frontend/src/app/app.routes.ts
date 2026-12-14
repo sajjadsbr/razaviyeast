@@ -35,6 +35,29 @@ export const routes: Routes = [
     title: 'هیئت‌مدیره | خمیرمایه رضوی',
   },
   {
+    path: 'fa/agencies',
+    loadComponent: () =>
+      import('./features/pages/agencies.page').then((m) => m.AgenciesPage),
+    title: 'نمایندگی‌های داخلی | خمیرمایه رضوی',
+    data: { foreign: false },
+  },
+  {
+    path: 'fa/agencies/foreign',
+    loadComponent: () =>
+      import('./features/pages/agencies.page').then((m) => m.AgenciesPage),
+    title: 'نمایندگی‌های خارجی | خمیرمایه رضوی',
+    data: { foreign: true },
+  },
+  {
+    path: 'fa/other',
+    loadComponent: () => import('./features/pages/static-page.page').then((m) => m.OtherPage),
+    title: 'سایر | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/p/:slug',
+    loadComponent: () => import('./features/pages/static-page.page').then((m) => m.StaticPage),
+  },
+  {
     path: 'fa/honors',
     loadComponent: () => import('./features/pages/honors.page').then((m) => m.HonorsPage),
     title: 'افتخارات | خمیرمایه رضوی',
@@ -105,6 +128,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/content.page').then((m) => m.AdminContentPage),
         title: 'مدیریت محتوا | پنل مدیریت',
+      },
+      {
+        path: 'menus',
+        loadComponent: () =>
+          import('./features/admin/menus.page').then((m) => m.AdminMenusPage),
+        title: 'منوهای سایت | پنل مدیریت',
+      },
+      {
+        path: 'agencies',
+        loadComponent: () =>
+          import('./features/admin/agencies.page').then((m) => m.AdminAgenciesPage),
+        title: 'نمایندگی‌ها | پنل مدیریت',
       },
       {
         path: 'forms',

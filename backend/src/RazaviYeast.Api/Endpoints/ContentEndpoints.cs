@@ -30,6 +30,10 @@ public static class ContentEndpoints
                 var footer = await content.PublicFooterAsync(locale, ct).ConfigureAwait(false);
                 return footer is null ? Results.NotFound() : Results.Ok(footer);
             });
+        publicGroup.MapGet("/site/menu", async (string? location, ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicMenuAsync(location, ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/agencies", async (bool? foreign, ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicAgenciesAsync(foreign, ct).ConfigureAwait(false)));
 
         var admin = app.MapGroup("/api/admin").RequireAuthorization(Permissions.NewsWrite);
 
@@ -82,5 +86,23 @@ public static class ContentEndpoints
                 await content.SaveFooterAsync(input, ct).ConfigureAwait(false);
                 return Results.NoContent();
             });
+
+        admin.MapGet("/agencies", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.AgenciesAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/agencies", async (AgencyAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/agencies", new { id = await content.SaveAgencyAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/agencies/{id:int}", async (int id, AgencyAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveAgencyAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/agencies/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteAgencyAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/menu-items", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.MenuItemsAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/menu-items", async (MenuItemAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/menu-items", new { id = await content.SaveMenuItemAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/menu-items/{id:int}", async (int id, MenuItemAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveMenuItemAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/menu-items/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteMenuItemAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
     }
 }

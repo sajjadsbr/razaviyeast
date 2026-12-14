@@ -5,10 +5,24 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using RazaviYeast.Application.Products;
+using RazaviYeast.Application.Security;
 using RazaviYeast.Infrastructure.Persistence;
 
 namespace RazaviYeast.Tests.Integration;
+
+/// <summary>Deterministic captcha so integration tests can log in without reading an image.</summary>
+internal sealed class TestCaptchaService : ICaptchaService
+{
+    public const string Id = "test-captcha";
+    public const string Answer = "ABCDE";
+
+    public CaptchaChallenge Create() => new(Id, "data:image/svg+xml;base64,PHN2Zy8+");
+
+    public bool Validate(string id, string answer) =>
+        id == Id && string.Equals(answer.Trim(), Answer, StringComparison.OrdinalIgnoreCase);
+}
 
 public sealed class PublicApiFactory : WebApplicationFactory<Program>
 {
@@ -65,6 +79,8 @@ public sealed class PublicApiFactory : WebApplicationFactory<Program>
             connection = new SqliteConnection("DataSource=:memory:");
             connection.Open();
             services.AddDbContext<AppDbContext>(options => options.UseSqlite(connection));
+            services.RemoveAll<ICaptchaService>();
+            services.AddSingleton<ICaptchaService, TestCaptchaService>();
         });
     }
 

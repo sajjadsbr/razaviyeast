@@ -1,145 +1,271 @@
 <div class="utility">
   <div class="shell utility__row">
     <div class="utility__side">
-      <a class="utility__item" href="tel:+985146126622">{{ company.contact.factoryPhone }}</a>
-      <a class="utility__item" [href]="'mailto:' + company.contact.email">{{
-        company.contact.email
-      }}</a>
+      <a class="utility__item" [href]="'tel:' + company.contact.factoryPhone">
+        <app-icon name="phone" [size]="14" />
+        <span class="utility__value">{{ company.contact.factoryPhone }}</span>
+      </a>
+      <a class="utility__item" [href]="'mailto:' + company.contact.email">
+        <app-icon name="mail" [size]="14" />
+        <span class="utility__value">{{ company.contact.email }}</span>
+      </a>
     </div>
 
     <div class="utility__side utility__side--end">
       <a class="utility__stock" [routerLink]="href('/stock')">
-        <span class="utility__stock-dot" aria-hidden="true"></span>
+        <span class="utility__pulse" aria-hidden="true"></span>
         خمیرمایه رضوی در بورس
         <span class="utility__symbol">{{ company.symbol }}</span>
       </a>
+
       <nav class="langs" aria-label="انتخاب زبان">
         @for (locale of locales; track locale.code) {
           <a
             class="langs__item"
             [class.langs__item--active]="locale.code === 'fa'"
             [routerLink]="'/' + locale.code"
+            [attr.aria-current]="locale.code === 'fa' ? 'page' : null"
           >
             {{ locale.label }}
           </a>
         }
       </nav>
+
+      <a class="utility__admin" routerLink="/admin/login">
+        <app-icon name="lock" [size]="13" />
+        <span>ورود مدیران</span>
+      </a>
+
       <button
         type="button"
         class="utility__search"
-        (click)="toggleSearch()"
-        [attr.aria-expanded]="searchOpen()"
-        aria-controls="site-search"
+        (click)="openSearch()"
+        aria-haspopup="dialog"
+        aria-label="باز کردن جست‌وجو"
       >
-        جست‌وجو
-        <svg viewBox="0 0 20 20" aria-hidden="true" width="14" height="14">
-          <circle cx="8.6" cy="8.6" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6" />
-          <path d="M13 13l4.2 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
+        <app-icon name="search" [size]="15" />
+        <span>جست‌وجو</span>
       </button>
     </div>
   </div>
-
-  @if (searchOpen()) {
-    <form id="site-search" class="searchbar" (submit)="submitSearch($event)">
-      <div class="shell searchbar__row">
-        <label class="sr-only" for="site-search-input">جست‌وجو در محصولات و محتوای سایت</label>
-        <input
-          id="site-search-input"
-          name="q"
-          type="search"
-          placeholder="نام محصول یا واژه مورد نظر را بنویسید"
-          autocomplete="off"
-        />
-        <button class="btn btn--gold" type="submit">جست‌وجو</button>
-      </div>
-    </form>
-  }
 </div>
 
-<div class="brandbar">
+<div class="brandbar" [class.brandbar--scrolled]="scrolled()">
   <div class="shell brandbar__row">
     <a class="brand" [routerLink]="href('/')" aria-label="خمیرمایه رضوی، صفحه اصلی">
       <img src="media/logo.png" alt="شرکت خمیرمایه رضوی" width="146" height="92" />
+      <span class="brand__text">
+        <strong>خمیرمایه رضوی</strong>
+        <small>رضوی، انتخاب سلامتی</small>
+      </span>
     </a>
 
     <nav class="nav" aria-label="منوی اصلی">
       <ul class="nav__list">
-        @for (item of nav; track item.label) {
+        @for (item of nav(); track item.label) {
           <li class="nav__item" [class.nav__item--open]="openMenu() === item.label">
-            @if (item.children) {
+            @if (item.children?.length) {
               <button
                 type="button"
-                class="nav__link nav__link--toggle"
+                class="nav__link"
                 (click)="toggleMenu(item.label)"
                 [attr.aria-expanded]="openMenu() === item.label"
+                aria-haspopup="true"
               >
-                {{ item.label }}
-                <svg viewBox="0 0 12 8" aria-hidden="true" width="10" height="7">
-                  <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                </svg>
-              </button>
-              <ul class="nav__panel">
-                @for (child of item.children; track child.label) {
-                  <li>
-                    <a [routerLink]="href(child.path ?? '/')">{{ child.label }}</a>
-                  </li>
+                @if (item.icon) {
+                  <app-icon [name]="$any(item.icon)" [size]="16" />
                 }
-              </ul>
+                {{ item.label }}
+                <app-icon
+                  name="chevron-down"
+                  [size]="12"
+                  class="nav__chevron"
+                />
+              </button>
+
+              <div class="nav__panel" role="menu">
+                <div class="nav__panel-head">
+                  <span class="nav__panel-icon">
+                    <app-icon [name]="$any(item.icon ?? 'grid')" [size]="18" />
+                  </span>
+                  <div>
+                    <strong>{{ item.label }}</strong>
+                    <small>{{ item.children!.length }} گزینه</small>
+                  </div>
+                </div>
+                <ul class="nav__panel-list">
+                  @for (child of item.children!; track child.label) {
+                    <li>
+                      @if (isExternal(child)) {
+                        <a
+                          [href]="child.path"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          role="menuitem"
+                          (click)="closeMenu()"
+                        >
+                          @if (child.icon) {
+                            <app-icon [name]="$any(child.icon)" [size]="16" />
+                          }
+                          {{ child.label }}
+                          <app-icon name="external" [size]="13" class="nav__panel-external" />
+                        </a>
+                      } @else {
+                        <a
+                          [routerLink]="href(child.path ?? '/')"
+                          role="menuitem"
+                          (click)="closeMenu()"
+                        >
+                          @if (child.icon) {
+                            <app-icon [name]="$any(child.icon)" [size]="16" />
+                          }
+                          {{ child.label }}
+                        </a>
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @else if (isExternal(item)) {
+              <a class="nav__link" [href]="item.path" target="_blank" rel="noopener noreferrer">
+                @if (item.icon) {
+                  <app-icon [name]="$any(item.icon)" [size]="16" />
+                }
+                {{ item.label }}
+              </a>
             } @else {
-              <a class="nav__link" [routerLink]="href(item.path)">{{ item.label }}</a>
+              <a
+                class="nav__link"
+                [routerLink]="href(item.path)"
+                routerLinkActive="nav__link--active"
+                (click)="closeMenu()"
+              >
+                @if (item.icon) {
+                  <app-icon [name]="$any(item.icon)" [size]="16" />
+                }
+                {{ item.label }}
+              </a>
             }
           </li>
         }
       </ul>
     </nav>
 
-    <button
-      type="button"
-      class="burger"
-      (click)="toggleMobile()"
-      [attr.aria-expanded]="mobileOpen()"
-      aria-controls="mobile-nav"
-      aria-label="منو"
-    >
-      <span></span><span></span><span></span>
-    </button>
+    <div class="actions">
+      <button type="button" class="actions__icon" (click)="openSearch()" aria-label="جست‌وجو">
+        <app-icon name="search" [size]="19" />
+      </button>
+
+      <button
+        type="button"
+        class="burger"
+        (click)="toggleMobile()"
+        [attr.aria-expanded]="mobileOpen()"
+        aria-controls="mobile-nav"
+        [attr.aria-label]="mobileOpen() ? 'بستن منو' : 'باز کردن منو'"
+      >
+        <app-icon [name]="mobileOpen() ? 'close' : 'menu'" [size]="22" />
+      </button>
+    </div>
   </div>
 </div>
 
 @if (mobileOpen()) {
-  <div class="mobile" id="mobile-nav">
-    <ul class="mobile__list">
-      @for (item of nav; track item.label) {
-        <li class="mobile__item">
-          @if (item.children) {
-            <button
-              type="button"
-              class="mobile__link mobile__link--toggle"
-              (click)="toggleMobileGroup(item.label)"
-              [attr.aria-expanded]="mobileGroup() === item.label"
-            >
-              {{ item.label }}
-              <span aria-hidden="true">{{ mobileGroup() === item.label ? '−' : '+' }}</span>
-            </button>
-            @if (mobileGroup() === item.label) {
-              <ul class="mobile__sub">
-                @for (child of item.children; track child.label) {
-                  <li>
-                    <a [routerLink]="href(child.path ?? '/')" (click)="mobileOpen.set(false)">{{
-                      child.label
-                    }}</a>
-                  </li>
-                }
-              </ul>
+  <div class="drawer">
+    <div class="drawer__backdrop" (click)="closeMobile()" aria-hidden="true"></div>
+
+    <aside class="drawer__panel" id="mobile-nav" aria-label="منوی موبایل">
+      <div class="drawer__head">
+        <span class="drawer__title">منو</span>
+        <button type="button" class="drawer__close" (click)="closeMobile()" aria-label="بستن منو">
+          <app-icon name="close" [size]="20" />
+        </button>
+      </div>
+
+      <button type="button" class="drawer__search" (click)="openSearch()">
+        <app-icon name="search" [size]="18" />
+        جست‌وجو در محصولات و مطالب
+      </button>
+
+      <ul class="drawer__list">
+        @for (item of nav(); track item.label) {
+          <li class="drawer__item">
+            @if (item.children?.length) {
+              <button
+                type="button"
+                class="drawer__link"
+                (click)="toggleMobileGroup(item.label)"
+                [attr.aria-expanded]="mobileGroup() === item.label"
+              >
+                <span class="drawer__label">
+                  @if (item.icon) {
+                    <app-icon [name]="$any(item.icon)" [size]="18" />
+                  }
+                  {{ item.label }}
+                </span>
+                <app-icon
+                  name="chevron-down"
+                  [size]="16"
+                  class="drawer__chevron"
+                  [class.drawer__chevron--open]="mobileGroup() === item.label"
+                />
+              </button>
+
+              @if (mobileGroup() === item.label) {
+                <ul class="drawer__sub">
+                  @for (child of item.children!; track child.label) {
+                    <li>
+                      @if (isExternal(child)) {
+                        <a [href]="child.path" target="_blank" rel="noopener noreferrer">
+                          {{ child.label }}
+                          <app-icon name="external" [size]="13" />
+                        </a>
+                      } @else {
+                        <a
+                          [routerLink]="href(child.path ?? '/')"
+                          (click)="closeMobile()"
+                        >{{ child.label }}</a>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            } @else {
+              <a
+                class="drawer__link"
+                [routerLink]="href(item.path)"
+                (click)="closeMobile()"
+              >
+                <span class="drawer__label">
+                  @if (item.icon) {
+                    <app-icon [name]="$any(item.icon)" [size]="18" />
+                  }
+                  {{ item.label }}
+                </span>
+                <app-icon name="chevron-left" [size]="16" />
+              </a>
             }
-          } @else {
-            <a class="mobile__link" [routerLink]="href(item.path)" (click)="mobileOpen.set(false)">{{
-              item.label
-            }}</a>
-          }
-        </li>
-      }
-    </ul>
+          </li>
+        }
+      </ul>
+
+      <div class="drawer__foot">
+        <a class="drawer__contact" [href]="'tel:' + company.contact.factoryPhone">
+          <app-icon name="phone" [size]="16" />
+          {{ company.contact.factoryPhone }}
+        </a>
+        <a class="drawer__contact" [href]="'mailto:' + company.contact.email">
+          <app-icon name="mail" [size]="16" />
+          {{ company.contact.email }}
+        </a>
+        <a class="btn btn--solid drawer__cta" [routerLink]="href('/contact')" (click)="closeMobile()">
+          ارتباط با ما
+        </a>
+      </div>
+    </aside>
   </div>
+}
+
+@if (searchOpen()) {
+  <app-search-overlay (close)="closeSearch()" />
 }

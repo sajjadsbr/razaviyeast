@@ -17,6 +17,14 @@ export class App {
   constructor() {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe(() => this.isAdmin.set(this.router.url.startsWith('/admin')));
+      .subscribe(() => {
+        this.isAdmin.set(this.router.url.startsWith('/admin'));
+
+        // Every new page starts at the top, even when the browser tries to keep
+        // the old offset after a lazy chunk renders.
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+      });
   }
 }

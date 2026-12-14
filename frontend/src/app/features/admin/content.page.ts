@@ -354,8 +354,20 @@ function blankTranslations(): ContentTranslation[] {
                 <input dir="ltr" [ngModel]="settings.email" (ngModelChange)="setFooter('email', $event)" />
               </label>
               <label class="admin-field">
+                <span>فکس</span>
+                <input dir="ltr" [ngModel]="settings.fax" (ngModelChange)="setFooter('fax', $event)" />
+              </label>
+              <label class="admin-field">
                 <span>کد پستی</span>
                 <input dir="ltr" [ngModel]="settings.postalCode" (ngModelChange)="setFooter('postalCode', $event)" />
+              </label>
+              <label class="admin-field">
+                <span>ساعت کاری</span>
+                <input [ngModel]="settings.workingHours" (ngModelChange)="setFooter('workingHours', $event)" />
+              </label>
+              <label class="admin-field">
+                <span>نشانی نقشه</span>
+                <input dir="ltr" [ngModel]="settings.mapUrl" (ngModelChange)="setFooter('mapUrl', $event)" />
               </label>
               <label class="admin-field">
                 <span>کپی‌رایت</span>
@@ -364,6 +376,30 @@ function blankTranslations(): ContentTranslation[] {
               <label class="admin-field">
                 <span>نشانی کدال</span>
                 <input dir="ltr" [ngModel]="settings.codalUrl" (ngModelChange)="setFooter('codalUrl', $event)" />
+              </label>
+            </div>
+
+            <h3 style="font-size: 0.95rem; margin: 1.2rem 0 0.6rem">شبکه‌های اجتماعی</h3>
+            <div class="admin-form">
+              <label class="admin-field">
+                <span>اینستاگرام</span>
+                <input dir="ltr" [ngModel]="settings.instagramUrl" (ngModelChange)="setFooter('instagramUrl', $event)" />
+              </label>
+              <label class="admin-field">
+                <span>تلگرام</span>
+                <input dir="ltr" [ngModel]="settings.telegramUrl" (ngModelChange)="setFooter('telegramUrl', $event)" />
+              </label>
+              <label class="admin-field">
+                <span>لینکدین</span>
+                <input dir="ltr" [ngModel]="settings.linkedinUrl" (ngModelChange)="setFooter('linkedinUrl', $event)" />
+              </label>
+              <label class="admin-field">
+                <span>آپارات</span>
+                <input dir="ltr" [ngModel]="settings.aparatUrl" (ngModelChange)="setFooter('aparatUrl', $event)" />
+              </label>
+              <label class="admin-field">
+                <span>واتس‌اپ</span>
+                <input dir="ltr" [ngModel]="settings.whatsappUrl" (ngModelChange)="setFooter('whatsappUrl', $event)" />
               </label>
             </div>
             <button class="admin-btn admin-btn--solid" type="button" style="margin-top: 1rem" (click)="saveFooter()">

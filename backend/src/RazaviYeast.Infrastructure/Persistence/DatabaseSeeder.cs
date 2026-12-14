@@ -28,6 +28,222 @@ public static class DatabaseSeeder
         await SeedNewsAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedPeopleAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedStockAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedPagesAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedAgenciesAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedMenuAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedFooterAsync(db, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task SeedPagesAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.Pages.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var pages = new (string Slug, int Sort, string Title, string Lede, string Body)[]
+        {
+            ("tenders", 1, "مزایدات و مناقصات",
+                "فرصت‌های همکاری با شرکت خمیرمایه رضوی در قالب مزایدات و مناقصات.",
+                "شرکت خمیرمایه رضوی در چارچوب قانون برگزاری مناقصات، مزایدات و مناقصات خود را از همین صفحه اطلاع‌رسانی می‌کند. برای دریافت اسناد و ثبت پیشنهاد، با دفتر بازرگانی شرکت تماس بگیرید."),
+            ("media", 2, "مدیا",
+                "گالری تصویر و ویدیوهای کارخانه، محصولات و رویدادهای شرکت.",
+                "در بخش مدیا، تصاویر کارخانه، خط تولید، بسته‌بندی محصولات و رویدادهای شرکت خمیرمایه رضوی در دسترس رسانه‌ها و مخاطبان قرار می‌گیرد."),
+            ("blog", 3, "مقالات",
+                "دانستنی‌های خمیرمایه، نان و صنعت غذایی.",
+                "در این بخش مقاله‌های تخصصی کارشناسان شرکت خمیرمایه رضوی درباره خمیرمایه، بهبوددهنده‌های نان و کیفیت پخت منتشر می‌شود."),
+            ("privacy", 4, "حریم خصوصی",
+                "نحوه نگهداری و استفاده از اطلاعات کاربران این وب‌سایت.",
+                "شرکت خمیرمایه رضوی اطلاعاتی که از طریق فرم‌های این وب‌سایت ثبت می‌کنید را فقط برای پاسخ به همان درخواست استفاده می‌کند و در اختیار شخص ثالث قرار نمی‌دهد."),
+            ("terms", 5, "شرایط استفاده",
+                "قواعد استفاده از محتوای این وب‌سایت.",
+                "محتوای این وب‌سایت برای اطلاع‌رسانی عمومی منتشر شده است. بازنشر محتوا با ذکر منبع مجاز است."),
+        };
+
+        foreach (var page in pages)
+        {
+            db.Pages.Add(new Page
+            {
+                Slug = page.Slug,
+                SortOrder = page.Sort,
+                IsPublished = true,
+                Translations =
+                {
+                    new PageTranslation
+                    {
+                        LanguageCode = "fa",
+                        Title = page.Title,
+                        Lede = page.Lede,
+                        Body = page.Body,
+                    },
+                },
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task SeedAgenciesAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.Agencies.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var domestic = new (string Name, string Province, string City, string Phone)[]
+        {
+            ("مهر یاران جام (تعاونی تهیه و توزیع نانوایان)", "خراسان رضوی", "تربت جام", "05152539504"),
+            ("نامی نیک نهاد (سه نان)", "البرز", "کرج", null!),
+            ("اردستانی محمد ابوالحسنی", "خراسان شمالی", "آشخانه", "09155848843"),
+            ("آریاوند کاظم", "خراسان شمالی", "اسفراین", "09153721969"),
+            ("ابراهیمی مسعود", "آذربایجان شرقی", "اردبیل", "09141154458"),
+            ("اتحادیه صنف نانوایان جغتای", "خراسان رضوی", "جغتای", "05145622824"),
+            ("اتحادیه صنف نانوایان فاروج", "خراسان شمالی", "فاروج", "05836424585"),
+            ("اتحادیه صنف نانوایان و آسیابداران گناباد", "خراسان رضوی", "گناباد", "05157251524"),
+            ("تقی زاده محمد", "خراسان شمالی", "شیروان", "09151889613"),
+            ("حسین زاده آهنگری جانعلی", "مازندران", "بابل", "09111116014"),
+            ("خسروی زیولائی هرمز", "مازندران", "قائم شهر", "09112243578"),
+            ("داوودی علی", "خراسان رضوی", "مشهد", "09125180148"),
+            ("دهدار سعید", "سیستان و بلوچستان", "زابل", "09153422520"),
+            ("روحانی سراجی سیده سحر", "خراسان رضوی", "چناران", "09151259389"),
+        };
+
+        var sort = 1;
+        foreach (var agency in domestic)
+        {
+            db.Agencies.Add(new Agency
+            {
+                Name = agency.Name,
+                Province = agency.Province,
+                City = agency.City,
+                Phone = agency.Phone,
+                SortOrder = sort++,
+                IsForeign = false,
+                IsPublished = true,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task SeedMenuAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.MenuItems.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var about = new (string Label, string Path)[]
+        {
+            ("تاریخچه", "/about/history"),
+            ("فلسفه وجودی، چشم‌انداز و مأموریت", "/about/philosophy"),
+            ("ارزش‌های سازمانی", "/about/values"),
+            ("اهداف کلان", "/about/goals"),
+            ("استراتژی‌های شرکت", "/about/strategy"),
+            ("مسئولیت‌های اجتماعی", "/about/social-responsibility"),
+            ("کمیته‌های تخصصی هیئت‌مدیره", "/about/board-committees"),
+            ("معرفی هیئت‌مدیره", "/board"),
+            ("مدیران", "/managers"),
+        };
+
+        var header = new List<MenuItem>
+        {
+            NewMenu(null, "خانه", "/", "home"),
+            NewMenu(null, "درباره ما", "/about/history", "info"),
+            NewMenu(null, "محصولات", "/products", "package"),
+            NewMenu(null, "نمانام‌ها", "/brands", "tag"),
+            NewMenu(null, "نمایندگی‌ها", "/agencies", "map-pin"),
+            NewMenu(null, "افتخارات", "/honors", "award"),
+            NewMenu(null, "اخبار", "/news", "news"),
+            NewMenu(null, "خمیرمایه رضوی در بورس", "/stock", "chart"),
+            NewMenu(null, "ارتباط با ما", "/contact", "mail"),
+            NewMenu(null, "سایر", "/other", "grid"),
+        };
+
+        for (var index = 0; index < header.Count; index++)
+        {
+            header[index].SortOrder = index + 1;
+            db.MenuItems.Add(header[index]);
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        var aboutItem = header[1];
+        var sort = 1;
+        foreach (var child in about)
+        {
+            db.MenuItems.Add(NewMenu(aboutItem.Id, child.Label, child.Path, null, sort++));
+        }
+
+        db.MenuItems.Add(NewMenu(header[4].Id, "نمایندگی‌های داخلی", "/agencies", "map-pin", 1));
+        db.MenuItems.Add(NewMenu(header[4].Id, "نمایندگی‌های خارجی", "/agencies/foreign", "globe", 2));
+
+        db.MenuItems.Add(NewMenu(header[8].Id, "ارتباط با ما", "/contact", "mail", 1));
+        db.MenuItems.Add(NewMenu(header[8].Id, "پرسش‌های متداول", "/contact/faq", "help", 2));
+        db.MenuItems.Add(NewMenu(header[8].Id, "انتقادات و پیشنهادات", "/contact/feedback", "message", 3));
+        db.MenuItems.Add(NewMenu(header[8].Id, "درخواست همکاری", "/contact/cooperation", "users", 4));
+        db.MenuItems.Add(NewMenu(header[8].Id, "نظرسنجی مشتریان", "/contact/customer-survey", "star", 5));
+
+        db.MenuItems.Add(NewMenu(header[9].Id, "مزایدات و مناقصات", "/p/tenders", "file", 1));
+        db.MenuItems.Add(NewMenu(header[9].Id, "مدیا", "/p/media", "image", 2));
+        db.MenuItems.Add(NewMenu(header[9].Id, "اخبار", "/news", "news", 3));
+        db.MenuItems.Add(NewMenu(header[9].Id, "مقالات", "/p/blog", "pen", 4));
+
+        var footer = new (string Label, string Path, string Icon)[]
+        {
+            ("خانه", "/", "home"),
+            ("درباره ما", "/about/history", "info"),
+            ("محصولات", "/products", "package"),
+            ("نمایندگی‌ها", "/agencies", "map-pin"),
+            ("افتخارات", "/honors", "award"),
+            ("اخبار", "/news", "news"),
+            ("خمیرمایه رضوی در بورس", "/stock", "chart"),
+            ("ارتباط با ما", "/contact", "mail"),
+        };
+
+        var footerSort = 1;
+        foreach (var item in footer)
+        {
+            var menu = NewMenu(null, item.Label, item.Path, item.Icon, footerSort++);
+            menu.Location = MenuLocation.Footer;
+            db.MenuItems.Add(menu);
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static MenuItem NewMenu(int? parentId, string label, string path, string? icon, int sort = 0) => new()
+    {
+        ParentId = parentId,
+        Label = label,
+        Path = path,
+        Icon = icon,
+        SortOrder = sort,
+        IsPublished = true,
+    };
+
+    private static async Task SeedFooterAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.FooterSettings.AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        db.FooterSettings.Add(new RazaviYeast.Domain.Settings.FooterSettings
+        {
+            IntroFa = "شرکت خمیرمایه رضوی، تولیدکننده خمیرمایه خشک و تازه و بهبوددهنده‌های نان برای صنایع غذایی و نانوایی‌های سراسر کشور.",
+            FactoryAddress = "کیلومتر ۶۷ جاده مشهد - قوچان، شرکت خمیرمایه رضوی",
+            OfficeAddress = "مشهد مقدس، بلوار جانباز، برج اداری پاژ ۲، طبقه یازدهم، واحد ۱۱۱۲",
+            FactoryPhone = "۰۵۱-۴۶۱۲۶۶۲۲",
+            OfficePhone = "۰۵۱-۳۷۰۵۷۴۹۰",
+            Fax = "۰۵۱-۴۶۱۲۴۲۸۴",
+            Email = "Info@razaviyeast.com",
+            PostalCode = "۹۳۶۴۱۶۶۸۹۴",
+            WorkingHours = "شنبه تا چهارشنبه ۸ تا ۱۷، پنجشنبه ۸ تا ۱۳",
+            CodalUrl = "https://codal.ir",
+        });
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task SeedPeopleAsync(AppDbContext db, CancellationToken cancellationToken)

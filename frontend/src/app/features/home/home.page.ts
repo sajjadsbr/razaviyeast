@@ -22,8 +22,8 @@ import { HONORS } from '../../core/content/honors.generated';
   ],
   template: `
     <app-hero-slider />
-    <app-products-section [products]="products" />
     <app-about-section />
+    <app-products-section [products]="products" />
     <app-awards-section [items]="awards" />
     <app-managers-section [items]="managers" />
     <app-news-section [items]="news" />

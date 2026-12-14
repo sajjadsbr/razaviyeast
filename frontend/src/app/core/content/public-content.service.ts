@@ -63,13 +63,28 @@ export class PublicContentService {
     return {
       factory: row?.factoryAddress || COMPANY.contact.factory,
       factoryPhone: row?.factoryPhone || COMPANY.contact.factoryPhone,
-      factoryFax: COMPANY.contact.factoryFax,
+      factoryFax: row?.fax || COMPANY.contact.factoryFax,
       office: row?.officeAddress || COMPANY.contact.office,
       officePhone: row?.officePhone || COMPANY.contact.officePhone,
       email: row?.email || COMPANY.contact.email,
       postalCode: row?.postalCode || COMPANY.contact.postalCode,
+      workingHours: row?.workingHours || COMPANY.contact.workingHours,
+      mapUrl: row?.mapUrl ?? '',
+      copyright: row?.copyright ?? '',
       codalUrl: row?.codalUrl || 'https://codal.ir',
     };
+  });
+
+  readonly socials = computed<{ label: string; url: string; icon: string }[]>(() => {
+    const row = this.footer();
+    const links = [
+      { label: 'اینستاگرام', url: row?.instagramUrl, icon: 'instagram' },
+      { label: 'تلگرام', url: row?.telegramUrl, icon: 'telegram' },
+      { label: 'لینکدین', url: row?.linkedinUrl, icon: 'linkedin' },
+      { label: 'آپارات', url: row?.aparatUrl, icon: 'aparat' },
+      { label: 'واتس‌اپ', url: row?.whatsappUrl, icon: 'whatsapp' },
+    ];
+    return links.filter((link): link is { label: string; url: string; icon: string } => !!link.url);
   });
 
   private started = false;

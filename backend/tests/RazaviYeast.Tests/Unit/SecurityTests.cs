@@ -70,30 +70,37 @@ public sealed class CaptchaServiceTests
         new(new MemoryCache(new MemoryCacheOptions()));
 
     [Fact]
-    public void Answer_matches_the_question()
+    public void Image_is_a_self_contained_svg_with_five_characters()
     {
-        var captcha = Create();
-        var challenge = captcha.Create();
-        var parts = challenge.Question.Split('+');
+        var challenge = Create().Create();
 
-        var answer = (int.Parse(parts[0].Trim(), System.Globalization.CultureInfo.InvariantCulture) +
-                      int.Parse(parts[1].Trim(), System.Globalization.CultureInfo.InvariantCulture))
-            .ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const string prefix = "data:image/svg+xml;base64,";
+        Assert.StartsWith(prefix, challenge.Image, StringComparison.Ordinal);
 
-        Assert.True(captcha.Validate(challenge.Id, answer));
+        var svg = System.Text.Encoding.UTF8.GetString(
+            Convert.FromBase64String(challenge.Image[prefix.Length..]));
+
+        Assert.Contains("<svg", svg, StringComparison.Ordinal);
+        Assert.Equal(5, svg.Split("<text", StringSplitOptions.None).Length - 1);
+        Assert.DoesNotContain("<script", svg, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void A_challenge_can_only_be_used_once()
+    public void Every_challenge_gets_a_new_id()
+    {
+        var captcha = Create();
+
+        Assert.NotEqual(captcha.Create().Id, captcha.Create().Id);
+    }
+
+    [Fact]
+    public void A_wrong_answer_is_rejected()
     {
         var captcha = Create();
         var challenge = captcha.Create();
-        var answer = challenge.Question.Split('+')
-            .Sum(part => int.Parse(part.Trim(), System.Globalization.CultureInfo.InvariantCulture))
-            .ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-        Assert.True(captcha.Validate(challenge.Id, answer));
-        Assert.False(captcha.Validate(challenge.Id, answer));
+        Assert.False(captcha.Validate(challenge.Id, "00000"));
+        Assert.False(captcha.Validate(challenge.Id, string.Empty));
     }
 
     [Fact]

@@ -83,8 +83,8 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    AddFixedWindow(options, "api", 120);
-    AddFixedWindow(options, "login", 5);
+    AddFixedWindow(options, "api", 240);
+    AddFixedWindow(options, "login", 12);
     AddFixedWindow(options, "forms", 5);
 });
 
@@ -130,8 +130,13 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 }));
 
 app.UseStatusCodePages();
-app.UseHsts();
-app.UseHttpsRedirection();
+
+// Behind a local proxy the API speaks plain HTTP; redirecting would break POSTs in development.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
 
 // The API returns JSON only, so the page CSP can be as narrow as possible.
 app.Use(async (context, next) =>

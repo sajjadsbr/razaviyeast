@@ -3,6 +3,7 @@ import { RouterLink, ActivatedRoute } from '@angular/router';
 import { PageHead, Crumb } from '../../shared/page-head';
 import { COMPANY, FAQ } from '../../core/content/site-content';
 import { ApiClient, CaptchaChallenge } from '../../core/api/api-client';
+import { CaptchaField } from '../../shared/captcha-field';
 
 interface FormField {
   name: string;
@@ -13,7 +14,7 @@ interface FormField {
 
 @Component({
   selector: 'app-contact-page',
-  imports: [PageHead, RouterLink],
+  imports: [PageHead, RouterLink, CaptchaField],
   template: `
     <app-page-head [title]="title()" [lede]="lede()" [crumbs]="crumbs" />
 
@@ -49,14 +50,19 @@ interface FormField {
               </label>
             }
             <div class="form__field">
-              <span class="form__label">
-                تصویر امنیتی: {{ captcha()?.question ?? '…' }} = ?
-              </span>
+              <span class="form__label">تصویر امنیتی</span>
+              <app-captcha-field [challenge]="captcha()" (reload)="loadCaptcha()" />
               <div class="form__captcha">
-                <input name="captchaAnswer" inputmode="numeric" required autocomplete="off" />
-                <button type="button" class="btn btn--ghost" (click)="loadCaptcha()">
-                  تصویر تازه
-                </button>
+                <input
+                  name="captchaAnswer"
+                  inputmode="text"
+                  required
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="10"
+                  placeholder="پنج کاراکتر تصویر"
+                />
               </div>
             </div>
             <button class="btn btn--solid" type="submit" [disabled]="busy()">
@@ -363,6 +369,13 @@ export class ContactPage {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
     if (!form.reportValidity()) {
+      return;
+    }
+
+    if (!this.captcha()) {
+      this.failed.set(true);
+      this.note.set('تصویر امنیتی آماده نیست. «تصویر تازه» را بزنید و دوباره تلاش کنید.');
+      this.loadCaptcha();
       return;
     }
 

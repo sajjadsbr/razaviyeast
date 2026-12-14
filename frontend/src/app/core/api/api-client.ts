@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 
 export interface CaptchaChallenge {
   id: string;
-  question: string;
+  /** SVG data URI with five characters. */
+  image: string;
 }
 
 export interface LoginResult {
@@ -193,11 +194,53 @@ export interface FooterAdmin {
   officeAddress: string;
   factoryPhone: string;
   officePhone: string;
+  fax?: string | null;
   email: string;
   postalCode?: string | null;
+  workingHours?: string | null;
+  mapUrl?: string | null;
   copyright?: string | null;
   codalUrl?: string | null;
+  instagramUrl?: string | null;
+  telegramUrl?: string | null;
+  linkedinUrl?: string | null;
+  aparatUrl?: string | null;
+  whatsappUrl?: string | null;
 }
+
+export interface AgencyAdmin {
+  id: number;
+  name: string;
+  province: string;
+  city: string;
+  phone?: string | null;
+  address?: string | null;
+  website?: string | null;
+  isForeign: boolean;
+  sortOrder: number;
+  isPublished: boolean;
+}
+
+export type PublicAgency = Omit<AgencyAdmin, 'sortOrder' | 'isPublished'>;
+
+export interface MenuItemAdmin {
+  id: number;
+  location: 'Header' | 'Footer';
+  parentId?: number | null;
+  label: string;
+  path: string;
+  icon?: string | null;
+  description?: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  isExternal: boolean;
+  highlight: boolean;
+}
+
+export type PublicMenuItem = Omit<
+  MenuItemAdmin,
+  'location' | 'isPublished' | 'isExternal' | 'highlight'
+> & { isExternal: boolean; highlight: boolean };
 
 export interface PublicFooter {
   intro: string;
@@ -205,10 +248,18 @@ export interface PublicFooter {
   officeAddress: string;
   factoryPhone: string;
   officePhone: string;
+  fax?: string | null;
   email: string;
   postalCode?: string | null;
+  workingHours?: string | null;
+  mapUrl?: string | null;
   copyright?: string | null;
   codalUrl?: string | null;
+  instagramUrl?: string | null;
+  telegramUrl?: string | null;
+  linkedinUrl?: string | null;
+  aparatUrl?: string | null;
+  whatsappUrl?: string | null;
 }
 
 export interface PublicStockRow {
@@ -430,6 +481,46 @@ savePage(id: number | null, input: Omit<PageAdmin, 'id'>): Observable<unknown> {
 
   publicFooter(locale: string) {
     return this.http.get<PublicFooter>(`${this.base}/site/footer`, { params: { locale } });
+  }
+
+  publicMenu(location: 'header' | 'footer') {
+    return this.http.get<PublicMenuItem[]>(`${this.base}/site/menu`, { params: { location } });
+  }
+
+  publicAgencies(foreign?: boolean) {
+    let params = new HttpParams();
+    if (foreign !== undefined) {
+      params = params.set('foreign', String(foreign));
+    }
+    return this.http.get<PublicAgency[]>(`${this.base}/agencies`, { params });
+  }
+
+  menuItems() {
+    return this.http.get<MenuItemAdmin[]>(`${this.base}/admin/menu-items`);
+  }
+
+  saveMenuItem(id: number | null, input: Omit<MenuItemAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/menu-items/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/menu-items`, input);
+  }
+
+  deleteMenuItem(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/menu-items/${id}`);
+  }
+
+  agencies() {
+    return this.http.get<AgencyAdmin[]>(`${this.base}/admin/agencies`);
+  }
+
+  saveAgency(id: number | null, input: Omit<AgencyAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/agencies/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/agencies`, input);
+  }
+
+  deleteAgency(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/agencies/${id}`);
   }
 
   submitForm(body: {

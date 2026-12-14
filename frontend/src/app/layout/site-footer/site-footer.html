@@ -1,97 +1,201 @@
 <footer class="foot">
-  <div class="shell foot__top">
-    <div class="foot__brand">
-      <img src="media/logo.png" alt="شرکت خمیرمایه رضوی" width="132" height="84" />
-      <p class="foot__slogan">{{ company.slogan }}</p>
-      <p class="foot__intro">
-        شرکت خمیرمایه رضوی، تولیدکننده خمیرمایه خشک و تازه و بهبوددهنده‌های نان برای صنایع
-        غذایی و نانوایی‌های سراسر کشور.
-      </p>
+  <div class="foot__halo" aria-hidden="true"></div>
+
+  <div class="shell">
+    <div class="cta">
+      <div class="cta__copy">
+        <span class="cta__eyebrow">
+          <app-icon name="sparkle" [size]="15" />
+          همراه شما در هر پخت
+        </span>
+        <h2 class="cta__title">برای انتخاب محصول درست، مشاوره بگیرید.</h2>
+        <p class="cta__text">
+          کارشناسان فنی خمیرمایه رضوی برای انتخاب خمیرمایه و بهبوددهنده مناسب خط تولید شما
+          آماده پاسخ‌گویی هستند.
+        </p>
+      </div>
+      <div class="cta__actions">
+        <a class="btn btn--gold" [href]="'tel:' + contact().factoryPhone">
+          <app-icon name="phone" [size]="17" />
+          {{ contact().factoryPhone }}
+        </a>
+        <a class="btn btn--ghost" [routerLink]="href('/contact')">
+          فرم ارتباط با ما
+          <app-icon name="arrow-left" [size]="16" />
+        </a>
+      </div>
     </div>
 
-    <div class="foot__col">
-      <h3 class="foot__title">دسترسی سریع</h3>
-      <ul class="foot__list">
-        @for (link of quickLinks; track link.label) {
-          <li><a [routerLink]="href(link.path)">{{ link.label }}</a></li>
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <div class="foot__logo">
+          <img src="media/logo.png" alt="شرکت خمیرمایه رضوی" width="132" height="84" />
+        </div>
+        <p class="foot__slogan">{{ company.slogan }}</p>
+        <p class="foot__intro">{{ intro() }}</p>
+
+        @if (socials().length) {
+          <ul class="socials" aria-label="شبکه‌های اجتماعی">
+            @for (social of socials(); track social.url) {
+              <li>
+                <a
+                  [href]="social.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [attr.aria-label]="social.label"
+                  [attr.title]="social.label"
+                >
+                  <app-icon [name]="$any(social.icon)" [size]="18" />
+                </a>
+              </li>
+            }
+          </ul>
         }
-      </ul>
+
+        <div class="badges">
+          <span class="badges__item">
+            <app-icon name="shield" [size]="15" />
+            ISO 22000
+          </span>
+          <span class="badges__item">
+            <app-icon name="leaf" [size]="15" />
+            تولید سبز
+          </span>
+        </div>
+      </div>
+
+      <nav class="foot__col" aria-label="دسترسی سریع">
+        <h3 class="foot__title">دسترسی سریع</h3>
+        <ul class="foot__list">
+          @for (link of quickLinks(); track link.label) {
+            <li>
+              <a [routerLink]="href(link.path ?? '/')">
+                <app-icon name="chevron-left" [size]="13" />
+                {{ link.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <nav class="foot__col" aria-label="محصولات">
+        <h3 class="foot__title">محصولات</h3>
+        <ul class="foot__list">
+          @for (category of categories; track category.id) {
+            <li>
+              <a [routerLink]="href('/products')" [queryParams]="{ category: category.id }">
+                <app-icon name="chevron-left" [size]="13" />
+                {{ category.name }}
+              </a>
+            </li>
+          }
+          <li>
+            <a [routerLink]="href('/brands')">
+              <app-icon name="chevron-left" [size]="13" />
+              نمانام‌ها
+            </a>
+          </li>
+          <li>
+            <a [routerLink]="href('/agencies')">
+              <app-icon name="chevron-left" [size]="13" />
+              نمایندگی‌ها
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="foot__col foot__col--contact">
+        <h3 class="foot__title">ارتباط با ما</h3>
+        <ul class="contact">
+          <li>
+            <span class="contact__icon"><app-icon name="location" [size]="16" /></span>
+            <span>
+              <small>کارخانه</small>
+              {{ contact().factory }}
+            </span>
+          </li>
+          <li>
+            <span class="contact__icon"><app-icon name="phone" [size]="16" /></span>
+            <span>
+              <small>تلفن</small>
+              <a [href]="'tel:' + contact().factoryPhone">{{ contact().factoryPhone }}</a>
+              <span class="contact__row">
+                <span class="contact__tag">دفتر</span>
+                <a [href]="'tel:' + contact().officePhone">{{ contact().officePhone }}</a>
+              </span>
+            </span>
+          </li>
+          <li>
+            <span class="contact__icon"><app-icon name="fax" [size]="16" /></span>
+            <span>
+              <small>فکس</small>
+              {{ contact().factoryFax }}
+            </span>
+          </li>
+          <li>
+            <span class="contact__icon"><app-icon name="mail" [size]="16" /></span>
+            <span>
+              <small>ایمیل</small>
+              <a [href]="'mailto:' + contact().email">{{ contact().email }}</a>
+            </span>
+          </li>
+          <li>
+            <span class="contact__icon"><app-icon name="clock" [size]="16" /></span>
+            <span>
+              <small>ساعت کاری</small>
+              {{ contact().workingHours }}
+            </span>
+          </li>
+        </ul>
+
+        @if (contact().mapUrl) {
+          <a class="foot__map" [href]="contact().mapUrl" target="_blank" rel="noopener noreferrer">
+            <app-icon name="map-pin" [size]="15" />
+            مشاهده روی نقشه
+          </a>
+        }
+      </div>
     </div>
 
-    <div class="foot__col">
-      <h3 class="foot__title">محصولات</h3>
-      <ul class="foot__list">
-        @for (category of categories; track category.id) {
+    <div class="useful">
+      <h3 class="useful__title">
+        <app-icon name="external" [size]="15" />
+        لینک‌های مفید
+      </h3>
+      <ul class="useful__list">
+        @for (link of usefulLinks; track link.url) {
           <li>
-            <a [routerLink]="href('/products')" [queryParams]="{ category: category.id }">{{
-              category.name
-            }}</a>
+            <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
           </li>
         }
       </ul>
     </div>
+  </div>
 
-    <div class="foot__col">
-      <h3 class="foot__title">خمیرمایه رضوی در بورس</h3>
-      <ul class="foot__list">
-        @for (report of reports; track report.slug) {
-          <li><a [routerLink]="href('/stock/' + report.slug)">{{ report.title }}</a></li>
+  <div class="foot__bottom">
+    <div class="shell foot__bottom-row">
+      <p class="foot__copy">
+        @if (year()) {
+          <span>© {{ year() }} </span>
         }
-      </ul>
+        کلیه حقوق مادی و معنوی این وب‌سایت متعلق به شرکت خمیرمایه رضوی است.
+      </p>
+
+      <nav class="foot__legal" aria-label="لینک‌های حقوقی">
+        <a [routerLink]="href('/p/privacy')">حریم خصوصی</a>
+        <a [routerLink]="href('/p/terms')">شرایط استفاده</a>
+        <a [routerLink]="href('/contact')">پشتیبانی</a>
+        <a [href]="contact().codalUrl" target="_blank" rel="noopener noreferrer">کدال</a>
+      </nav>
+
+      <div class="foot__meta">
+        @if (today()) {
+          <span class="foot__today">{{ today() }}</span>
+        }
+        <button type="button" class="to-top" (click)="backToTop()" aria-label="بازگشت به بالای صفحه">
+          <app-icon name="arrow-up" [size]="17" />
+        </button>
+      </div>
     </div>
-
-    <div class="foot__col">
-      <h3 class="foot__title">اطلاعات تماس</h3>
-      <ul class="foot__contact">
-        <li>
-          <span class="foot__label">کارخانه</span>
-          {{ contact().factory }}
-        </li>
-        <li>
-          <span class="foot__label">تلفن کارخانه</span>
-          <a [href]="'tel:' + contact().factoryPhone">{{ contact().factoryPhone }}</a>
-        </li>
-        <li>
-          <span class="foot__label">دفتر مشهد</span>
-          {{ contact().office }}
-        </li>
-        <li>
-          <span class="foot__label">تلفن دفتر</span>
-          <a [href]="'tel:' + contact().officePhone">{{ contact().officePhone }}</a>
-        </li>
-        <li>
-          <span class="foot__label">ایمیل</span>
-          <a [href]="'mailto:' + contact().email">{{ contact().email }}</a>
-        </li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="shell foot__useful">
-    <h3 class="foot__title">لینک‌های مفید</h3>
-    <ul class="foot__useful-list">
-      @for (link of usefulLinks; track link.url) {
-        <li>
-          <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
-        </li>
-      }
-    </ul>
-  </div>
-
-  <div class="shell foot__bottom">
-    <p>
-      @if (jalaliYear()) {
-        <span>© {{ jalaliYear() }} </span>
-      }
-      کلیه حقوق مادی و معنوی این وب‌سایت متعلق به شرکت خمیرمایه رضوی است.
-    </p>
-    @if (today()) {
-      <p class="foot__today">امروز: {{ today() }}</p>
-    }
-    <nav class="foot__legal" aria-label="لینک‌های حقوقی">
-      <a [routerLink]="href('/privacy')">حریم خصوصی</a>
-      <a [routerLink]="href('/terms')">شرایط استفاده</a>
-      <a [routerLink]="href('/sitemap')">نقشه سایت</a>
-    </nav>
   </div>
 </footer>

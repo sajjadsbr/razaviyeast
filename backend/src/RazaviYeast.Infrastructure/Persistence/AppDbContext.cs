@@ -27,6 +27,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<StockReportGroup> StockReportGroups => Set<StockReportGroup>();
     public DbSet<StockReportItem> StockReportItems => Set<StockReportItem>();
     public DbSet<Page> Pages => Set<Page>();
+    public DbSet<Agency> Agencies => Set<Agency>();
+    public DbSet<MenuItem> MenuItems => Set<MenuItem>();
     public DbSet<RazaviYeast.Domain.Settings.FooterSettings> FooterSettings => Set<RazaviYeast.Domain.Settings.FooterSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -206,6 +208,32 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasQueryFilter(translation => !translation.Page!.IsDeleted);
         });
 
+        modelBuilder.Entity<Agency>(entity =>
+        {
+            entity.HasIndex(agency => new { agency.IsForeign, agency.SortOrder });
+            entity.Property(agency => agency.Name).HasMaxLength(200).IsRequired();
+            entity.Property(agency => agency.Province).HasMaxLength(120);
+            entity.Property(agency => agency.City).HasMaxLength(120);
+            entity.Property(agency => agency.Phone).HasMaxLength(60);
+            entity.Property(agency => agency.Address).HasMaxLength(600);
+            entity.Property(agency => agency.Website).HasMaxLength(300);
+            entity.HasQueryFilter(agency => !agency.IsDeleted);
+        });
+
+        modelBuilder.Entity<MenuItem>(entity =>
+        {
+            entity.HasIndex(item => new { item.Location, item.SortOrder });
+            entity.Property(item => item.Label).HasMaxLength(120).IsRequired();
+            entity.Property(item => item.Path).HasMaxLength(400);
+            entity.Property(item => item.Icon).HasMaxLength(60);
+            entity.Property(item => item.Description).HasMaxLength(300);
+            entity.HasOne(item => item.Parent)
+                .WithMany(item => item.Children)
+                .HasForeignKey(item => item.ParentId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasQueryFilter(item => !item.IsDeleted);
+        });
+
         modelBuilder.Entity<RazaviYeast.Domain.Settings.FooterSettings>(entity =>
         {
             entity.Property(settings => settings.IntroFa).HasMaxLength(1000);
@@ -218,8 +246,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(settings => settings.OfficePhone).HasMaxLength(40);
             entity.Property(settings => settings.Email).HasMaxLength(200);
             entity.Property(settings => settings.PostalCode).HasMaxLength(20);
+            entity.Property(settings => settings.Fax).HasMaxLength(40);
+            entity.Property(settings => settings.WorkingHours).HasMaxLength(200);
+            entity.Property(settings => settings.MapUrl).HasMaxLength(500);
             entity.Property(settings => settings.Copyright).HasMaxLength(300);
             entity.Property(settings => settings.CodalUrl).HasMaxLength(300);
+            entity.Property(settings => settings.InstagramUrl).HasMaxLength(300);
+            entity.Property(settings => settings.TelegramUrl).HasMaxLength(300);
+            entity.Property(settings => settings.LinkedinUrl).HasMaxLength(300);
+            entity.Property(settings => settings.AparatUrl).HasMaxLength(300);
+            entity.Property(settings => settings.WhatsappUrl).HasMaxLength(300);
         });
 
         modelBuilder.Entity<RazaviYeast.Domain.Observability.AppLog>(entity =>

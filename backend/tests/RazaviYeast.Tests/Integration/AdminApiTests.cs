@@ -38,13 +38,12 @@ public sealed class AdminApiTests : IClassFixture<PublicApiFactory>
     [Fact]
     public async Task Wrong_password_is_rejected_with_401()
     {
-        var challenge = await client.GetFromJsonAsync<JsonElement>("/api/auth/captcha");
         var response = await client.PostAsJsonAsync("/api/auth/login", new
         {
             userName = "admin",
             password = "wrong-password",
-            captchaId = challenge.GetProperty("id").GetString(),
-            captchaAnswer = Solve(challenge.GetProperty("question").GetString()!),
+            captchaId = TestCaptchaService.Id,
+            captchaAnswer = TestCaptchaService.Answer,
         });
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -70,15 +69,14 @@ public sealed class AdminApiTests : IClassFixture<PublicApiFactory>
     [Fact]
     public async Task A_valid_form_submission_reaches_the_admin_inbox()
     {
-        var challenge = await client.GetFromJsonAsync<JsonElement>("/api/auth/captcha");
         var submit = await client.PostAsJsonAsync("/api/forms", new
         {
             kind = "feedback",
             name = "کاربر آزمون",
             phone = "09120000000",
             message = "پیشنهاد آزمون برای بهبود سامانه",
-            captchaId = challenge.GetProperty("id").GetString(),
-            captchaAnswer = Solve(challenge.GetProperty("question").GetString()!),
+            captchaId = TestCaptchaService.Id,
+            captchaAnswer = TestCaptchaService.Answer,
         });
 
         Assert.Equal(HttpStatusCode.Created, submit.StatusCode);
@@ -96,22 +94,16 @@ public sealed class AdminApiTests : IClassFixture<PublicApiFactory>
 
     private async Task<string> LoginAsync()
     {
-        var challenge = await client.GetFromJsonAsync<JsonElement>("/api/auth/captcha");
         var response = await client.PostAsJsonAsync("/api/auth/login", new
         {
             userName = "admin",
             password = "TestPass123",
-            captchaId = challenge.GetProperty("id").GetString(),
-            captchaAnswer = Solve(challenge.GetProperty("question").GetString()!),
+            captchaId = TestCaptchaService.Id,
+            captchaAnswer = TestCaptchaService.Answer,
         });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return body.GetProperty("token").GetString()!;
     }
-
-    private static string Solve(string question) =>
-        question.Split('+')
-            .Sum(part => int.Parse(part.Trim(), System.Globalization.CultureInfo.InvariantCulture))
-            .ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

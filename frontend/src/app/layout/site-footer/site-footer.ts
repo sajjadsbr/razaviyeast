@@ -1,54 +1,43 @@
 import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  currentJalaliYear,
-  toPersianDigits,
-  todayJalali,
-} from '../../core/date/jalali';
-import {
-  COMPANY,
-  PRODUCT_CATEGORIES,
-  STOCK_REPORTS,
-  USEFUL_LINKS,
-} from '../../core/content/site-content';
+import { currentJalaliYear, toPersianDigits, todayJalali } from '../../core/date/jalali';
+import { COMPANY, PRODUCT_CATEGORIES, USEFUL_LINKS } from '../../core/content/site-content';
 import { href } from '../../core/content/href';
 import { PublicContentService } from '../../core/content/public-content.service';
+import { SiteMenuService } from '../../core/content/site-menu.service';
+import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-site-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, Icon],
   templateUrl: './site-footer.html',
   styleUrl: './site-footer.scss',
 })
 export class SiteFooter {
   readonly company = COMPANY;
   readonly categories = PRODUCT_CATEGORIES;
-  readonly reports = STOCK_REPORTS;
   readonly href = href;
-  private readonly content = inject(PublicContentService);
-  readonly contact = this.content.contact;
-
   readonly usefulLinks = USEFUL_LINKS;
 
-  // Filled on the client only, so the prerendered page never shows a stale date.
+  private readonly content = inject(PublicContentService);
+  private readonly menus = inject(SiteMenuService);
+
+  readonly contact = this.content.contact;
+  readonly socials = this.content.socials;
+  readonly intro = this.content.intro;
+  readonly quickLinks = this.menus.footerLinks;
+
+  readonly year = signal<string | null>(null);
   readonly today = signal<string | null>(null);
-  readonly jalaliYear = signal<string | null>(null);
 
   constructor() {
     afterNextRender(() => {
+      this.year.set(toPersianDigits(currentJalaliYear()));
       this.today.set(todayJalali());
-      this.jalaliYear.set(toPersianDigits(currentJalaliYear()));
     });
   }
 
-  readonly quickLinks = [
-    { label: 'خانه', path: '/' },
-    { label: 'درباره ما', path: '/about/history' },
-    { label: 'محصولات', path: '/products' },
-    { label: 'نمانام‌ها', path: '/brands' },
-    { label: 'افتخارات', path: '/honors' },
-    { label: 'اخبار', path: '/news' },
-    { label: 'مدیران', path: '/managers' },
-    { label: 'ارتباط با ما', path: '/contact' },
-  ];
+  backToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }

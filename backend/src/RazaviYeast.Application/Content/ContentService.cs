@@ -50,10 +50,64 @@ public sealed record FooterAdminDto(
     string OfficeAddress,
     string FactoryPhone,
     string OfficePhone,
+    string? Fax,
     string Email,
     string? PostalCode,
+    string? WorkingHours,
+    string? MapUrl,
     string? Copyright,
-    string? CodalUrl);
+    string? CodalUrl,
+    string? InstagramUrl,
+    string? TelegramUrl,
+    string? LinkedinUrl,
+    string? AparatUrl,
+    string? WhatsappUrl);
+
+public sealed record AgencyAdminDto(
+    int Id,
+    string Name,
+    string Province,
+    string City,
+    string? Phone,
+    string? Address,
+    string? Website,
+    bool IsForeign,
+    int SortOrder,
+    bool IsPublished);
+
+public sealed record PublicAgencyDto(
+    int Id,
+    string Name,
+    string Province,
+    string City,
+    string? Phone,
+    string? Address,
+    string? Website,
+    bool IsForeign);
+
+public sealed record MenuItemAdminDto(
+    int Id,
+    string Location,
+    int? ParentId,
+    string Label,
+    string Path,
+    string? Icon,
+    string? Description,
+    int SortOrder,
+    bool IsPublished,
+    bool IsExternal,
+    bool Highlight);
+
+public sealed record PublicMenuItemDto(
+    int Id,
+    int? ParentId,
+    string Label,
+    string Path,
+    string? Icon,
+    string? Description,
+    int SortOrder,
+    bool IsExternal,
+    bool Highlight);
 
 public sealed record PublicAwardDto(int Id, string Title, int Year, string? ImagePath);
 public sealed record PublicPersonDto(int Id, string Name, string Role, string? Bio, string? ImagePath);
@@ -67,10 +121,18 @@ public sealed record PublicFooterDto(
     string OfficeAddress,
     string FactoryPhone,
     string OfficePhone,
+    string? Fax,
     string Email,
     string? PostalCode,
+    string? WorkingHours,
+    string? MapUrl,
     string? Copyright,
-    string? CodalUrl);
+    string? CodalUrl,
+    string? InstagramUrl,
+    string? TelegramUrl,
+    string? LinkedinUrl,
+    string? AparatUrl,
+    string? WhatsappUrl);
 
 /// <summary>Admin CRUD and public reads for the editorial content.</summary>
 public sealed class ContentService(IApplicationDbContext db)
@@ -536,7 +598,9 @@ public sealed class ContentService(IApplicationDbContext db)
             .ConfigureAwait(false);
 
         return settings is null
-            ? new FooterAdminDto(string.Empty, null, null, null, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, null, null, null)
+            ? new FooterAdminDto(
+                string.Empty, null, null, null, string.Empty, string.Empty, string.Empty, string.Empty,
+                null, string.Empty, null, null, null, null, null, null, null, null, null, null)
             : new FooterAdminDto(
                 settings.IntroFa,
                 settings.IntroEn,
@@ -546,10 +610,18 @@ public sealed class ContentService(IApplicationDbContext db)
                 settings.OfficeAddress,
                 settings.FactoryPhone,
                 settings.OfficePhone,
+                settings.Fax,
                 settings.Email,
                 settings.PostalCode,
+                settings.WorkingHours,
+                settings.MapUrl,
                 settings.Copyright,
-                settings.CodalUrl);
+                settings.CodalUrl,
+                settings.InstagramUrl,
+                settings.TelegramUrl,
+                settings.LinkedinUrl,
+                settings.AparatUrl,
+                settings.WhatsappUrl);
     }
 
     public async Task SaveFooterAsync(FooterAdminDto input, CancellationToken cancellationToken)
@@ -571,10 +643,18 @@ public sealed class ContentService(IApplicationDbContext db)
         settings.OfficeAddress = input.OfficeAddress;
         settings.FactoryPhone = input.FactoryPhone;
         settings.OfficePhone = input.OfficePhone;
+        settings.Fax = input.Fax;
         settings.Email = input.Email;
         settings.PostalCode = input.PostalCode;
+        settings.WorkingHours = input.WorkingHours;
+        settings.MapUrl = input.MapUrl;
         settings.Copyright = input.Copyright;
         settings.CodalUrl = input.CodalUrl;
+        settings.InstagramUrl = input.InstagramUrl;
+        settings.TelegramUrl = input.TelegramUrl;
+        settings.LinkedinUrl = input.LinkedinUrl;
+        settings.AparatUrl = input.AparatUrl;
+        settings.WhatsappUrl = input.WhatsappUrl;
         settings.UpdatedAt = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -606,11 +686,257 @@ public sealed class ContentService(IApplicationDbContext db)
             settings.OfficeAddress,
             settings.FactoryPhone,
             settings.OfficePhone,
+            settings.Fax,
             settings.Email,
             settings.PostalCode,
+            settings.WorkingHours,
+            settings.MapUrl,
             settings.Copyright,
-            settings.CodalUrl);
+            settings.CodalUrl,
+            settings.InstagramUrl,
+            settings.TelegramUrl,
+            settings.LinkedinUrl,
+            settings.AparatUrl,
+            settings.WhatsappUrl);
     }
+
+    // ---------------- Agencies ----------------
+
+    public async Task<IReadOnlyList<AgencyAdminDto>> AgenciesAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.Agencies
+            .AsNoTracking()
+            .OrderBy(agency => agency.IsForeign)
+            .ThenBy(agency => agency.SortOrder)
+            .ThenBy(agency => agency.Name)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(MapAgency).ToList();
+    }
+
+    public async Task<int> SaveAgencyAsync(int? id, AgencyAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (string.IsNullOrWhiteSpace(input.Name))
+        {
+            throw new AppException("missing-name", "نام نمایندگی الزامی است.");
+        }
+
+        Agency agency;
+        if (id is { } existingId)
+        {
+            agency = await db.Agencies
+                .FirstOrDefaultAsync(item => item.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "نمایندگی مورد نظر پیدا نشد.");
+        }
+        else
+        {
+            agency = new Agency();
+            db.Agencies.Add(agency);
+        }
+
+        agency.Name = input.Name.Trim();
+        agency.Province = input.Province.Trim();
+        agency.City = input.City.Trim();
+        agency.Phone = input.Phone;
+        agency.Address = input.Address;
+        agency.Website = input.Website;
+        agency.IsForeign = input.IsForeign;
+        agency.SortOrder = input.SortOrder;
+        agency.IsPublished = input.IsPublished;
+        agency.UpdatedAt = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return agency.Id;
+    }
+
+    public async Task<bool> DeleteAgencyAsync(int id, CancellationToken cancellationToken)
+    {
+        var agency = await db.Agencies
+            .FirstOrDefaultAsync(item => item.Id == id, cancellationToken)
+            .ConfigureAwait(false);
+        if (agency is null)
+        {
+            return false;
+        }
+
+        agency.IsDeleted = true;
+        agency.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<PublicAgencyDto>> PublicAgenciesAsync(
+        bool? foreign,
+        CancellationToken cancellationToken)
+    {
+        var query = db.Agencies.AsNoTracking().Where(agency => agency.IsPublished);
+        if (foreign is { } isForeign)
+        {
+            query = query.Where(agency => agency.IsForeign == isForeign);
+        }
+
+        var rows = await query
+            .OrderBy(agency => agency.SortOrder)
+            .ThenBy(agency => agency.Name)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(agency => new PublicAgencyDto(
+            agency.Id,
+            agency.Name,
+            agency.Province,
+            agency.City,
+            agency.Phone,
+            agency.Address,
+            agency.Website,
+            agency.IsForeign)).ToList();
+    }
+
+    private static AgencyAdminDto MapAgency(Agency agency) => new(
+        agency.Id,
+        agency.Name,
+        agency.Province,
+        agency.City,
+        agency.Phone,
+        agency.Address,
+        agency.Website,
+        agency.IsForeign,
+        agency.SortOrder,
+        agency.IsPublished);
+
+    // ---------------- Menu ----------------
+
+    public async Task<IReadOnlyList<MenuItemAdminDto>> MenuItemsAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.MenuItems
+            .AsNoTracking()
+            .OrderBy(item => item.Location)
+            .ThenBy(item => item.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(MapMenu).ToList();
+    }
+
+    public async Task<int> SaveMenuItemAsync(int? id, MenuItemAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (string.IsNullOrWhiteSpace(input.Label))
+        {
+            throw new AppException("missing-label", "عنوان منو الزامی است.");
+        }
+
+        if (!Enum.TryParse<Domain.Content.MenuLocation>(input.Location, true, out var location))
+        {
+            throw new AppException("invalid-location", "محل منو معتبر نیست.");
+        }
+
+        MenuItem item;
+        if (id is { } existingId)
+        {
+            item = await db.MenuItems
+                .FirstOrDefaultAsync(entry => entry.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "آیتم منو پیدا نشد.");
+        }
+        else
+        {
+            item = new MenuItem();
+            db.MenuItems.Add(item);
+        }
+
+        if (input.ParentId == item.Id && item.Id != 0)
+        {
+            throw new AppException("invalid-parent", "یک آیتم نمی‌تواند والد خودش باشد.");
+        }
+
+        item.Location = location;
+        item.ParentId = input.ParentId;
+        item.Label = input.Label.Trim();
+        item.Path = (input.Path ?? string.Empty).Trim();
+        item.Icon = input.Icon;
+        item.Description = input.Description;
+        item.SortOrder = input.SortOrder;
+        item.IsPublished = input.IsPublished;
+        item.IsExternal = input.IsExternal;
+        item.Highlight = input.Highlight;
+        item.UpdatedAt = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return item.Id;
+    }
+
+    public async Task<bool> DeleteMenuItemAsync(int id, CancellationToken cancellationToken)
+    {
+        var item = await db.MenuItems
+            .FirstOrDefaultAsync(entry => entry.Id == id, cancellationToken)
+            .ConfigureAwait(false);
+        if (item is null)
+        {
+            return false;
+        }
+
+        var children = await db.MenuItems
+            .Where(entry => entry.ParentId == id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var child in children)
+        {
+            child.ParentId = null;
+            child.UpdatedAt = DateTimeOffset.UtcNow;
+        }
+
+        item.IsDeleted = true;
+        item.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<PublicMenuItemDto>> PublicMenuAsync(
+        string? location,
+        CancellationToken cancellationToken)
+    {
+        var parsed = string.Equals(location, "footer", StringComparison.OrdinalIgnoreCase)
+            ? Domain.Content.MenuLocation.Footer
+            : Domain.Content.MenuLocation.Header;
+
+        var rows = await db.MenuItems
+            .AsNoTracking()
+            .Where(item => item.Location == parsed && item.IsPublished)
+            .OrderBy(item => item.SortOrder)
+            .ThenBy(item => item.Id)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.Select(MapMenuPublic).ToList();
+    }
+
+    private static MenuItemAdminDto MapMenu(MenuItem item) => new(
+        item.Id,
+        item.Location == Domain.Content.MenuLocation.Footer ? "Footer" : "Header",
+        item.ParentId,
+        item.Label,
+        item.Path,
+        item.Icon,
+        item.Description,
+        item.SortOrder,
+        item.IsPublished,
+        item.IsExternal,
+        item.Highlight);
+
+    private static PublicMenuItemDto MapMenuPublic(MenuItem item) => new(
+        item.Id,
+        item.ParentId,
+        item.Label,
+        item.Path,
+        item.Icon,
+        item.Description,
+        item.SortOrder,
+        item.IsExternal,
+        item.Highlight);
 
     // ---------------- Helpers ----------------
 

@@ -690,19 +690,25 @@ export const USEFUL_LINKS: UsefulLink[] = [
 export interface NavLink {
   label: string;
   path?: string;
+  icon?: string;
+  external?: boolean;
 }
 
 export interface NavItem {
   label: string;
   path: string;
+  icon?: string;
+  external?: boolean;
+  highlight?: boolean;
   children?: NavLink[];
 }
 
 export const NAV: NavItem[] = [
-  { label: 'خانه', path: '/' },
+  { label: 'خانه', path: '/', icon: 'home' },
   {
     label: 'درباره ما',
     path: '/about/history',
+    icon: 'info',
     children: [
       { label: 'تاریخچه', path: '/about/history' },
       { label: 'فلسفه وجودی، چشم‌انداز و مأموریت', path: '/about/philosophy' },
@@ -715,21 +721,23 @@ export const NAV: NavItem[] = [
       { label: 'مدیران', path: '/managers' },
     ],
   },
-  { label: 'محصولات', path: '/products' },
-  { label: 'نمانام‌ها', path: '/brands' },
-  { label: 'افتخارات', path: '/honors' },
-  { label: 'اخبار', path: '/news' },
+  { label: 'محصولات', path: '/products', icon: 'package' },
+  { label: 'نمانام‌ها', path: '/brands', icon: 'tag' },
   {
-    label: 'مدیران',
-    path: '/managers',
+    label: 'نمایندگی‌ها',
+    path: '/agencies',
+    icon: 'map-pin',
     children: [
-      { label: 'مدیران', path: '/managers' },
-      { label: 'معرفی هیئت‌مدیره', path: '/board' },
+      { label: 'نمایندگی‌های داخلی', path: '/agencies', icon: 'map-pin' },
+      { label: 'نمایندگی‌های خارجی', path: '/agencies/foreign', icon: 'globe' },
     ],
   },
+  { label: 'افتخارات', path: '/honors', icon: 'award' },
+  { label: 'اخبار', path: '/news', icon: 'news' },
   {
     label: 'خمیرمایه رضوی در بورس',
     path: '/stock',
+    icon: 'chart',
     children: STOCK_REPORTS.map((group) => ({
       label: group.title,
       path: `/stock/${group.slug}`,
@@ -738,12 +746,24 @@ export const NAV: NavItem[] = [
   {
     label: 'ارتباط با ما',
     path: '/contact',
+    icon: 'mail',
     children: [
-      { label: 'ارتباط با ما', path: '/contact' },
-      { label: 'پرسش‌های متداول', path: '/contact/faq' },
-      { label: 'انتقادات و پیشنهادات', path: '/contact/feedback' },
-      { label: 'درخواست همکاری', path: '/contact/cooperation' },
-      { label: 'نظرسنجی مشتریان', path: '/contact/customer-survey' },
+      { label: 'ارتباط با ما', path: '/contact', icon: 'mail' },
+      { label: 'پرسش‌های متداول', path: '/contact/faq', icon: 'help' },
+      { label: 'انتقادات و پیشنهادات', path: '/contact/feedback', icon: 'message' },
+      { label: 'درخواست همکاری', path: '/contact/cooperation', icon: 'users' },
+      { label: 'نظرسنجی مشتریان', path: '/contact/customer-survey', icon: 'star' },
+    ],
+  },
+  {
+    label: 'سایر',
+    path: '/other',
+    icon: 'grid',
+    children: [
+      { label: 'مزایدات و مناقصات', path: '/p/tenders', icon: 'file' },
+      { label: 'مدیا', path: '/p/media', icon: 'image' },
+      { label: 'اخبار', path: '/news', icon: 'news' },
+      { label: 'مقالات', path: '/p/blog', icon: 'pen' },
     ],
   },
 ];
@@ -764,6 +784,7 @@ export const COMPANY = {
     officePhone: '۰۵۱۳۷۰۵۷۴۹۰',
     email: 'Info@razaviyeast.com',
     postalCode: '۹۳۶۴۱۶۶۸۹۴',
+    workingHours: 'شنبه تا چهارشنبه ۸ تا ۱۷، پنجشنبه ۸ تا ۱۳',
   },
 };
 

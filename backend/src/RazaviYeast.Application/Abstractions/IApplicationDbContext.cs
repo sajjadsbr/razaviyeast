@@ -21,6 +21,8 @@ public interface IApplicationDbContext
     DbSet<RazaviYeast.Domain.Content.Person> People { get; }
     DbSet<RazaviYeast.Domain.Content.StockReportGroup> StockReportGroups { get; }
     DbSet<RazaviYeast.Domain.Content.Page> Pages { get; }
+    DbSet<RazaviYeast.Domain.Content.Agency> Agencies { get; }
+    DbSet<RazaviYeast.Domain.Content.MenuItem> MenuItems { get; }
     DbSet<RazaviYeast.Domain.Settings.FooterSettings> FooterSettings { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
