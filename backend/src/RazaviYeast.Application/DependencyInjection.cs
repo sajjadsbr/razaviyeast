@@ -22,6 +22,8 @@ public static class DependencyInjection
         services.AddScoped<FormService>();
         services.AddScoped<FormAdminService>();
         services.AddScoped<UserService>();
+        services.AddScoped<RoleService>();
+        services.AddScoped<AccountService>();
         services.AddScoped<AuditService>();
         services.AddScoped<Observability.LogService>();
         services.AddScoped<Content.ContentService>();

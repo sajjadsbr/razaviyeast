@@ -1,13 +1,20 @@
-import { Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Person } from '../../core/content/site-content';
 import { href } from '../../core/content/href';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { Icon } from '../../shared/icon';
 
+interface Slide {
+  person: Person;
+  index: number;
+  pos: number;
+}
+
 /**
- * Managers slider: a snap-scrolling track with arrows and dots. The active
- * card is derived from the scroll offset, so touch, drag and buttons agree.
+ * Managers coverflow: exactly five portraits are visible at once. The middle
+ * card is the active manager and is larger than the two cards on each side.
+ * Arrows, dots and clicking a side card move the focus.
  */
 @Component({
   selector: 'app-managers-section',
@@ -35,50 +42,46 @@ import { Icon } from '../../shared/icon';
           </div>
         </header>
 
-        <div class="slider">
-          <ul
-            #track
-            class="track"
-            (scroll)="onScroll()"
-            tabindex="0"
-            [attr.aria-label]="i18n.t('managers.title')"
-          >
-            @for (person of items(); track person.name; let i = $index) {
-              <li class="slide">
-                <a class="card" [routerLink]="href('/managers')">
-                  <span class="card__media">
-                    <img [src]="person.image" [alt]="person.name" loading="lazy" width="420" height="520" />
-                    <span class="card__shade" aria-hidden="true"></span>
-                    <span class="card__go" aria-hidden="true">
-                      <app-icon name="arrow-left" [size]="16" />
-                    </span>
-                    <span class="card__info">
-                      <span class="card__role">{{ person.role }}</span>
-                      <span class="card__name">{{ person.name }}</span>
-                    </span>
-                  </span>
-                </a>
-              </li>
-            }
-          </ul>
+        <div class="stage" [attr.aria-label]="i18n.t('managers.title')">
+          @for (slide of slides(); track slide.index) {
+            <article
+              class="card"
+              [class.card--center]="slide.pos === 0"
+              [class.card--side]="slide.pos !== 0"
+              [class.card--outer]="slide.pos === -2 || slide.pos === 2"
+            >
+              <a class="card__media" [routerLink]="href('/managers')">
+                <img [src]="slide.person.image" [alt]="slide.person.name" loading="lazy" width="420" height="520" />
+                <span class="card__shade" aria-hidden="true"></span>
+                <span class="card__info">
+                  <span class="card__role">{{ slide.person.role }}</span>
+                  <span class="card__name">{{ slide.person.name }}</span>
+                </span>
+              </a>
+              @if (slide.pos !== 0) {
+                <button
+                  type="button"
+                  class="card__pick"
+                  (click)="goTo(slide.index)"
+                  [attr.aria-label]="slide.person.name"
+                ></button>
+              }
+            </article>
+          }
+        </div>
 
-          <div class="progress" aria-hidden="true">
-            <span class="progress__bar" [style.width.%]="progress()"></span>
-          </div>
-
-          <div class="dots" role="tablist" [attr.aria-label]="i18n.t('managers.title')">
-            @for (person of items(); track person.name; let i = $index) {
-              <button
-                type="button"
-                role="tab"
-                class="dots__dot"
-                [class.dots__dot--active]="i === active()"
-                [attr.aria-selected]="i === active()"
-                [attr.aria-label]="person.name"
-                (click)="goTo(i)"
-              ></button>
-            }
-          </div>
+        <div class="dots" role="tablist" [attr.aria-label]="i18n.t('managers.title')">
+          @for (person of items(); track person.name; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              class="dots__dot"
+              [class.dots__dot--active]="i === active()"
+              [attr.aria-selected]="i === active()"
+              [attr.aria-label]="person.name"
+              (click)="goTo(i)"
+            ></button>
+          }
         </div>
 
         <div class="managers__foot">
@@ -151,46 +154,42 @@ import { Icon } from '../../shared/icon';
       transform: translateY(-2px);
     }
 
-    .slider {
-      position: relative;
-    }
-
-    .track {
+    .stage {
       display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 25%);
-      gap: clamp(0.85rem, 1.6vw, 1.35rem);
-      list-style: none;
-      padding: 0.35rem 0 0.9rem;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      overscroll-behavior-inline: contain;
-    }
-
-    .track::-webkit-scrollbar {
-      display: none;
-    }
-
-    .slide {
-      scroll-snap-align: start;
+      grid-template-columns: 1fr 1fr 1.45fr 1fr 1fr;
+      gap: clamp(0.55rem, 1.1vw, 1rem);
+      align-items: center;
+      min-height: 300px;
     }
 
     .card {
-      display: block;
       position: relative;
       border-radius: var(--ry-radius-lg);
       overflow: hidden;
       box-shadow: 0 20px 40px -34px rgba(15, 53, 32, 0.6);
       transition:
         transform 0.35s var(--ry-ease),
-        box-shadow 0.35s var(--ry-ease);
+        box-shadow 0.35s var(--ry-ease),
+        opacity 0.35s var(--ry-ease);
+    }
+
+    .card--side {
+      opacity: 0.9;
+    }
+
+    .card--outer {
+      opacity: 0.78;
     }
 
     .card:hover {
-      transform: translateY(-6px);
+      opacity: 1;
+      transform: translateY(-5px);
       box-shadow: var(--ry-shadow-lift);
+    }
+
+    .card--center {
+      box-shadow: var(--ry-shadow-lift);
+      z-index: 2;
     }
 
     .card__media {
@@ -199,6 +198,10 @@ import { Icon } from '../../shared/icon';
       aspect-ratio: 1 / 1.12;
       background: var(--ry-cream);
       overflow: hidden;
+    }
+
+    .card--center .card__media {
+      aspect-ratio: 1 / 1.32;
     }
 
     .card__media img {
@@ -226,27 +229,13 @@ import { Icon } from '../../shared/icon';
         linear-gradient(to top, rgba(8, 32, 18, 0.15), transparent 40%);
     }
 
-    .card__go {
+    .card__pick {
       position: absolute;
-      inset-inline-start: 1rem;
-      top: 0.9rem;
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--ry-gold);
-      color: #2a1e06;
-      opacity: 0;
-      transform: translateY(-6px);
-      transition:
-        opacity 0.25s var(--ry-ease),
-        transform 0.25s var(--ry-ease);
-    }
-
-    .card:hover .card__go {
-      opacity: 1;
-      transform: none;
+      inset: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      z-index: 3;
     }
 
     .card__info {
@@ -256,8 +245,14 @@ import { Icon } from '../../shared/icon';
       display: flex;
       flex-direction: column;
       gap: 0.35rem;
-      padding: 1rem 1.05rem 1.15rem;
+      padding: 0.9rem 0.9rem 1rem;
       color: var(--ry-on-green);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .card--center .card__info {
+      padding: 1.1rem 1.15rem 1.3rem;
     }
 
     .card__role {
@@ -269,7 +264,6 @@ import { Icon } from '../../shared/icon';
       border: 1px solid rgba(246, 243, 232, 0.22);
       border-radius: 999px;
       padding: 0.12rem 0.55rem;
-      backdrop-filter: blur(4px);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -278,32 +272,21 @@ import { Icon } from '../../shared/icon';
 
     .card__name {
       font-family: var(--ry-font-display);
-      font-size: 1.05rem;
+      font-size: 0.92rem;
       font-weight: 700;
       line-height: 1.5;
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
     }
 
-    .progress {
-      height: 3px;
-      border-radius: 999px;
-      background: var(--ry-cream-deep);
-      overflow: hidden;
-      direction: ltr;
-    }
-
-    .progress__bar {
-      display: block;
-      height: 100%;
-      background: linear-gradient(90deg, var(--ry-green), var(--ry-leaf));
-      transition: width 0.2s var(--ry-ease);
+    .card--center .card__name {
+      font-size: 1.18rem;
     }
 
     .dots {
       display: flex;
       justify-content: center;
       gap: 0.4rem;
-      margin-top: 0.9rem;
+      margin-top: 1.25rem;
     }
 
     .dots__dot {
@@ -330,30 +313,32 @@ import { Icon } from '../../shared/icon';
       margin-top: 1.2rem;
     }
 
-    @media (max-width: 1040px) {
-      .track {
-        grid-auto-columns: minmax(0, 33.33%);
-      }
-    }
-
-    @media (max-width: 760px) {
-      .track {
-        grid-auto-columns: minmax(220px, 66%);
+    @media (max-width: 900px) {
+      .stage {
+        grid-template-columns: 1fr 1.4fr 1fr;
+        min-height: 240px;
       }
 
-      .card__go {
-        opacity: 1;
-        transform: none;
-      }
-
-      .managers__nav {
+      .card--outer {
         display: none;
       }
     }
 
-    @media (max-width: 460px) {
-      .track {
-        grid-auto-columns: 78%;
+    @media (max-width: 620px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .card--side {
+        display: none;
+      }
+
+      .card--center .card__media {
+        aspect-ratio: 1 / 1.12;
+      }
+
+      .managers__nav {
+        display: none;
       }
     }
   `,
@@ -363,41 +348,40 @@ export class ManagersSection {
   readonly href = href;
   readonly i18n = inject(LocaleService);
 
-  private readonly track = viewChild<ElementRef<HTMLElement>>('track');
-  readonly active = signal(0);
-  readonly progress = signal(0);
+  readonly active = signal(2);
+
+  readonly slides = computed<Slide[]>(() => {
+    const list = this.items();
+    const total = list.length;
+    if (total === 0) {
+      return [];
+    }
+    if (total <= 5) {
+      const center = Math.floor((total - 1) / 2);
+      return list.map((person, index) => ({ person, index, pos: index - center }));
+    }
+    const current = Math.min(this.active(), total - 1);
+    const out: Slide[] = [];
+    for (let pos = -2; pos <= 2; pos++) {
+      const index = ((current + pos) % total + total) % total;
+      out.push({ person: list[index], index, pos });
+    }
+    return out;
+  });
 
   move(direction: number): void {
-    const element = this.track()?.nativeElement;
-    if (!element) {
+    const total = this.items().length;
+    if (total === 0) {
       return;
     }
-    const card = element.querySelector<HTMLElement>('.slide');
-    const step = (card?.offsetWidth ?? element.clientWidth / 2) + 16;
-    // RTL: scrollLeft runs from 0 to -max, so next is a negative delta.
-    element.scrollBy({ left: -direction * step, behavior: 'smooth' });
+    this.active.update((current) => ((current + direction) % total + total) % total);
   }
 
   goTo(index: number): void {
-    const element = this.track()?.nativeElement;
-    if (!element) {
+    const total = this.items().length;
+    if (total === 0) {
       return;
     }
-    const card = element.querySelectorAll<HTMLElement>('.slide')[index];
-    card?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
-  }
-
-  onScroll(): void {
-    const element = this.track()?.nativeElement;
-    if (!element) {
-      return;
-    }
-    const max = element.scrollWidth - element.clientWidth;
-    const position = Math.abs(element.scrollLeft);
-    this.progress.set(max > 0 ? Math.min(100, Math.round((position / max) * 100)) : 0);
-
-    const card = element.querySelector<HTMLElement>('.slide');
-    const step = (card?.offsetWidth ?? 1) + 16;
-    this.active.set(Math.min(this.items().length - 1, Math.round(position / step)));
+    this.active.set(((index % total) + total) % total);
   }
 }

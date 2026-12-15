@@ -1,6 +1,8 @@
 import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiClient, ProductAdmin, ProductTranslation } from '../../core/api/api-client';
+import { ConfirmService } from '../../core/ui/confirm.service';
+import { ImageField } from '../../shared/image-field';
 
 const CATEGORIES = [
   { value: 1, label: 'خمیرمایه خشک' },
@@ -11,7 +13,7 @@ const CATEGORIES = [
 
 @Component({
   selector: 'app-admin-products',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ImageField],
   template: `
     <header class="admin-head">
       <h1>محصولات</h1>
@@ -67,10 +69,10 @@ const CATEGORIES = [
             <span>کد کالا</span>
             <input formControlName="code" dir="ltr" />
           </label>
-          <label class="admin-field admin-field--wide">
-            <span>مسیر تصویر</span>
-            <input formControlName="imagePath" dir="ltr" placeholder="media/products/..." />
-          </label>
+          <div class="admin-field admin-field--wide">
+            <span>تصویر محصول</span>
+            <app-image-field formControlName="imagePath" />
+          </div>
           <label class="admin-field">
             <span>ترتیب نمایش</span>
             <input formControlName="sortOrder" type="number" />
@@ -137,6 +139,7 @@ const CATEGORIES = [
 export class AdminProductsPage {
   private readonly api = inject(ApiClient);
   private readonly fb = inject(FormBuilder);
+  private readonly confirm = inject(ConfirmService);
 
   readonly categories = CATEGORIES;
   readonly products = signal<ProductAdmin[]>([]);
@@ -287,8 +290,12 @@ export class AdminProductsPage {
     }
   }
 
-  remove(product: ProductAdmin): void {
-    if (typeof window !== 'undefined' && !window.confirm(`محصول «${this.faName(product)}» حذف شود؟`)) {
+  async remove(product: ProductAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`محصول «${this.faName(product)}» حذف شود؟`, {
+      title: 'حذف محصول',
+      confirmLabel: 'حذف محصول',
+    });
+    if (!ok) {
       return;
     }
 

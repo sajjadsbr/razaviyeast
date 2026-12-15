@@ -46,6 +46,11 @@ export class SiteHeader implements OnDestroy {
     });
   }
 
+  setMenu(label: string): void {
+    this.clearCloseTimer();
+    this.openMenu.set(label);
+  }
+
   toggleMenu(label: string): void {
     this.clearCloseTimer();
     this.openMenu.update((current) => (current === label ? null : label));
@@ -53,7 +58,7 @@ export class SiteHeader implements OnDestroy {
 
   scheduleCloseMenu(): void {
     this.clearCloseTimer();
-    this.closeTimer = setTimeout(() => this.openMenu.set(null), 1000);
+    this.closeTimer = setTimeout(() => this.openMenu.set(null), 500);
   }
 
   cancelCloseMenu(): void {
@@ -149,7 +154,14 @@ export class SiteHeader implements OnDestroy {
 
   @HostListener('window:scroll')
   onScroll(): void {
-    this.scrolled.set(window.scrollY > 8);
+    const y = window.scrollY;
+    // Hysteresis: a single threshold makes the bar collapse, which shifts the
+    // page and flips the threshold again, so the header jumps up and down.
+    if (!this.scrolled() && y > 48) {
+      this.scrolled.set(true);
+    } else if (this.scrolled() && y < 8) {
+      this.scrolled.set(false);
+    }
   }
 
   private syncScrollLock(lock: boolean): void {

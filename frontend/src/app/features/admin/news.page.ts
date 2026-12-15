@@ -1,10 +1,13 @@
 import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiClient, NewsAdmin, NewsTranslation } from '../../core/api/api-client';
+import { ConfirmService } from '../../core/ui/confirm.service';
+import { ImageField } from '../../shared/image-field';
+import { JalaliDateField } from '../../shared/jalali-date-field';
 
 @Component({
   selector: 'app-admin-news',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ImageField, JalaliDateField],
   template: `
     <header class="admin-head">
       <h1>اخبار و اطلاعیه‌ها</h1>
@@ -26,14 +29,14 @@ import { ApiClient, NewsAdmin, NewsTranslation } from '../../core/api/api-client
             <span>نشانی (slug)</span>
             <input formControlName="slug" dir="ltr" />
           </label>
-          <label class="admin-field">
+          <div class="admin-field">
             <span>تاریخ انتشار</span>
-            <input formControlName="publishedAt" type="date" dir="ltr" />
-          </label>
-          <label class="admin-field admin-field--wide">
-            <span>مسیر تصویر</span>
-            <input formControlName="imagePath" dir="ltr" />
-          </label>
+            <app-jalali-date-field formControlName="publishedAt" label="تاریخ انتشار" />
+          </div>
+          <div class="admin-field admin-field--wide">
+            <span>تصویر خبر</span>
+            <app-image-field formControlName="imagePath" />
+          </div>
           <label class="admin-check">
             <input formControlName="isPublished" type="checkbox" />
             منتشر شود
@@ -96,6 +99,7 @@ import { ApiClient, NewsAdmin, NewsTranslation } from '../../core/api/api-client
 export class AdminNewsPage {
   private readonly api = inject(ApiClient);
   private readonly fb = inject(FormBuilder);
+  private readonly confirm = inject(ConfirmService);
 
   readonly news = signal<NewsAdmin[]>([]);
   readonly editing = signal(false);
@@ -212,8 +216,12 @@ export class AdminNewsPage {
     }
   }
 
-  remove(item: NewsAdmin): void {
-    if (typeof window !== 'undefined' && !window.confirm(`خبر «${this.title(item)}» حذف شود؟`)) {
+  async remove(item: NewsAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`خبر «${this.title(item)}» حذف شود؟`, {
+      title: 'حذف خبر',
+      confirmLabel: 'حذف خبر',
+    });
+    if (!ok) {
       return;
     }
 

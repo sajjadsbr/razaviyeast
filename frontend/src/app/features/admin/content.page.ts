@@ -1,5 +1,7 @@
 import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ConfirmService } from '../../core/ui/confirm.service';
+import { ImageField } from '../../shared/image-field';
 import {
   ApiClient,
   AwardAdmin,
@@ -33,7 +35,7 @@ function blankTranslations(): ContentTranslation[] {
 
 @Component({
   selector: 'app-admin-content',
-  imports: [FormsModule],
+  imports: [FormsModule, ImageField],
   template: `
     <header class="admin-head">
       <h1>مدیریت محتوا</h1>
@@ -70,10 +72,10 @@ function blankTranslations(): ContentTranslation[] {
               <span>سال</span>
               <input type="number" [ngModel]="year()" (ngModelChange)="year.set($event)" />
             </label>
-            <label class="admin-field">
-              <span>مسیر تصویر</span>
-              <input dir="ltr" [ngModel]="imagePath()" (ngModelChange)="imagePath.set($event)" />
-            </label>
+            <div class="admin-field admin-field--wide">
+              <span>تصویر افتخار</span>
+              <app-image-field [ngModel]="imagePath()" (ngModelChange)="imagePath.set($event)" />
+            </div>
           }
 
           @if (kind() === 'person') {
@@ -84,10 +86,10 @@ function blankTranslations(): ContentTranslation[] {
                 <option value="Board">هیئت‌مدیره</option>
               </select>
             </label>
-            <label class="admin-field">
-              <span>مسیر تصویر</span>
-              <input dir="ltr" [ngModel]="imagePath()" (ngModelChange)="imagePath.set($event)" />
-            </label>
+            <div class="admin-field admin-field--wide">
+              <span>تصویر شخص</span>
+              <app-image-field [ngModel]="imagePath()" (ngModelChange)="imagePath.set($event)" />
+            </div>
           }
 
           @if (kind() === 'stock' || kind() === 'page') {
@@ -450,6 +452,7 @@ function blankTranslations(): ContentTranslation[] {
 })
 export class AdminContentPage {
   private readonly api = inject(ApiClient);
+  private readonly confirm = inject(ConfirmService);
 
   readonly tabs: { value: Tab; label: string }[] = [
     { value: 'awards', label: 'افتخارات' },
@@ -763,29 +766,33 @@ export class AdminContentPage {
     }
   }
 
-  removeAward(row: AwardAdmin): void {
-    if (typeof window !== 'undefined' && !window.confirm(`«${this.trOf(row.translations)}» حذف شود؟`)) {
+  async removeAward(row: AwardAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`«${this.trOf(row.translations)}» حذف شود؟`, { title: 'حذف مورد', confirmLabel: 'حذف' });
+    if (!ok) {
       return;
     }
     this.api.deleteAward(row.id).subscribe({ next: () => this.reload('awards') });
   }
 
-  removePerson(row: PersonAdmin): void {
-    if (typeof window !== 'undefined' && !window.confirm(`«${this.trOf(row.translations)}» حذف شود؟`)) {
+  async removePerson(row: PersonAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`«${this.trOf(row.translations)}» حذف شود؟`, { title: 'حذف مورد', confirmLabel: 'حذف' });
+    if (!ok) {
       return;
     }
     this.api.deletePerson(row.id).subscribe({ next: () => this.reload('people') });
   }
 
-  removeStock(row: StockGroupAdmin): void {
-    if (typeof window !== 'undefined' && !window.confirm(`«${this.trOf(row.translations)}» حذف شود؟`)) {
+  async removeStock(row: StockGroupAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`«${this.trOf(row.translations)}» حذف شود؟`, { title: 'حذف مورد', confirmLabel: 'حذف' });
+    if (!ok) {
       return;
     }
     this.api.deleteStockGroup(row.id).subscribe({ next: () => this.reload('stock') });
   }
 
-  removePage(row: PageAdmin): void {
-    if (typeof window !== 'undefined' && !window.confirm(`«${this.trOf(row.translations)}» حذف شود؟`)) {
+  async removePage(row: PageAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`«${this.trOf(row.translations)}» حذف شود؟`, { title: 'حذف مورد', confirmLabel: 'حذف' });
+    if (!ok) {
       return;
     }
     this.api.deletePage(row.id).subscribe({ next: () => this.reload('pages') });

@@ -81,6 +81,7 @@ public static class DependencyInjection
         services.AddScoped<ICaptchaService, CaptchaService>();
         services.AddSingleton(jwtOptions);
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
+        services.AddSingleton<IEmailSender, LogEmailSender>();
 
         services.AddApplication();
         return services;

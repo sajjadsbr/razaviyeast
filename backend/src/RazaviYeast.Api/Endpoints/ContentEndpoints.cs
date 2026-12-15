@@ -38,6 +38,15 @@ public static class ContentEndpoints
             Results.Ok(await content.PublicAgenciesAsync(foreign, ct).ConfigureAwait(false)));
         publicGroup.MapGet("/site/settings", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.SiteSettingsAsync(ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/blog", async (string? locale, string? category, string? search, ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicBlogAsync(locale, category, search, ct).ConfigureAwait(false)));
+        publicGroup.MapGet("/blog/{slug}", async (string slug, string? locale, ContentService content, CancellationToken ct) =>
+            {
+                var post = await content.PublicBlogPostAsync(slug, locale, ct).ConfigureAwait(false);
+                return post is null ? Results.NotFound() : Results.Ok(post);
+            });
+        publicGroup.MapGet("/tenders", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.PublicTendersAsync(ct).ConfigureAwait(false)));
 
         // The whole public content as one JSON document (the blob snapshot).
         publicGroup.MapGet("/site/snapshot", async (AppDbContext db, CancellationToken ct) =>
@@ -122,6 +131,24 @@ public static class ContentEndpoints
                 await content.SaveSiteSettingsAsync(input, ct).ConfigureAwait(false);
                 return Results.Ok(input);
             });
+
+        admin.MapGet("/blog", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.BlogPostsAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/blog", async (BlogAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/blog", new { id = await content.SaveBlogPostAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/blog/{id:int}", async (int id, BlogAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveBlogPostAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/blog/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteBlogPostAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        admin.MapGet("/tenders", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.TendersAsync(ct).ConfigureAwait(false)));
+        admin.MapPost("/tenders", async (TenderAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/tenders", new { id = await content.SaveTenderAsync(null, input, ct).ConfigureAwait(false) }));
+        admin.MapPut("/tenders/{id:int}", async (int id, TenderAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveTenderAsync(id, input, ct).ConfigureAwait(false) }));
+        admin.MapDelete("/tenders/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteTenderAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
 
         admin.MapGet("/footer", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.FooterAsync(ct).ConfigureAwait(false)));

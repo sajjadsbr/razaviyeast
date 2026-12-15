@@ -32,6 +32,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RazaviYeast.Domain.Settings.FooterSettings> FooterSettings => Set<RazaviYeast.Domain.Settings.FooterSettings>();
     public DbSet<RazaviYeast.Domain.Settings.SiteSettings> SiteSettings => Set<RazaviYeast.Domain.Settings.SiteSettings>();
     public DbSet<SiteSnapshot> SiteSnapshots => Set<SiteSnapshot>();
+    public DbSet<SiteUser> SiteUsers => Set<SiteUser>();
+    public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
+    public DbSet<Tender> Tenders => Set<Tender>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -219,6 +222,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(agency => agency.Phone).HasMaxLength(60);
             entity.Property(agency => agency.Address).HasMaxLength(600);
             entity.Property(agency => agency.Website).HasMaxLength(300);
+            entity.Property(agency => agency.ImagePath).HasMaxLength(400);
             entity.HasQueryFilter(agency => !agency.IsDeleted);
         });
 
@@ -240,6 +244,57 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.Property(snapshot => snapshot.Source).HasMaxLength(200);
             entity.Property(snapshot => snapshot.Json).IsRequired();
+        });
+
+        modelBuilder.Entity<SiteUser>(entity =>
+        {
+            entity.ToTable("SiteUsers");
+            entity.HasIndex(user => user.UserName).IsUnique();
+            entity.Property(user => user.UserName).HasMaxLength(200).IsRequired();
+            entity.Property(user => user.DisplayName).HasMaxLength(150);
+            entity.Property(user => user.Phone).HasMaxLength(30);
+            entity.Property(user => user.PasswordHash).HasMaxLength(400);
+            entity.Property(user => user.ResetTokenHash).HasMaxLength(128);
+            entity.HasQueryFilter(user => !user.IsDeleted);
+        });
+
+        modelBuilder.Entity<BlogPost>(entity =>
+        {
+            entity.HasIndex(post => post.Slug).IsUnique();
+            entity.Property(post => post.Slug).HasMaxLength(160).IsRequired();
+            entity.Property(post => post.Category).HasMaxLength(80);
+            entity.Property(post => post.ImagePath).HasMaxLength(400);
+            entity.HasQueryFilter(post => !post.IsDeleted);
+            entity.HasMany(post => post.Translations)
+                .WithOne(translation => translation.BlogPost)
+                .HasForeignKey(translation => translation.BlogPostId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BlogPostTranslation>(entity =>
+        {
+            entity.HasIndex(translation => new { translation.BlogPostId, translation.LanguageCode }).IsUnique();
+            entity.Property(translation => translation.LanguageCode).HasMaxLength(5);
+            entity.Property(translation => translation.Title).HasMaxLength(300).IsRequired();
+            entity.Property(translation => translation.Summary).HasMaxLength(1500);
+            entity.HasQueryFilter(translation => !translation.BlogPost!.IsDeleted);
+        });
+
+        modelBuilder.Entity<Tender>(entity =>
+        {
+            entity.Property(tender => tender.Code).HasMaxLength(60);
+            entity.Property(tender => tender.Title).HasMaxLength(300).IsRequired();
+            entity.Property(tender => tender.Type).HasMaxLength(20);
+            entity.Property(tender => tender.Status).HasMaxLength(20);
+            entity.Property(tender => tender.AttachmentPath).HasMaxLength(500);
+            entity.HasQueryFilter(tender => !tender.IsDeleted);
+        });
+
+        modelBuilder.Entity<RazaviYeast.Domain.Settings.SiteSettings>(entity =>
+        {
+            entity.Property(settings => settings.DefaultLocale).HasMaxLength(5);
+            entity.Property(settings => settings.FontFamily).HasMaxLength(30);
+            entity.Property(settings => settings.Theme).HasMaxLength(20);
         });
 
         modelBuilder.Entity<RazaviYeast.Domain.Settings.FooterSettings>(entity =>
@@ -272,8 +327,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasIndex(log => log.Timestamp);
             entity.Property(log => log.Level).HasMaxLength(20).IsRequired();
             entity.Property(log => log.Category).HasMaxLength(200).IsRequired();
-            entity.Property(log => log.Message).HasMaxLength(2000).IsRequired();
-            entity.Property(log => log.Exception).HasMaxLength(8000);
+            entity.Property(log => log.Message).HasMaxLength(8000).IsRequired();
+            entity.Property(log => log.Exception).HasMaxLength(20000);
             entity.Property(log => log.Path).HasMaxLength(500);
             entity.Property(log => log.Method).HasMaxLength(10);
             entity.Property(log => log.UserName).HasMaxLength(64);

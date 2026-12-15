@@ -33,6 +33,8 @@ public static class DatabaseSeeder
         await SeedMenuAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedFooterAsync(db, cancellationToken).ConfigureAwait(false);
         await SeedSiteSettingsAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedBlogAsync(db, cancellationToken).ConfigureAwait(false);
+        await SeedTendersAsync(db, cancellationToken).ConfigureAwait(false);
         await SiteSnapshotSeeder.ApplyAsync(db, cancellationToken).ConfigureAwait(false);
     }
 
@@ -48,6 +50,10 @@ public static class DatabaseSeeder
                 "پخش زنده و تصاویر حریم مطهر رضوی.",
                 "پخش زنده حرم مطهر رضوی و تصاویر منتخب از فضای معنوی حرم، برای مخاطبان شرکت خمیرمایه رضوی در دسترس است.",
                 cancellationToken).ConfigureAwait(false);
+            foreach (var extra in ExtraPages)
+            {
+                await EnsurePageAsync(db, extra.Slug, extra.Sort, extra.Title, extra.Lede, extra.Body, cancellationToken).ConfigureAwait(false);
+            }
             return;
         }
 
@@ -73,7 +79,7 @@ public static class DatabaseSeeder
                 "محتوای این وب‌سایت برای اطلاع‌رسانی عمومی منتشر شده است. بازنشر محتوا با ذکر منبع مجاز است."),
         };
 
-        foreach (var page in pages)
+        foreach (var page in pages.Concat(ExtraPages))
         {
             db.Pages.Add(new Page
             {
@@ -93,6 +99,123 @@ public static class DatabaseSeeder
             });
         }
 
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static readonly (string Slug, int Sort, string Title, string Lede, string Body)[] ExtraPages =
+    [
+        ("faq", 7, "پرسش‌های متداول",
+            "پاسخ پرسش‌های رایج درباره خمیرمایه، شرایط نگهداری و مصرف.",
+            "خمیرمایه خشک را چگونه نگهداری کنیم؟\nخمیرمایه خشک را در محیط خشک و خنک، زیر ۲۰ درجه سانتی‌گراد و دور از رطوبت نگهداری کنید. پس از هر بار مصرف هوای داخل بسته را خارج و درب آن را محکم ببندید.\n\nمدت ماندگاری خمیرمایه چقدر است؟\nخمیرمایه خشک در صورت باز نشدن بسته تا ۲ سال و خمیرمایه تازه در یخچال با دمای ۴ تا ۶ درجه تا ۳ هفته پس از تولید قابل مصرف است.\n\nمقدار مصرف خمیرمایه در خمیر چقدر است؟\nمیزان مصرف به نوع آرد و محصول بستگی دارد. برای مشاوره دقیق با کارشناسان فنی شرکت تماس بگیرید.\n\nآیا خمیرمایه رضوی در بسته‌بندی‌های صنعتی هم عرضه می‌شود؟\nبله، بسته‌های ۸۵ گرمی تا کیسه‌های ۱۰ و ۲۰ کیلوگرمی برای مصارف خانگی، نانوایی‌ها و کارخانه‌ها موجود است."),
+        ("links", 8, "پیوندهای مفید",
+            "پیوند به پایگاه‌های مرتبط با صنعت، بورس و مجموعه رضوی.",
+            "بنیاد رضوی: https://bonyadrazavi.ir/\nدرگاه اصلی آستان قدس رضوی: https://www.razavi.ir/\nسامانه جامع تجارت ایران: https://www.ntsw.ir/\nسامانه جامع اطلاع‌رسانی ناشران (کدال): https://codal.ir\nسازمان غذا و دارو: https://www.fda.gov.ir/\nوزارت صنعت، معدن و تجارت: https://www.mimt.gov.ir/\nآستان نیوز: https://news.razavi.ir/\nاتحادیه نان‌های صنعتی کشور: http://iranbread.ir/index.html\nشرکت مدیریت فناوری بورس تهران: http://www.tsetmc.com/\nسندیکای تولیدکنندگان خمیرمایه ایران: https://www.iranyeast.com/"),
+    ];
+
+    private static async Task SeedBlogAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.BlogPosts.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var posts = new (string Slug, string Category, string Image, DateTimeOffset PublishedAt, string Title, string Summary, string Body)[]
+        {
+            ("dry-vs-fresh-yeast", "خمیرمایه", "media/products/khoshk-500-razavi.webp", at(2026, 11, 20),
+                "تفاوت خمیرمایه خشک و تازه در پخت نان",
+                "کدام خمیرمایه برای نانوایی شما مناسب‌تر است؟ مقایسه ماندگاری، شرایط نگهداری و کاربرد خمیرمایه خشک و تازه.",
+                "خمیرمایه خشک با رطوبت پایین و ماندگاری بالا، حمل و نگهداری ساده‌تری دارد و برای کارگاه‌ها و خطوط صنعتی گزینه‌ای مطمئن است. خمیرمایه تازه در یخچال با دمای ۴ تا ۶ درجه نگهداری می‌شود و تا سه هفته پس از تولید قابل مصرف است. برای رسیدن به بهترین نتیجه، نوع خمیرمایه و مقدار مصرف را با نوع آرد و زمان تخمیر هماهنگ کنید."),
+            ("yeast-storage-guide", "نگهداری", "media/products/khoshk-85.webp", at(2026, 10, 12),
+                "راهنمای نگهداری خمیرمایه خشک برای حفظ کیفیت",
+                "چند نکته ساده که از افت کیفیت خمیرمایه خشک جلوگیری می‌کند.",
+                "خمیرمایه یک موجود زنده است و گرما و رطوبت فعالیت آن را کاهش می‌دهد. بسته را در محیط خشک و خنک زیر ۲۰ درجه سانتی‌گراد نگهداری کنید، پس از هر بار مصرف هوای داخل بسته را خارج و درب آن را محکم ببندید و از قرار دادن بسته در مجاورت مواد مرطوب یا گرم پرهیز کنید."),
+            ("bread-improver-role", "بهبوددهنده", "media/products/behbood-dehande-toast.webp", at(2026, 9, 2),
+                "بهبوددهنده نان چیست و چه نقشی در کیفیت نان دارد؟",
+                "آشنایی با کاربرد بهبوددهنده‌ها در نان تست، برگر و باگت و تاثیر آن‌ها بر بافت، عطر و ماندگاری نان.",
+                "بهبوددهنده‌های نان با سازگاری با آرد، به نرمی و بافت اسفنجی خمیر کمک می‌کنند و عطر، طعم و رنگ پوسته را بهبود می‌بخشند. محصولات رضوی برای نان برگر، تست و باگت به صورت تخصصی فرمول‌بندی شده‌اند و ماندگاری نان را افزایش می‌دهند."),
+            ("yeast-fermentation", "علمی", "media/production-line.webp", at(2026, 8, 15),
+                "تخمیر چیست و چگونه بر بافت نان اثر می‌گذارد؟",
+                "نگاهی ساده به فرایند تخمیر و نقش خمیرمایه در تولید گاز و توسعه حجم خمیر.",
+                "در فرایند تخمیر، خمیرمایه قندهای موجود در خمیر را مصرف می‌کند و گاز دی‌اکسید کربن تولید می‌کند. این گاز در شبکه گلوتن محبوس می‌شود و خمیر را ورز آورده و بافت اسفنجی را شکل می‌دهد. زمان و دمای مناسب تخمیر، عطر و طعم نهایی نان را تعیین می‌کند."),
+            ("industrial-packaging", "محصولات", "media/products/khoshk-20kg.webp", at(2026, 7, 10),
+                "بسته‌بندی صنعتی خمیرمایه برای خطوط تولید",
+                "چرا کارخانه‌ها از کیسه‌های ۱۰ و ۲۰ کیلوگرمی استفاده می‌کنند؟",
+                "کیسه‌های صنعتی خمیرمایه خشک برای مصرف مستمر کارخانه‌های نان و صنایع غذایی طراحی شده‌اند. این بسته‌ها با ماندگاری مناسب و بسته‌بندی مقاوم، جابه‌جایی و انبارش را ساده می‌کنند و برای خطوط تولید انبوه صرفه اقتصادی دارند."),
+            ("quality-certificates", "کیفیت", "media/factory.webp", at(2026, 6, 5),
+                "استانداردها و کنترل کیفیت در خمیرمایه رضوی",
+                "از آزمایشگاه کنترل کیفیت تا گواهی‌های استاندارد؛ مسیر تضمین کیفیت هر بسته محصول.",
+                "در شرکت خمیرمایه رضوی، مواد اولیه پیش از ورود به خط تولید و محصول نهایی پیش از بسته‌بندی در آزمایشگاه کنترل کیفیت بررسی می‌شوند. رعایت استانداردهای بهداشتی و صنعتی، پشتوانه اعتماد مشتریان داخلی و خارجی است."),
+        };
+
+        foreach (var post in posts)
+        {
+            db.BlogPosts.Add(new BlogPost
+            {
+                Slug = post.Slug,
+                Category = post.Category,
+                ImagePath = post.Image,
+                PublishedAt = post.PublishedAt,
+                IsPublished = true,
+                Translations =
+                {
+                    new BlogPostTranslation
+                    {
+                        LanguageCode = "fa",
+                        Title = post.Title,
+                        Summary = post.Summary,
+                        Body = post.Body,
+                    },
+                },
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task SeedTendersAsync(AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.Tenders.IgnoreQueryFilters().AnyAsync(cancellationToken).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        db.Tenders.AddRange(
+            new Tender
+            {
+                Code = "RY-1405-01",
+                Title = "مناقصه تأمین ورق مقوایی و کارتن بسته‌بندی",
+                Description = "شرکت خمیرمایه رضوی در نظر دارد تأمین ورق مقوایی و کارتن بسته‌بندی مورد نیاز خود را از طریق مناقصه به تولیدکنندگان واجد شرایط واگذار کند. متقاضیان می‌توانند سوابق و توان تولیدی خود را به دفتر بازرگانی ارسال کنند.",
+                Type = "tender",
+                Status = "open",
+                PublishedAt = new DateTimeOffset(2026, 11, 25, 8, 0, 0, TimeSpan.FromHours(3.5)),
+                Deadline = new DateTimeOffset(2026, 12, 30, 14, 0, 0, TimeSpan.FromHours(3.5)),
+                IsPublished = true,
+                SortOrder = 1,
+            },
+            new Tender
+            {
+                Code = "RY-1405-02",
+                Title = "مزایده فروش ضایعات و بشکه‌های مستعمل",
+                Description = "شرکت خمیرمایه رضوی قصد دارد مقادیری بشکه و ضایعات فلزی مستعمل را از طریق مزایده به فروش برساند. متقاضیان برای بازدید و دریافت شرایط به واحد تدارکات مراجعه کنند.",
+                Type = "auction",
+                Status = "open",
+                PublishedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.FromHours(3.5)),
+                Deadline = new DateTimeOffset(2027, 1, 5, 12, 0, 0, TimeSpan.FromHours(3.5)),
+                IsPublished = true,
+                SortOrder = 2,
+            },
+            new Tender
+            {
+                Code = "RY-1405-03",
+                Title = "مناقصه خدمات حمل و نقل محصولات",
+                Description = "انتخاب پیمانکار واجد شرایط برای حمل و نقل محصولات خمیرمایه خشک و تازه به سراسر کشور. نتایج مناقصه پس از بررسی پیشنهادها اعلام می‌شود.",
+                Type = "tender",
+                Status = "closed",
+                PublishedAt = new DateTimeOffset(2026, 10, 10, 8, 0, 0, TimeSpan.FromHours(3.5)),
+                Deadline = new DateTimeOffset(2026, 11, 10, 12, 0, 0, TimeSpan.FromHours(3.5)),
+                IsPublished = true,
+                SortOrder = 3,
+            });
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -634,10 +757,28 @@ public static class DatabaseSeeder
         var parentOther = await db.MenuItems.IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.Label == "سایر" && m.ParentId == null, cancellationToken)
             .ConfigureAwait(false);
-        if (parentOther is not null &&
-            !await db.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.Path == "/p/live-shrine", cancellationToken).ConfigureAwait(false))
+        if (parentOther is not null)
         {
-            db.MenuItems.Add(NewMenu(parentOther.Id, "حریم مطهر رضوی (زنده)", "/p/live-shrine", "image", 5));
+            var otherChildren = new (string Label, string Path, string Icon, int Sort)[]
+            {
+                ("مزایدات و مناقصات", "/p/tenders", "file", 1),
+                ("مدیا", "/p/media", "image", 2),
+                ("اخبار", "/news", "news", 3),
+                ("مقالات و بلاگ", "/p/blog", "pen", 4),
+                ("حریم مطهر رضوی (زنده)", "/p/live-shrine", "image", 5),
+                ("پرسش‌های متداول", "/p/faq", "help", 6),
+                ("پیوندهای مفید", "/p/links", "external", 7),
+                ("حریم خصوصی", "/p/privacy", "shield", 8),
+                ("شرایط استفاده", "/p/terms", "file", 9),
+            };
+            foreach (var item in otherChildren)
+            {
+                if (await db.MenuItems.IgnoreQueryFilters().AnyAsync(m => m.Path == item.Path, cancellationToken).ConfigureAwait(false))
+                {
+                    continue;
+                }
+                db.MenuItems.Add(NewMenu(parentOther.Id, item.Label, item.Path, item.Icon, item.Sort));
+            }
         }
 
         var parentContact = await db.MenuItems.IgnoreQueryFilters()

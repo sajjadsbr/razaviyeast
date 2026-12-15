@@ -19,7 +19,7 @@ public static class SiteSnapshotSeeder
     };
 
     public sealed record SnapshotProduct(string Slug, string Name, string Brand, ProductCategory Category, string? Package, string Summary);
-    public sealed record SnapshotAward(int Year, string Title);
+    public sealed record SnapshotAward(int Year, string Title, string Image);
     public sealed record SnapshotPerson(string Name, string Role, PersonGroup Group, string Image);
     public sealed record SnapshotNews(string Slug, string Title, string Summary, DateTimeOffset PublishedAt, bool Highlighted);
 
@@ -39,11 +39,56 @@ public static class SiteSnapshotSeeder
 
     public static IReadOnlyList<SnapshotAward> Awards { get; } =
     [
-        new(1403, "صادرکننده نمونه استانی ۱۴۰۳"),
-        new(1403, "تقدیرنامه هفتمین دوره جایزه ملی تعالی و پیشرفت"),
-        new(1402, "واحد نمونه استاندارد ۱۴۰۲"),
-        new(1402, "واحد تولیدی برتر سال ۱۴۰۲"),
-        new(1400, "تقدیرنامه بنیاد بهره‌وری موقوفات رضوی ۱۴۰۰"),
+        new(1403, "صادرکننده نمونه استانی", "media/honors/award-01.webp"),
+        new(0, "تقدیرنامه هفتمین دوره جایزه ملی تعالی و پیشرفت", "media/honors/award-02.webp"),
+        new(1402, "واحد نمونه استاندارد", "media/honors/award-03.webp"),
+        new(1402, "واحد تولیدی برتر سال", "media/honors/award-04.webp"),
+        new(1400, "تقدیرنامه بنیاد بهره وری موقوفات رضوی", "media/honors/award-05.webp"),
+        new(1400, "تقدیرنامه بنیاد بهره وری موقوفات رضوی", "media/honors/award-06.webp"),
+        new(1400, "صادرکننده نمونه استانی سال (تقدیرنامه بنیاد بهره وری موقوفات)", "media/honors/award-07.webp"),
+        new(1400, "صادرکننده نمونه استانی سال", "media/honors/award-08.webp"),
+        new(1400, "صادرکننده نمونه استانی سال", "media/honors/award-09.webp"),
+        new(1400, "برند برتر سال", "media/honors/award-10.webp"),
+        new(1400, "برند برتر سال", "media/honors/award-11.webp"),
+        new(0, "لوح تقدیر واحد نمونه سال ۹۷", "media/honors/award-12.webp"),
+        new(0, "لوح تقدیر واحد نمونه سال ۹۸", "media/honors/award-13.webp"),
+        new(0, "لوح تقدیر واحد نمونه سال ۹۷", "media/honors/award-14.webp"),
+        new(0, "لوح تقدیر واحد نمونه سال ۹۶", "media/honors/award-15.webp"),
+        new(0, "واحد تولیدی ارتقا یافته ۹۷", "media/honors/award-16.webp"),
+        new(0, "گواهی تعالی ۹۷", "media/honors/award-17.webp"),
+        new(0, "لوح تقدیر برند شایسته تقدیر ۹۸", "media/honors/award-18.webp"),
+        new(0, "لوح تقدیر برند برتر سال ۹۶", "media/honors/award-19.webp"),
+        new(0, "لوح تقدیر سازمان اقتصادی رضوی", "media/honors/award-20.webp"),
+        new(0, "لوح تقدیر واحد نمونه صنعتی استانی ۸۶", "media/honors/award-21.webp"),
+        new(0, "لوح تقدیر واحد نمونه صنعتی ۸۷", "media/honors/award-22.webp"),
+        new(0, "لوح تقدیر واحد نمونه صنعتی ۸۵", "media/honors/award-23.webp"),
+        new(0, "لوح تقدیر واحد نمونه صنعت در سلامت نيروي كار ۹۲", "media/honors/award-24.webp"),
+        new(0, "لوح تقدیر واحد نمونه صنعت در سلامت نيروي كار ۹۱", "media/honors/award-25.webp"),
+        new(0, "لوح تقدیر واحد نمونه صادرات ۸۹", "media/honors/award-26.webp"),
+        new(0, "لوح تقدیر واحد نمونه بهداشت سال ۸۵", "media/honors/award-27.webp"),
+        new(0, "لوح تقدیر واحد نمونه استان در سال ۹۳", "media/honors/award-28.webp"),
+        new(0, "لوح تقدیر واحد منتخب مدیریت نظارت بر مواد غذایی ۹۳", "media/honors/award-29.webp"),
+        new(0, "گواهينامه ثبت اختراع", "media/honors/award-30.webp"),
+        new(0, "لوح سپاس کنگره صنایع غذایی", "media/honors/award-31.webp"),
+        new(0, "لوح تقدیر واحد تولیدی نمونه استان ۹۳", "media/honors/award-32.webp"),
+        new(0, "لوح تقدیر واحد برتر ایمنی و سلامت شغلی ۸۹", "media/honors/award-33.webp"),
+        new(0, "لوح تقدیر واحد نمونه صنعتي اداره صنايع ۸۷", "media/honors/award-34.webp"),
+        new(0, "لوح برند برتر سال ۹۶", "media/honors/award-35.webp"),
+        new(2016, "لوح آی فود", "media/honors/award-36.webp"),
+        new(0, "طرح تربیت بهداشتیاران کار", "media/honors/award-37.webp"),
+        new(1394, "لوح تقدیر صادرکننده نمونه ملی سال", "media/honors/award-38.webp"),
+        new(0, "لوح تقدر صادرکننده نمونه سال ۸۷", "media/honors/award-39.webp"),
+        new(0, "لوح تقدیر صادرکننده نمونه استانی سال ۹۳", "media/honors/award-40.webp"),
+        new(0, "لوح تقدیر صادرکننده نمونه استانی ۹۲", "media/honors/award-41.webp"),
+        new(0, "لوح تقدیر صادرکننده نمونه استان ۸۵", "media/honors/award-42.webp"),
+        new(0, "لوح تقدیر صادرکننده نمونه ۹۱", "media/honors/award-43.webp"),
+        new(0, "تقدیر نامه تولید کننده برتر تهران", "media/honors/award-44.webp"),
+        new(0, "تقدیر نامه اقتصاد مقاومتی", "media/honors/award-45.webp"),
+        new(0, "تقدیر نامه رضایت مندی مشتریان", "media/honors/award-46.webp"),
+        new(0, "تقدیرنامه مدیریت مصرف", "media/honors/award-47.webp"),
+        new(0, "لوح تقدیر خانه صنعت و معدن ۹۶", "media/honors/award-48.webp"),
+        new(0, "تقدیر نامه سازمان مدیریت و برنامه ریزی ۹۶", "media/honors/award-49.webp"),
+        new(0, "تقدیرنامه قائم مقام محترم", "media/honors/award-50.webp")
     ];
 
     public static IReadOnlyList<SnapshotPerson> People { get; } =
@@ -178,23 +223,44 @@ public static class SiteSnapshotSeeder
             extra.UpdatedAt = DateTimeOffset.UtcNow;
         }
 
+        var existingAwards = await db.Awards
+            .IgnoreQueryFilters()
+            .Include(row => row.Translations)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var awardIndex = 0;
         foreach (var seed in Awards)
         {
-            var exists = await db.Awards
-                .Include(row => row.Translations)
-                .AnyAsync(row => row.Year == seed.Year && row.Translations.Any(t => t.Title == seed.Title), cancellationToken)
-                .ConfigureAwait(false);
-            if (exists)
+            awardIndex++;
+            var existing = existingAwards.FirstOrDefault(row =>
+                row.ImagePath == seed.Image ||
+                row.Translations.Any(t => t.LanguageCode == "fa" && t.Title == seed.Title));
+            if (existing is null)
             {
-                continue;
+                existing = new Award
+                {
+                    Translations = { new AwardTranslation { LanguageCode = "fa", Title = seed.Title } },
+                };
+                db.Awards.Add(existing);
+            }
+            else
+            {
+                var fa = existing.Translations.FirstOrDefault(t => t.LanguageCode == "fa");
+                if (fa is null)
+                {
+                    existing.Translations.Add(new AwardTranslation { LanguageCode = "fa", Title = seed.Title });
+                }
+                else
+                {
+                    fa.Title = seed.Title;
+                }
             }
 
-            db.Awards.Add(new Award
-            {
-                Year = seed.Year,
-                SortOrder = seed.Year,
-                Translations = { new AwardTranslation { LanguageCode = "fa", Title = seed.Title } },
-            });
+            existing.Year = seed.Year;
+            existing.ImagePath = seed.Image;
+            existing.SortOrder = awardIndex;
+            existing.IsDeleted = false;
+            existing.UpdatedAt = DateTimeOffset.UtcNow;
         }
 
         for (var index = 0; index < People.Count; index++)

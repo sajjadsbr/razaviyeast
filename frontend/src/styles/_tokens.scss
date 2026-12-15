@@ -54,3 +54,43 @@
 
   --ry-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+
+// General settings from the admin panel: theme, font family and readable size.
+html[data-font='estedad'] {
+  --ry-font-body: 'Estedad', 'Vazirmatn', Tahoma, sans-serif;
+  --ry-font-display: 'Estedad', 'Vazirmatn', Georgia, sans-serif;
+}
+
+html[data-font='system'] {
+  --ry-font-body: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --ry-font-display: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+}
+
+html[data-theme='green'] {
+  --ry-paper: #eef4e6;
+  --ry-cream: #e3ecd6;
+  --ry-cream-deep: #d5e1c4;
+  --ry-line: #cfdcbe;
+  --ry-line-strong: #b7c9a0;
+}
+
+html[data-theme='dark'] {
+  --ry-forest: #0a1c12;
+  --ry-forest-deep: #05100a;
+  --ry-paper: #101b14;
+  --ry-cream: #16241a;
+  --ry-cream-deep: #1e3023;
+  --ry-ink: #eef3ea;
+  --ry-ink-soft: #c9d6cc;
+  --ry-muted: #95a69a;
+  --ry-mint: #1b3a27;
+  --ry-line: #263a2d;
+  --ry-line-strong: #35493b;
+  --ry-gold-soft: #e6c77b;
+  color-scheme: dark;
+}
+
+html[data-theme='dark'] body {
+  background: var(--ry-paper);
+  color: var(--ry-ink);
+}

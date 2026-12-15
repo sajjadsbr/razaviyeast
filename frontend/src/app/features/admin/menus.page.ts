@@ -1,5 +1,7 @@
 import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ConfirmService } from '../../core/ui/confirm.service';
+import { IconField } from '../../shared/icon-field';
 import { ApiClient, MenuItemAdmin } from '../../core/api/api-client';
 
 interface Draft {
@@ -41,7 +43,7 @@ function emptyDraft(): Draft {
 /** Full control over the header and footer menu trees. */
 @Component({
   selector: 'app-admin-menus',
-  imports: [FormsModule],
+  imports: [FormsModule, IconField],
   template: `
     <header class="admin-head">
       <div>
@@ -100,12 +102,7 @@ function emptyDraft(): Draft {
 
           <label class="admin-field">
             <span>آیکون</span>
-            <select [ngModel]="form.icon" (ngModelChange)="patch('icon', $event)">
-              <option value="">بدون آیکون</option>
-              @for (icon of icons; track icon) {
-                <option [value]="icon">{{ icon }}</option>
-              }
-            </select>
+            <app-icon-field [ngModel]="form.icon" (ngModelChange)="patch('icon', $event)" />
           </label>
 
           <label class="admin-field">
@@ -196,6 +193,7 @@ function emptyDraft(): Draft {
 })
 export class AdminMenusPage {
   private readonly api = inject(ApiClient);
+  private readonly confirm = inject(ConfirmService);
 
   readonly icons = ICONS;
   readonly items = signal<MenuItemAdmin[]>([]);
@@ -311,8 +309,12 @@ export class AdminMenusPage {
       });
   }
 
-  remove(item: MenuItemAdmin): void {
-    if (!confirm(`آیتم «${item.label}» حذف شود؟ زیرمنوها به سطح اول منتقل می‌شوند.`)) {
+  async remove(item: MenuItemAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`آیتم «${item.label}» حذف شود؟ زیرمنوها به سطح اول منتقل می‌شوند.`, {
+      title: 'حذف آیتم منو',
+      confirmLabel: 'حذف',
+    });
+    if (!ok) {
       return;
     }
 

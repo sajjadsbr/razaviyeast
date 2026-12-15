@@ -135,8 +135,10 @@ import { Icon } from '../../shared/icon';
             }
           </button>
 
-          <p class="note">
-            این مسیر به سرور متصل است. هر ورود و هر تغییر محتوا در گزارش رویدادها ثبت می‌شود.
+          <p class="login__alt">
+            حساب کاربری ندارید؟ <a routerLink="/fa/register">ثبت‌نام</a>
+            <span>·</span>
+            <a routerLink="/fa/forgot-password">گذرواژه را فراموش کرده‌اید؟</a>
           </p>
         </form>
       </div>
@@ -367,6 +369,21 @@ import { Icon } from '../../shared/icon';
     .alert app-icon {
       flex: none;
       margin-top: 0.15rem;
+    }
+
+    .login__alt {
+      margin-top: 0.8rem;
+      font-size: var(--ry-step--1);
+      color: var(--ry-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .login__alt a {
+      color: var(--ry-green);
+      font-weight: 600;
     }
 
     .submit {

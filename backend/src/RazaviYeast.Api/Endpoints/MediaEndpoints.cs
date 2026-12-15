@@ -54,7 +54,11 @@ public static class MediaEndpoints
 
                 return Results.Ok(new { url = saved.Url, key = saved.Key, storage = storage.Kind });
             })
-            .RequireAuthorization(Permissions.ProductsWrite)
+            .RequireAuthorization(policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context =>
+                    context.User.HasClaim("perm", Permissions.ProductsWrite) ||
+                    context.User.HasClaim("perm", Permissions.NewsWrite)))
             .DisableAntiforgery();
     }
 

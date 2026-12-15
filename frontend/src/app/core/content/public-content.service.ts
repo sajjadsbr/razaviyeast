@@ -59,13 +59,16 @@ export class PublicContentService {
     if (!rows) {
       return HONORS;
     }
-    return rows
+    const mapped = rows
       .filter((row) => !!row.imagePath)
       .map((row) => ({
         title: row.title,
         image: row.imagePath as string,
-        year: toPersianDigits(row.year),
+        year: row.year > 0 ? toPersianDigits(row.year) : undefined,
       }));
+    // The panel may still hold only a few awards without images: keep the full
+    // source gallery visible instead of showing an empty page.
+    return mapped.length > 0 ? mapped : HONORS;
   });
   readonly stockList = computed<StockReportGroup[]>(() => this.stock() ?? STOCK_REPORTS);
   readonly aboutList = computed<AboutPage[]>(() => {

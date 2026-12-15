@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -113,6 +114,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// The site runs behind nginx on a non-standard port; forwarded headers keep
+// the public host and port for reset links and redirects.
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost,
+});
+
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
     var feature = context.Features.Get<IExceptionHandlerFeature>();
@@ -134,7 +142,9 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 app.UseStatusCodePages();
 
 // Behind a local proxy the API speaks plain HTTP; redirecting would break POSTs in development.
-if (!app.Environment.IsDevelopment())
+// TLS ends at the reverse proxy. Redirecting inside the container would send
+// API calls to https on a plain HTTP listener and break the panel.
+if (!app.Environment.IsDevelopment() && app.Configuration.GetValue("Https:Redirect", false))
 {
     app.UseHsts();
     app.UseHttpsRedirection();
@@ -207,6 +217,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.MapPublicEndpoints();
 app.MapContentEndpoints();
 app.MapAuthEndpoints();
+app.MapAccountEndpoints();
 app.MapAdminEndpoints();
 app.MapMediaEndpoints();
 

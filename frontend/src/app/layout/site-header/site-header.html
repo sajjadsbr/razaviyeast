@@ -1,4 +1,4 @@
-<div class="utility" [class.utility--hidden]="scrolled()">
+<div class="utility" [class.utility--hidden]="scrolled() || !settings.settings().showUtilityBar">
   <div class="shell utility__row">
     <div class="utility__side">
       <a class="utility__item" [href]="'tel:' + company.contact.factoryPhone">
@@ -86,8 +86,9 @@
           <li
             class="nav__item"
             [class.nav__item--open]="openMenu() === item.label"
-            (mouseenter)="cancelCloseMenu()"
+            (mouseenter)="setMenu(item.label)"
             (mouseleave)="scheduleCloseMenu()"
+            (focusin)="setMenu(item.label)"
           >
             @if (item.children?.length) {
               <button

@@ -6,5 +6,5 @@ export const adminGuard: CanActivateFn = () => {
   const store = inject(AuthStore);
   const router = inject(Router);
 
-  return store.token() ? true : router.createUrlTree(['/admin/login']);
+  return store.isValid() ? true : router.createUrlTree(['/admin/login']);
 };

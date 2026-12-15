@@ -6,25 +6,28 @@
 }
 
 .utility {
+  position: relative;
+  z-index: 30;
   background: var(--ry-forest);
   color: var(--ry-on-green-muted);
   font-size: var(--ry-step--1);
   max-height: 64px;
-  overflow: hidden;
   transition:
-    max-height 0.3s var(--ry-ease),
-    opacity 0.3s var(--ry-ease),
-    padding 0.3s var(--ry-ease);
+    max-height 0.28s var(--ry-ease),
+    opacity 0.22s var(--ry-ease);
 }
 
+/* The language menu drops below this bar, so the bar must not clip it. */
 .utility--hidden {
   max-height: 0;
   opacity: 0;
-  padding: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .utility--hidden .utility__row {
   min-height: 0;
+  overflow: hidden;
 }
 
 .utility__row {

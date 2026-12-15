@@ -79,6 +79,13 @@ export interface UserRow {
   roles: string[];
 }
 
+export interface RoleRow {
+  id: number;
+  name: string;
+  permissions: string[];
+  userCount: number;
+}
+
 export interface AuditEntry {
   id: number;
   actor: string;
@@ -216,9 +223,55 @@ export interface AgencyAdmin {
   phone?: string | null;
   address?: string | null;
   website?: string | null;
+  imagePath?: string | null;
   isForeign: boolean;
   sortOrder: number;
   isPublished: boolean;
+}
+
+export interface BlogTranslation {
+  languageCode: string;
+  title: string;
+  summary: string;
+  body?: string | null;
+}
+
+export interface BlogAdmin {
+  id: number;
+  slug: string;
+  category?: string | null;
+  imagePath?: string | null;
+  publishedAt: string;
+  isPublished: boolean;
+  sortOrder: number;
+  viewCount: number;
+  translations: BlogTranslation[];
+}
+
+export interface PublicBlog {
+  id: number;
+  slug: string;
+  category?: string | null;
+  imagePath?: string | null;
+  publishedAt: string;
+  title: string;
+  summary: string;
+  body?: string | null;
+  viewCount: number;
+}
+
+export interface TenderAdmin {
+  id: number;
+  code: string;
+  title: string;
+  description?: string | null;
+  type: 'tender' | 'auction' | string;
+  status: 'open' | 'closed' | 'awarded' | string;
+  publishedAt: string;
+  deadline?: string | null;
+  attachmentPath?: string | null;
+  isPublished: boolean;
+  sortOrder: number;
 }
 
 export type PublicAgency = Omit<AgencyAdmin, 'sortOrder' | 'isPublished'>;
@@ -245,6 +298,24 @@ export type PublicMenuItem = Omit<
 export interface SiteSettings {
   /** When false, the public header hides the admin login lock. */
   showAdminLogin: boolean;
+  registrationEnabled: boolean;
+  passwordResetEnabled: boolean;
+  sessionMinutes: number;
+  defaultLocale: string;
+  fontFamily: string;
+  baseFontSize: number;
+  theme: string;
+  showUtilityBar: boolean;
+  showProducts: boolean;
+  showAwards: boolean;
+  showManagers: boolean;
+  showNews: boolean;
+  showNewsletter: boolean;
+  passwordMinLength: number;
+  passwordRequireUpper: boolean;
+  passwordRequireLower: boolean;
+  passwordRequireDigit: boolean;
+  passwordRequireSymbol: boolean;
 }
 
 export interface PublicFooter {
@@ -386,6 +457,90 @@ export class ApiClient {
     body: { displayName: string; isActive: boolean; roles: string[]; newPassword?: string | null },
   ) {
     return this.http.put<void>(`${this.base}/admin/users/${id}`, body);
+  }
+
+  deleteUser(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/users/${id}`);
+  }
+
+  roles() {
+    return this.http.get<RoleRow[]>(`${this.base}/admin/roles`);
+  }
+
+  saveRole(id: number | null, body: { name: string; permissions: string[] }): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/roles/${id}`, body)
+      : this.http.post<{ id: number }>(`${this.base}/admin/roles`, body);
+  }
+
+  deleteRole(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/roles/${id}`);
+  }
+
+  clearLogs(level = '') {
+    const params = level ? new HttpParams().set('level', level) : undefined;
+    return this.http.delete<{ removed: number }>(`${this.base}/admin/logs`, { params });
+  }
+
+  uploadMedia(file: File) {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    return this.http.post<{ url: string; key: string; storage: string }>(`${this.base}/admin/media`, body);
+  }
+
+  blogPosts() {
+    return this.http.get<BlogAdmin[]>(`${this.base}/admin/blog`);
+  }
+
+  saveBlogPost(id: number | null, input: Omit<BlogAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/blog/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/blog`, input);
+  }
+
+  deleteBlogPost(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/blog/${id}`);
+  }
+
+  publicBlog(locale: string, category = '', search = '') {
+    return this.http.get<PublicBlog[]>(`${this.base}/blog`, { params: toParams({ locale, category, search }) });
+  }
+
+  tenders() {
+    return this.http.get<TenderAdmin[]>(`${this.base}/admin/tenders`);
+  }
+
+  saveTender(id: number | null, input: Omit<TenderAdmin, 'id'>): Observable<unknown> {
+    return id
+      ? this.http.put<void>(`${this.base}/admin/tenders/${id}`, input)
+      : this.http.post<{ id: number }>(`${this.base}/admin/tenders`, input);
+  }
+
+  deleteTender(id: number) {
+    return this.http.delete<void>(`${this.base}/admin/tenders/${id}`);
+  }
+
+  publicTenders() {
+    return this.http.get<TenderAdmin[]>(`${this.base}/tenders`);
+  }
+
+  register(body: {
+    userName: string;
+    displayName: string;
+    phone?: string | null;
+    password: string;
+    captchaId: string;
+    captchaAnswer: string;
+  }) {
+    return this.http.post<{ id: number }>(`${this.base}/account/register`, body);
+  }
+
+  forgotPassword(body: { userName: string; captchaId: string; captchaAnswer: string }) {
+    return this.http.post<{ message: string }>(`${this.base}/account/forgot-password`, body);
+  }
+
+  resetPassword(body: { userName: string; token: string; newPassword: string }) {
+    return this.http.post<{ message: string }>(`${this.base}/account/reset-password`, body);
   }
 
   audit(filter: PageFilter & { actor?: string; action?: string } = {}) {

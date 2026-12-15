@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { ApiClient } from '../../core/api/api-client';
 import { AuthStore } from '../../core/auth/auth.store';
 import { Icon } from '../../shared/icon';
+import QRCode from 'qrcode';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -134,8 +135,14 @@ import { Icon } from '../../shared/icon';
               {{ copied() ? 'کپی شد' : 'کپی' }}
             </button>
           </div>
+          @if (qr()) {
+            <div class="qr">
+              <img [src]="qr()" alt="کد QR ثبت ورود دومرحله‌ای" width="200" height="200" />
+              <p>کد QR را با دوربین برنامه Authenticator اسکن کنید.</p>
+            </div>
+          }
           <p class="secret__hint">
-            این نشانی را در برنامه Authenticator باز کنید یا کلید را دستی وارد کنید.
+            این کد را با دوربین برنامه Authenticator اسکن کنید یا کلید را دستی وارد کنید.
           </p>
           <code class="secret__uri">{{ setup()!.otpAuthUri }}</code>
 
@@ -499,6 +506,30 @@ import { Icon } from '../../shared/icon';
       cursor: pointer;
     }
 
+    .qr {
+      display: grid;
+      justify-items: center;
+      gap: 0.4rem;
+      margin-top: 0.8rem;
+      padding: 0.75rem;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--ry-line);
+    }
+
+    .qr img {
+      width: 190px;
+      height: 190px;
+      image-rendering: pixelated;
+    }
+
+    .qr p {
+      margin: 0;
+      font-size: var(--ry-step--2);
+      color: var(--ry-muted);
+      text-align: center;
+    }
+
     .secret__hint {
       margin-top: 0.5rem;
       font-size: var(--ry-step--2);
@@ -565,6 +596,7 @@ export class AdminDashboard {
   readonly setup = signal<{ secret: string; otpAuthUri: string } | null>(null);
   readonly twoFactorMessage = signal('');
   readonly copied = signal(false);
+  readonly qr = signal('');
   readonly busy = signal(false);
   code = '';
 
@@ -614,18 +646,50 @@ export class AdminDashboard {
       next: (setup) => {
         this.setup.set(setup);
         this.twoFactorMessage.set('');
+        this.qr.set('');
+        QRCode.toDataURL(setup.otpAuthUri, { width: 380, margin: 1, errorCorrectionLevel: 'M' })
+          .then((url) => this.qr.set(url))
+          .catch(() => this.qr.set(''));
       },
     });
   }
 
-  copySecret(): void {
+  async copySecret(): Promise<void> {
     const secret = this.setup()?.secret;
-    if (!secret || typeof navigator === 'undefined') {
+    if (!secret) {
       return;
     }
-    void navigator.clipboard.writeText(secret);
-    this.copied.set(true);
-    setTimeout(() => this.copied.set(false), 1800);
+    let done = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(secret);
+        done = true;
+      }
+    } catch {
+      done = false;
+    }
+    if (!done) {
+      // The site may run on plain http + a port, where the Clipboard API is blocked.
+      const area = document.createElement('textarea');
+      area.value = secret;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      area.setSelectionRange(0, secret.length);
+      try {
+        done = document.execCommand('copy');
+      } catch {
+        done = false;
+      }
+      document.body.removeChild(area);
+    }
+    this.copied.set(done);
+    this.twoFactorMessage.set(done ? 'کلید محرمانه در کلیپ‌بورد کپی شد.' : 'کپی خودکار ممکن نشد؛ کلید را دستی انتخاب و کپی کنید.');
+    if (done) {
+      setTimeout(() => this.copied.set(false), 2500);
+    }
   }
 
   enable(): void {

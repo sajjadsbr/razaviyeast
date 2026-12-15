@@ -63,7 +63,17 @@ import { Icon } from '../../shared/icon';
           }
         </div>
 
-        <div class="track" #track (scroll)="onScroll()">
+        <div
+          class="track"
+          #track
+          [class.track--drag]="dragging()"
+          (scroll)="onScroll()"
+          (pointerdown)="dragStart($event)"
+          (pointermove)="dragMove($event)"
+          (pointerup)="dragEnd()"
+          (pointercancel)="dragEnd()"
+          (pointerleave)="dragEnd()"
+        >
           @for (product of visible(); track product.slug; let i = $index) {
             <article class="card" [class.card--active]="i === active()">
               <a class="card__media" [routerLink]="href('/products/' + product.slug)">
@@ -74,7 +84,7 @@ import { Icon } from '../../shared/icon';
                   width="540"
                   height="420"
                 />
-                <span class="card__index">{{ fa(i + 1) }}</span>
+                <span class="card__index" aria-hidden="true"></span>
                 @if (product.brand) {
                   <span class="card__brand">{{ product.brand }}</span>
                 }
@@ -233,10 +243,12 @@ import { Icon } from '../../shared/icon';
     }
 
     .track {
+      --gap: clamp(0.85rem, 1.6vw, 1.2rem);
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: minmax(250px, 27.5%);
-      gap: clamp(0.85rem, 1.6vw, 1.2rem);
+      /* Four whole cards fit on desktop, never a half cut fifth card. */
+      grid-auto-columns: calc((100% - (var(--gap) * 3)) / 4);
+      gap: var(--gap);
       margin-top: 1.35rem;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
@@ -244,6 +256,19 @@ import { Icon } from '../../shared/icon';
       padding: 0.35rem 0.15rem 1rem;
       scrollbar-width: none;
       overscroll-behavior-x: contain;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .track--drag {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+      user-select: none;
+    }
+
+    .track--drag .card {
+      pointer-events: none;
     }
 
     .track::-webkit-scrollbar {
@@ -294,14 +319,7 @@ import { Icon } from '../../shared/icon';
     }
 
     .card__index {
-      position: absolute;
-      inset-inline-end: 0.85rem;
-      top: 0.8rem;
-      font-family: var(--ry-font-display);
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: rgba(15, 53, 32, 0.14);
-      line-height: 1;
+      display: none;
     }
 
     .card__brand {
@@ -446,7 +464,7 @@ import { Icon } from '../../shared/icon';
 
     @media (max-width: 1080px) {
       .track {
-        grid-auto-columns: minmax(240px, 38%);
+        grid-auto-columns: calc((100% - (var(--gap) * 2)) / 3);
       }
     }
 
@@ -455,9 +473,14 @@ import { Icon } from '../../shared/icon';
         display: none;
       }
 
+      .chips {
+        flex-wrap: wrap;
+        overflow: visible;
+      }
+
       .track {
-        grid-auto-columns: minmax(220px, 74%);
-        gap: 0.75rem;
+        --gap: 0.75rem;
+        grid-auto-columns: 86%;
       }
 
       .nav-pair {
@@ -467,7 +490,7 @@ import { Icon } from '../../shared/icon';
 
     @media (max-width: 440px) {
       .track {
-        grid-auto-columns: 86%;
+        grid-auto-columns: 92%;
       }
     }
   `,
@@ -482,6 +505,10 @@ export class ProductsSection {
   private readonly track = viewChild<ElementRef<HTMLElement>>('track');
   readonly active = signal(0);
   readonly progress = signal(20);
+  readonly dragging = signal(false);
+  private dragStartX = 0;
+  private dragStartScroll = 0;
+  private dragMoved = false;
 
   readonly visible = computed(() => {
     const list = this.products().filter((product) => product.status === 'available');
@@ -499,6 +526,8 @@ export class ProductsSection {
       this.progress.set(20);
     });
   }
+
+  protected readonly fa = (value: number): string => toPersianDigits(value);
 
   select(category: 'all' | ProductCategoryId): void {
     this.category.set(category);
@@ -518,7 +547,53 @@ export class ProductsSection {
     const step = (card?.offsetWidth ?? element.clientWidth / 2) + 16;
 
     // The page is RTL, so scrollLeft runs from 0 to -max: next means a negative delta.
-    element.scrollBy({ left: -direction * step * 2, behavior: 'smooth' });
+    element.scrollBy({ left: -direction * step, behavior: 'smooth' });
+  }
+
+  dragStart(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+      return;
+    }
+    const element = this.track()?.nativeElement;
+    if (!element) {
+      return;
+    }
+    this.dragging.set(true);
+    this.dragMoved = false;
+    this.dragStartX = event.clientX;
+    this.dragStartScroll = element.scrollLeft;
+  }
+
+  dragMove(event: PointerEvent): void {
+    if (!this.dragging()) {
+      return;
+    }
+    const element = this.track()?.nativeElement;
+    if (!element) {
+      return;
+    }
+    const delta = event.clientX - this.dragStartX;
+    if (Math.abs(delta) > 4) {
+      this.dragMoved = true;
+    }
+    element.scrollLeft = this.dragStartScroll - delta;
+  }
+
+  dragEnd(): void {
+    if (!this.dragging()) {
+      return;
+    }
+    const element = this.track()?.nativeElement;
+    this.dragging.set(false);
+    if (!element) {
+      return;
+    }
+    if (this.dragMoved) {
+      const card = element.querySelector<HTMLElement>('.card');
+      const step = (card?.offsetWidth ?? 260) + 14;
+      const target = Math.round(element.scrollLeft / step) * step;
+      element.scrollTo({ left: target, behavior: 'smooth' });
+    }
   }
 
   onScroll(): void {
@@ -543,9 +618,5 @@ export class ProductsSection {
   catLabel(id: ProductCategoryId | string, fallback: string): string {
     const text = this.i18n.t(`cat.${id}`);
     return text === `cat.${id}` ? fallback : text;
-  }
-
-  fa(value: number): string {
-    return toPersianDigits(value);
   }
 }

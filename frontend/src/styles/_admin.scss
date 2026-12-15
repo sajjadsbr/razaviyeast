@@ -316,3 +316,55 @@
     font-size: 0.82rem;
   }
 }
+
+// Keep edit/delete buttons clearly separated everywhere in the panel.
+.admin-table td .admin-btn + .admin-btn,
+.admin-table td .admin-btn + button,
+.admin-card .admin-btn + .admin-btn {
+  margin-inline-start: 0.4rem;
+}
+
+.admin-table td {
+  padding-block: 0.65rem;
+}
+
+.admin-table td:last-child {
+  white-space: nowrap;
+  min-width: 150px;
+}
+
+.admin-table td:last-child .admin-btn {
+  margin-block: 0.1rem;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.admin-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.admin-divider {
+  border: 0;
+  border-top: 1px solid var(--ry-line);
+  margin: 1.4rem 0;
+}
+
+.admin-section-title {
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+  color: var(--ry-forest);
+}
+
+.admin-muted {
+  font-size: 0.82rem;
+  color: var(--ry-muted);
+  line-height: 1.9;
+}

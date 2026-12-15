@@ -23,6 +23,8 @@ public sealed record UpdateUserRequest(
     IReadOnlyList<string> Roles,
     string? NewPassword);
 
+public sealed record SaveRoleRequest(string Name, IReadOnlyList<string> Permissions);
+
 public static class AdminEndpoints
 {
     public static void MapAdminEndpoints(this IEndpointRouteBuilder app)
@@ -216,6 +218,59 @@ public static class AdminEndpoints
             })
             .RequireAuthorization(Permissions.UsersWrite);
 
+        group.MapDelete("/users/{id:int}", async (
+                int id,
+                UserService users,
+                ClaimsPrincipal principal,
+                CancellationToken cancellationToken) =>
+            {
+                var deleted = await users.DeleteAsync(id, Actor(principal), cancellationToken).ConfigureAwait(false);
+                return deleted ? Results.NoContent() : Results.NotFound();
+            })
+            .RequireAuthorization(Permissions.UsersWrite);
+
+        group.MapGet("/roles", async (RoleService roles, CancellationToken cancellationToken) =>
+                Results.Ok(await roles.ListAsync(cancellationToken).ConfigureAwait(false)))
+            .RequireAuthorization(Permissions.UsersWrite);
+
+        group.MapPost("/roles", async (
+                SaveRoleRequest request,
+                RoleService roles,
+                ClaimsPrincipal principal,
+                CancellationToken cancellationToken) =>
+            {
+                var id = await roles
+                    .SaveAsync(new SaveRoleCommand(null, request.Name, request.Permissions, Actor(principal)), cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Created($"/api/admin/roles/{id}", new { id });
+            })
+            .RequireAuthorization(Permissions.UsersWrite);
+
+        group.MapPut("/roles/{id:int}", async (
+                int id,
+                SaveRoleRequest request,
+                RoleService roles,
+                ClaimsPrincipal principal,
+                CancellationToken cancellationToken) =>
+            {
+                await roles
+                    .SaveAsync(new SaveRoleCommand(id, request.Name, request.Permissions, Actor(principal)), cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.NoContent();
+            })
+            .RequireAuthorization(Permissions.UsersWrite);
+
+        group.MapDelete("/roles/{id:int}", async (
+                int id,
+                RoleService roles,
+                ClaimsPrincipal principal,
+                CancellationToken cancellationToken) =>
+            {
+                var deleted = await roles.DeleteAsync(id, Actor(principal), cancellationToken).ConfigureAwait(false);
+                return deleted ? Results.NoContent() : Results.NotFound();
+            })
+            .RequireAuthorization(Permissions.UsersWrite);
+
         group.MapGet("/audit", async (
                 string? actor,
                 string? action,
@@ -242,6 +297,13 @@ public static class AdminEndpoints
                 Results.Ok(await logs
                     .QueryAsync(new Application.Observability.LogFilter(level, search, from, to, skip ?? 0, take ?? 50), cancellationToken)
                     .ConfigureAwait(false)))
+            .RequireAuthorization(Permissions.LogsRead);
+
+        group.MapDelete("/logs", async (
+                string? level,
+                Application.Observability.LogService logs,
+                CancellationToken cancellationToken) =>
+                Results.Ok(new { removed = await logs.ClearAsync(level, cancellationToken).ConfigureAwait(false) }))
             .RequireAuthorization(Permissions.LogsRead);
     }
 

@@ -225,6 +225,20 @@ export class LocaleService {
     this.apply(code);
   }
 
+  /** Applies the panel's default language only when the visitor has not chosen one. */
+  applyDefault(code: string): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    if (window.localStorage.getItem('ry-locale')) {
+      return;
+    }
+    if (code === 'fa' || code === 'en' || code === 'ar' || code === 'ru') {
+      this.locale.set(code);
+      this.apply(code);
+    }
+  }
+
   /** Text for a known key in the current language, with Persian as fallback. */
   t(key: string): string {
     const row = TEXT[key];

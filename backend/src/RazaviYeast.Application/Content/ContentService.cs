@@ -73,7 +73,8 @@ public sealed record AgencyAdminDto(
     string? Website,
     bool IsForeign,
     int SortOrder,
-    bool IsPublished);
+    bool IsPublished,
+    string? ImagePath = null);
 
 public sealed record PublicAgencyDto(
     int Id,
@@ -83,7 +84,8 @@ public sealed record PublicAgencyDto(
     string? Phone,
     string? Address,
     string? Website,
-    bool IsForeign);
+    bool IsForeign,
+    string? ImagePath = null);
 
 public sealed record MenuItemAdminDto(
     int Id,
@@ -115,7 +117,65 @@ public sealed record PublicStockItemDto(int Id, string Title, string? FilePath, 
 public sealed record PublicStockGroupDto(int Id, string Slug, string Title, IReadOnlyList<PublicStockItemDto> Items);
 public sealed record PublicPageDto(string Slug, string Title, string Lede, string? Body);
 
-public sealed record SiteSettingsDto(bool ShowAdminLogin);
+public sealed class SiteSettingsDto
+{
+    public bool ShowAdminLogin { get; set; } = true;
+    public bool RegistrationEnabled { get; set; } = true;
+    public bool PasswordResetEnabled { get; set; } = true;
+    public int SessionMinutes { get; set; } = 120;
+    public string DefaultLocale { get; set; } = "fa";
+    public string FontFamily { get; set; } = "vazirmatn";
+    public int BaseFontSize { get; set; } = 100;
+    public string Theme { get; set; } = "light";
+    public bool ShowUtilityBar { get; set; } = true;
+    public bool ShowProducts { get; set; } = true;
+    public bool ShowAwards { get; set; } = true;
+    public bool ShowManagers { get; set; } = true;
+    public bool ShowNews { get; set; } = true;
+    public bool ShowNewsletter { get; set; } = true;
+    public int PasswordMinLength { get; set; } = 8;
+    public bool PasswordRequireUpper { get; set; } = true;
+    public bool PasswordRequireLower { get; set; } = true;
+    public bool PasswordRequireDigit { get; set; } = true;
+    public bool PasswordRequireSymbol { get; set; }
+}
+
+public sealed record BlogAdminDto(
+    int Id,
+    string Slug,
+    string? Category,
+    string? ImagePath,
+    DateTimeOffset PublishedAt,
+    bool IsPublished,
+    int SortOrder,
+    int ViewCount,
+    IReadOnlyList<TranslationDto> Translations);
+
+public sealed record BlogTranslationDto(string LanguageCode, string Title, string Summary, string? Body);
+
+public sealed record PublicBlogDto(
+    int Id,
+    string Slug,
+    string? Category,
+    string? ImagePath,
+    DateTimeOffset PublishedAt,
+    string Title,
+    string Summary,
+    string? Body,
+    int ViewCount);
+
+public sealed record TenderAdminDto(
+    int Id,
+    string Code,
+    string Title,
+    string? Description,
+    string Type,
+    string Status,
+    DateTimeOffset PublishedAt,
+    DateTimeOffset? Deadline,
+    string? AttachmentPath,
+    bool IsPublished,
+    int SortOrder);
 
 public sealed record PublicFooterDto(
     string Intro,
@@ -712,12 +772,47 @@ public sealed class ContentService(IApplicationDbContext db)
             .ConfigureAwait(false);
 
         // No row yet means the site keeps its default look.
-        return new SiteSettingsDto(row?.ShowAdminLogin ?? true);
+        if (row is null)
+        {
+            return new SiteSettingsDto();
+        }
+
+        return new SiteSettingsDto
+        {
+            ShowAdminLogin = row.ShowAdminLogin,
+            RegistrationEnabled = row.RegistrationEnabled,
+            PasswordResetEnabled = row.PasswordResetEnabled,
+            SessionMinutes = row.SessionMinutes,
+            DefaultLocale = row.DefaultLocale,
+            FontFamily = row.FontFamily,
+            BaseFontSize = row.BaseFontSize,
+            Theme = row.Theme,
+            ShowUtilityBar = row.ShowUtilityBar,
+            ShowProducts = row.ShowProducts,
+            ShowAwards = row.ShowAwards,
+            ShowManagers = row.ShowManagers,
+            ShowNews = row.ShowNews,
+            ShowNewsletter = row.ShowNewsletter,
+            PasswordMinLength = row.PasswordMinLength,
+            PasswordRequireUpper = row.PasswordRequireUpper,
+            PasswordRequireLower = row.PasswordRequireLower,
+            PasswordRequireDigit = row.PasswordRequireDigit,
+            PasswordRequireSymbol = row.PasswordRequireSymbol,
+        };
     }
 
     public async Task SaveSiteSettingsAsync(SiteSettingsDto input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
+
+        if (input.PasswordMinLength is < 6 or > 128)
+        {
+            throw new AppException("invalid-policy", "حداقل طول گذرواژه باید بین ۶ تا ۱۲۸ باشد.");
+        }
+        if (input.BaseFontSize is < 80 or > 140)
+        {
+            throw new AppException("invalid-font-size", "اندازه فونت باید بین ۸۰ تا ۱۴۰ درصد باشد.");
+        }
 
         var row = await db.SiteSettings.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (row is null)
@@ -727,6 +822,24 @@ public sealed class ContentService(IApplicationDbContext db)
         }
 
         row.ShowAdminLogin = input.ShowAdminLogin;
+        row.RegistrationEnabled = input.RegistrationEnabled;
+        row.PasswordResetEnabled = input.PasswordResetEnabled;
+        row.SessionMinutes = Math.Clamp(input.SessionMinutes, 15, 1440);
+        row.DefaultLocale = NormalizeLocale(input.DefaultLocale);
+        row.FontFamily = input.FontFamily is "estedad" or "system" ? input.FontFamily : "vazirmatn";
+        row.BaseFontSize = input.BaseFontSize;
+        row.Theme = input.Theme is "green" or "dark" ? input.Theme : "light";
+        row.ShowUtilityBar = input.ShowUtilityBar;
+        row.ShowProducts = input.ShowProducts;
+        row.ShowAwards = input.ShowAwards;
+        row.ShowManagers = input.ShowManagers;
+        row.ShowNews = input.ShowNews;
+        row.ShowNewsletter = input.ShowNewsletter;
+        row.PasswordMinLength = input.PasswordMinLength;
+        row.PasswordRequireUpper = input.PasswordRequireUpper;
+        row.PasswordRequireLower = input.PasswordRequireLower;
+        row.PasswordRequireDigit = input.PasswordRequireDigit;
+        row.PasswordRequireSymbol = input.PasswordRequireSymbol;
         row.UpdatedAt = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -775,6 +888,7 @@ public sealed class ContentService(IApplicationDbContext db)
         agency.Phone = input.Phone;
         agency.Address = input.Address;
         agency.Website = input.Website;
+        agency.ImagePath = input.ImagePath;
         agency.IsForeign = input.IsForeign;
         agency.SortOrder = input.SortOrder;
         agency.IsPublished = input.IsPublished;
@@ -824,7 +938,8 @@ public sealed class ContentService(IApplicationDbContext db)
             agency.Phone,
             agency.Address,
             agency.Website,
-            agency.IsForeign)).ToList();
+            agency.IsForeign,
+            agency.ImagePath)).ToList();
     }
 
     private static AgencyAdminDto MapAgency(Agency agency) => new(
@@ -837,7 +952,226 @@ public sealed class ContentService(IApplicationDbContext db)
         agency.Website,
         agency.IsForeign,
         agency.SortOrder,
-        agency.IsPublished);
+        agency.IsPublished,
+        agency.ImagePath);
+
+    // ---------------- Blog ----------------
+
+    public async Task<IReadOnlyList<BlogAdminDto>> BlogPostsAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.BlogPosts
+            .AsNoTracking()
+            .Include(post => post.Translations)
+            .OrderByDescending(post => post.PublishedAt)
+            .ThenBy(post => post.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return rows.Select(MapBlog).ToList();
+    }
+
+    public async Task<int> SaveBlogPostAsync(int? id, BlogAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ValidateSlug(input.Slug);
+        ValidateTranslations(input.Translations);
+
+        BlogPost post;
+        if (id is { } existingId)
+        {
+            post = await db.BlogPosts
+                .Include(item => item.Translations)
+                .FirstOrDefaultAsync(item => item.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "مقاله مورد نظر پیدا نشد.");
+            post.Translations.Clear();
+        }
+        else
+        {
+            post = new BlogPost();
+            db.BlogPosts.Add(post);
+        }
+
+        post.Slug = input.Slug.Trim();
+        post.Category = input.Category?.Trim();
+        post.ImagePath = input.ImagePath;
+        post.PublishedAt = input.PublishedAt;
+        post.IsPublished = input.IsPublished;
+        post.SortOrder = input.SortOrder;
+        post.UpdatedAt = DateTimeOffset.UtcNow;
+
+        foreach (var translation in Valid(input.Translations))
+        {
+            post.Translations.Add(new BlogPostTranslation
+            {
+                LanguageCode = translation.LanguageCode,
+                Title = translation.Title,
+                Summary = translation.Subtitle ?? string.Empty,
+                Body = translation.Body,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return post.Id;
+    }
+
+    public async Task<bool> DeleteBlogPostAsync(int id, CancellationToken cancellationToken)
+    {
+        var post = await db.BlogPosts.FirstOrDefaultAsync(item => item.Id == id, cancellationToken).ConfigureAwait(false);
+        if (post is null)
+        {
+            return false;
+        }
+        post.IsDeleted = true;
+        post.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<PublicBlogDto>> PublicBlogAsync(string? locale, string? category, string? search, CancellationToken cancellationToken)
+    {
+        var language = NormalizeLocale(locale);
+        var rows = await db.BlogPosts
+            .AsNoTracking()
+            .Include(post => post.Translations)
+            .Where(post => post.IsPublished)
+            .OrderByDescending(post => post.PublishedAt)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var result = rows.Select(post =>
+        {
+            var translation = post.Translations.FirstOrDefault(row => row.LanguageCode == language)
+                ?? post.Translations.FirstOrDefault(row => row.LanguageCode == "fa");
+            return new PublicBlogDto(
+                post.Id,
+                post.Slug,
+                post.Category,
+                post.ImagePath,
+                post.PublishedAt,
+                translation?.Title ?? string.Empty,
+                translation?.Summary ?? string.Empty,
+                translation?.Body,
+                post.ViewCount);
+        }).Where(post => !string.IsNullOrWhiteSpace(post.Title));
+
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            result = result.Where(post => string.Equals(post.Category, category.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            result = result.Where(post => post.Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                                          post.Summary.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+        return result.ToList();
+    }
+
+    public async Task<PublicBlogDto?> PublicBlogPostAsync(string slug, string? locale, CancellationToken cancellationToken)
+    {
+        var rows = await PublicBlogAsync(locale, null, null, cancellationToken).ConfigureAwait(false);
+        return rows.FirstOrDefault(post => string.Equals(post.Slug, slug, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static BlogAdminDto MapBlog(BlogPost post) => new(
+        post.Id,
+        post.Slug,
+        post.Category,
+        post.ImagePath,
+        post.PublishedAt,
+        post.IsPublished,
+        post.SortOrder,
+        post.ViewCount,
+        post.Translations.Select(row => new TranslationDto(row.LanguageCode, row.Title, row.Summary, row.Body)).ToList());
+
+    // ---------------- Tenders ----------------
+
+    public async Task<IReadOnlyList<TenderAdminDto>> TendersAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.Tenders
+            .AsNoTracking()
+            .OrderByDescending(tender => tender.PublishedAt)
+            .ThenBy(tender => tender.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return rows.Select(MapTender).ToList();
+    }
+
+    public async Task<int> SaveTenderAsync(int? id, TenderAdminDto input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (string.IsNullOrWhiteSpace(input.Title))
+        {
+            throw new AppException("missing-title", "عنوان مزایده یا مناقصه الزامی است.");
+        }
+
+        Tender tender;
+        if (id is { } existingId)
+        {
+            tender = await db.Tenders
+                .FirstOrDefaultAsync(item => item.Id == existingId, cancellationToken)
+                .ConfigureAwait(false)
+                ?? throw new AppException("not-found", "مورد مورد نظر پیدا نشد.");
+        }
+        else
+        {
+            tender = new Tender();
+            db.Tenders.Add(tender);
+        }
+
+        tender.Code = input.Code?.Trim() ?? string.Empty;
+        tender.Title = input.Title.Trim();
+        tender.Description = input.Description;
+        tender.Type = input.Type is "auction" ? "auction" : "tender";
+        tender.Status = input.Status is "closed" or "awarded" ? input.Status : "open";
+        tender.PublishedAt = input.PublishedAt;
+        tender.Deadline = input.Deadline;
+        tender.AttachmentPath = input.AttachmentPath;
+        tender.IsPublished = input.IsPublished;
+        tender.SortOrder = input.SortOrder;
+        tender.UpdatedAt = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return tender.Id;
+    }
+
+    public async Task<bool> DeleteTenderAsync(int id, CancellationToken cancellationToken)
+    {
+        var tender = await db.Tenders.FirstOrDefaultAsync(item => item.Id == id, cancellationToken).ConfigureAwait(false);
+        if (tender is null)
+        {
+            return false;
+        }
+        tender.IsDeleted = true;
+        tender.UpdatedAt = DateTimeOffset.UtcNow;
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    public async Task<IReadOnlyList<TenderAdminDto>> PublicTendersAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.Tenders
+            .AsNoTracking()
+            .Where(tender => tender.IsPublished)
+            .OrderByDescending(tender => tender.PublishedAt)
+            .ThenBy(tender => tender.SortOrder)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return rows.Select(MapTender).ToList();
+    }
+
+    private static TenderAdminDto MapTender(Tender tender) => new(
+        tender.Id,
+        tender.Code,
+        tender.Title,
+        tender.Description,
+        tender.Type,
+        tender.Status,
+        tender.PublishedAt,
+        tender.Deadline,
+        tender.AttachmentPath,
+        tender.IsPublished,
+        tender.SortOrder);
 
     // ---------------- Menu ----------------
 

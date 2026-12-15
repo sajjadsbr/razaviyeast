@@ -1,6 +1,7 @@
 import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiClient, LogEntry, LogPage } from '../../core/api/api-client';
+import { ConfirmService } from '../../core/ui/confirm.service';
 
 const LEVELS = [
   { value: '', label: 'همه سطوح' },
@@ -18,6 +19,9 @@ const LEVELS = [
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap">
         <button class="admin-btn" type="button" (click)="load()">به‌روزرسانی</button>
         <button class="admin-btn" type="button" (click)="exportCsv()">خروجی CSV</button>
+        <button class="admin-btn admin-btn--danger" type="button" (click)="clearLogs()" [disabled]="clearing()">
+          {{ clearing() ? 'در حال حذف…' : 'حذف لاگ‌های ذخیره‌شده' }}
+        </button>
       </div>
     </header>
 
@@ -66,6 +70,9 @@ const LEVELS = [
     @if (error()) {
       <p class="admin-error" role="alert">{{ error() }}</p>
     }
+    @if (message()) {
+      <p class="admin-ok">{{ message() }}</p>
+    }
 
     <section class="admin-card">
       <table class="admin-table">
@@ -89,7 +96,7 @@ const LEVELS = [
                 </span>
               </td>
               <td dir="ltr" style="font-size: 0.78rem">{{ log.category }}</td>
-              <td style="max-width: 420px">{{ log.message }}</td>
+              <td style="min-width: 320px; white-space: pre-wrap; line-height: 1.9">{{ log.message }}</td>
               <td dir="ltr" style="font-size: 0.8rem">
                 {{ log.method ?? '' }} {{ log.path ?? '—' }}
               </td>
@@ -124,11 +131,14 @@ const LEVELS = [
 })
 export class AdminLogsPage {
   private readonly api = inject(ApiClient);
+  private readonly confirm = inject(ConfirmService);
 
   readonly levels = LEVELS;
   readonly page = signal<LogPage | null>(null);
   readonly skip = signal(0);
   readonly error = signal('');
+  readonly message = signal('');
+  readonly clearing = signal(false);
   readonly expanded = signal<number | null>(null);
   readonly pageSize = 25;
 
@@ -197,6 +207,29 @@ export class AdminLogsPage {
       return;
     }
     this.expanded.update((current) => (current === log.id ? null : log.id));
+  }
+
+  async clearLogs(): Promise<void> {
+    const ok = await this.confirm.ask('همه لاگ‌های ذخیره‌شده از دیتابیس حذف شوند؟ این کار قابل بازگشت نیست.', {
+      title: 'حذف لاگ‌های ذخیره‌شده',
+      confirmLabel: 'حذف همه',
+    });
+    if (!ok) {
+      return;
+    }
+    this.clearing.set(true);
+    this.api.clearLogs().subscribe({
+      next: (result) => {
+        this.clearing.set(false);
+        this.skip.set(0);
+        this.message.set(`${result.removed} لاگ ذخیره‌شده حذف شد.`);
+        this.load();
+      },
+      error: () => {
+        this.clearing.set(false);
+        this.error.set('حذف لاگ‌ها ممکن نشد.');
+      },
+    });
   }
 
   exportCsv(): void {

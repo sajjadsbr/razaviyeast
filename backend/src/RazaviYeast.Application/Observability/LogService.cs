@@ -115,4 +115,17 @@ public sealed class LogService(IApplicationDbContext db)
 
         return new LogPage(items, total, byLevel, byCategory);
     }
+
+    /// <summary>Deletes stored log rows, optionally only for one level.</summary>
+    public async Task<int> ClearAsync(string? level, CancellationToken cancellationToken)
+    {
+        var rows = db.Logs.AsQueryable();
+        if (!string.IsNullOrWhiteSpace(level))
+        {
+            var wanted = level.Trim();
+            rows = rows.Where(log => log.Level == wanted);
+        }
+        var removed = await rows.ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+        return removed;
+    }
 }

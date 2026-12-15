@@ -128,6 +128,9 @@ const FALLBACK: PublicAgency[] = [
         <ul class="grid">
           @for (agency of filtered(); track agency.id) {
             <li class="card">
+              @if (agency.imagePath) {
+                <img class="card__image" [src]="agency.imagePath" [alt]="agency.name" loading="lazy" />
+              }
               <div class="card__top">
                 <span class="card__icon">
                   <app-icon [name]="foreign ? 'globe' : 'map-pin'" [size]="18" />
@@ -337,6 +340,15 @@ const FALLBACK: PublicAgency[] = [
       background-size: 220% 100%;
       animation: shimmer 1.3s linear infinite;
       border-color: transparent;
+    }
+
+    .card__image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: var(--ry-radius-sm);
+      margin-bottom: 0.2rem;
+      background: var(--ry-cream);
     }
 
     .card__top {

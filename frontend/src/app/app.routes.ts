@@ -54,8 +54,62 @@ export const routes: Routes = [
     title: 'سایر | خمیرمایه رضوی',
   },
   {
+    path: 'fa/p/tenders',
+    loadComponent: () => import('./features/pages/tenders.page').then((m) => m.TendersPage),
+    title: 'مزایدات و مناقصات | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/p/media',
+    loadComponent: () => import('./features/pages/media.page').then((m) => m.MediaPage),
+    title: 'مرکز رسانه‌ای | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/p/blog',
+    loadComponent: () => import('./features/pages/blog.page').then((m) => m.BlogListPage),
+    title: 'مقالات و بلاگ | خمیرمایه رضوی',
+  },
+  {
     path: 'fa/p/:slug',
     loadComponent: () => import('./features/pages/static-page.page').then((m) => m.StaticPage),
+  },
+  {
+    path: 'fa/blog',
+    loadComponent: () => import('./features/pages/blog.page').then((m) => m.BlogListPage),
+    title: 'مقالات و بلاگ | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/blog/:slug',
+    loadComponent: () => import('./features/pages/blog.page').then((m) => m.BlogDetailPage),
+  },
+  {
+    path: 'fa/tenders',
+    loadComponent: () => import('./features/pages/tenders.page').then((m) => m.TendersPage),
+    title: 'مزایدات و مناقصات | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/media',
+    loadComponent: () => import('./features/pages/media.page').then((m) => m.MediaPage),
+    title: 'مرکز رسانه‌ای | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/register',
+    loadComponent: () => import('./features/pages/account.page').then((m) => m.RegisterPage),
+    title: 'ثبت‌نام | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/login',
+    loadComponent: () => import('./features/admin/login.page').then((m) => m.AdminLoginPage),
+    title: 'ورود | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/forgot-password',
+    loadComponent: () => import('./features/pages/account.page').then((m) => m.ForgotPasswordPage),
+    title: 'بازیابی گذرواژه | خمیرمایه رضوی',
+  },
+  {
+    path: 'fa/reset-password',
+    loadComponent: () => import('./features/pages/account.page').then((m) => m.ResetPasswordPage),
+    title: 'تعیین گذرواژه تازه | خمیرمایه رضوی',
   },
   {
     path: 'fa/honors',
@@ -145,6 +199,21 @@ export const routes: Routes = [
         path: 'forms',
         loadComponent: () => import('./features/admin/forms.page').then((m) => m.AdminFormsPage),
         title: 'فرم‌ها | پنل مدیریت',
+      },
+      {
+        path: 'general',
+        loadComponent: () => import('./features/admin/general.page').then((m) => m.AdminGeneralPage),
+        title: 'عمومی | پنل مدیریت',
+      },
+      {
+        path: 'blog',
+        loadComponent: () => import('./features/admin/blog.page').then((m) => m.AdminBlogPage),
+        title: 'مقالات و بلاگ | پنل مدیریت',
+      },
+      {
+        path: 'tenders',
+        loadComponent: () => import('./features/admin/tenders.page').then((m) => m.AdminTendersPage),
+        title: 'مزایدات و مناقصات | پنل مدیریت',
       },
       {
         path: 'users',

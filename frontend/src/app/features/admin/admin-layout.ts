@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth.store';
 import { Icon, IconName } from '../../shared/icon';
@@ -161,15 +161,18 @@ interface AdminLink {
     }
   `,
 })
-export class AdminLayout {
+export class AdminLayout implements OnDestroy {
   readonly auth = inject(AuthStore);
   readonly menuOpen = signal(false);
   private readonly router = inject(Router);
+  private readonly timer = setInterval(() => this.checkSession(), 30_000);
 
   private readonly allLinks: AdminLink[] = [
     { label: 'داشبورد', path: '/admin/dashboard', icon: 'chart' },
     { label: 'محصولات', path: '/admin/products', icon: 'package', permission: 'products.write' },
     { label: 'اخبار', path: '/admin/news', icon: 'news', permission: 'news.write' },
+    { label: 'مقالات و بلاگ', path: '/admin/blog', icon: 'pen', permission: 'news.write' },
+    { label: 'مزایدات و مناقصات', path: '/admin/tenders', icon: 'file', permission: 'news.write' },
     { label: 'مدیریت محتوا', path: '/admin/content', icon: 'pen', permission: 'news.write' },
     { label: 'منوهای سایت', path: '/admin/menus', icon: 'grid', permission: 'news.write' },
     { label: 'نمایندگی‌ها', path: '/admin/agencies', icon: 'map-pin', permission: 'news.write' },
@@ -177,6 +180,7 @@ export class AdminLayout {
     { label: 'کاربران و نقش‌ها', path: '/admin/users', icon: 'users', permission: 'users.write' },
     { label: 'فعالیت کاربران', path: '/admin/activity', icon: 'clock', permission: 'audit.read' },
     { label: 'خطاها و لاگ‌ها', path: '/admin/logs', icon: 'file', permission: 'logs.read' },
+    { label: 'عمومی', path: '/admin/general', icon: 'shield', permission: 'news.write' },
   ];
 
   readonly links = computed(() =>
@@ -186,5 +190,15 @@ export class AdminLayout {
   logout(): void {
     this.auth.clear();
     void this.router.navigateByUrl('/admin/login');
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.timer);
+  }
+
+  private checkSession(): void {
+    if (this.auth.token() && !this.auth.isValid()) {
+      this.logout();
+    }
   }
 }

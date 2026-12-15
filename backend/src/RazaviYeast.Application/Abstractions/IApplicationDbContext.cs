@@ -26,5 +26,8 @@ public interface IApplicationDbContext
     DbSet<RazaviYeast.Domain.Settings.FooterSettings> FooterSettings { get; }
     DbSet<RazaviYeast.Domain.Settings.SiteSettings> SiteSettings { get; }
     DbSet<SiteSnapshot> SiteSnapshots { get; }
+    DbSet<RazaviYeast.Domain.Identity.SiteUser> SiteUsers { get; }
+    DbSet<RazaviYeast.Domain.Content.BlogPost> BlogPosts { get; }
+    DbSet<RazaviYeast.Domain.Content.Tender> Tenders { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

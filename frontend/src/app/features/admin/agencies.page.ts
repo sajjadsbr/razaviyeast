@@ -1,6 +1,8 @@
 import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AgencyAdmin, ApiClient } from '../../core/api/api-client';
+import { ConfirmService } from '../../core/ui/confirm.service';
+import { ImageField } from '../../shared/image-field';
 
 interface Draft {
   id: number | null;
@@ -10,6 +12,7 @@ interface Draft {
   phone: string;
   address: string;
   website: string;
+  imagePath: string;
   isForeign: boolean;
   sortOrder: number;
   isPublished: boolean;
@@ -24,6 +27,7 @@ function emptyDraft(): Draft {
     phone: '',
     address: '',
     website: '',
+    imagePath: '',
     isForeign: false,
     sortOrder: 0,
     isPublished: true,
@@ -33,7 +37,7 @@ function emptyDraft(): Draft {
 /** Domestic and foreign agencies shown on the public site. */
 @Component({
   selector: 'app-admin-agencies',
-  imports: [FormsModule],
+  imports: [FormsModule, ImageField],
   template: `
     <header class="admin-head">
       <div>
@@ -88,6 +92,11 @@ function emptyDraft(): Draft {
             <span>نشانی</span>
             <input [ngModel]="form.address" (ngModelChange)="patch('address', $event)" />
           </label>
+
+          <div class="admin-field admin-field--wide">
+            <span>تصویر نمایندگی</span>
+            <app-image-field [ngModel]="form.imagePath" (ngModelChange)="patch('imagePath', $event)" />
+          </div>
 
           <label class="admin-field">
             <span>ترتیب</span>
@@ -178,6 +187,7 @@ function emptyDraft(): Draft {
 })
 export class AdminAgenciesPage {
   private readonly api = inject(ApiClient);
+  private readonly confirm = inject(ConfirmService);
 
   readonly rows = signal<AgencyAdmin[]>([]);
   readonly draft = signal<Draft | null>(null);
@@ -229,6 +239,7 @@ export class AdminAgenciesPage {
       phone: row.phone ?? '',
       address: row.address ?? '',
       website: row.website ?? '',
+      imagePath: row.imagePath ?? '',
       isForeign: row.isForeign,
       sortOrder: row.sortOrder,
       isPublished: row.isPublished,
@@ -260,6 +271,7 @@ export class AdminAgenciesPage {
         phone: form.phone || null,
         address: form.address || null,
         website: form.website || null,
+        imagePath: form.imagePath || null,
         isForeign: form.isForeign,
         sortOrder: Number(form.sortOrder) || 0,
         isPublished: form.isPublished,
@@ -279,8 +291,12 @@ export class AdminAgenciesPage {
       });
   }
 
-  remove(row: AgencyAdmin): void {
-    if (!confirm(`نمایندگی «${row.name}» حذف شود؟`)) {
+  async remove(row: AgencyAdmin): Promise<void> {
+    const ok = await this.confirm.ask(`نمایندگی «${row.name}» حذف شود؟`, {
+      title: 'حذف نمایندگی',
+      confirmLabel: 'حذف نمایندگی',
+    });
+    if (!ok) {
       return;
     }
 

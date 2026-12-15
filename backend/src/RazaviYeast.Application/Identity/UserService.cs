@@ -127,7 +127,7 @@ public sealed class UserService(
             throw new AppException("invalid-username", "نام کاربری باید ۳ تا ۶۴ نویسه لاتین، رقم، نقطه یا خط تیره باشد.");
         }
 
-        ValidatePassword(command.Password);
+        await ValidatePasswordAsync(command.Password, cancellationToken).ConfigureAwait(false);
 
         if (await db.Users.AnyAsync(user => user.UserName == userName, cancellationToken).ConfigureAwait(false))
         {
@@ -169,8 +169,10 @@ public sealed class UserService(
         user.IsActive = command.IsActive;
         if (!string.IsNullOrWhiteSpace(command.NewPassword))
         {
-            ValidatePassword(command.NewPassword);
+            await ValidatePasswordAsync(command.NewPassword, cancellationToken).ConfigureAwait(false);
             user.PasswordHash = passwordHasher.Hash(command.NewPassword);
+            user.LockedUntil = null;
+            user.FailedLoginCount = 0;
         }
 
         user.UserRoles.Clear();
@@ -210,16 +212,43 @@ public sealed class UserService(
         return roles;
     }
 
-    private static void ValidatePassword(string password)
+    public async Task<bool> DeleteAsync(int id, string actor, CancellationToken cancellationToken)
     {
-        if (password.Length < 8 ||
-            !password.Any(char.IsUpper) ||
-            !password.Any(char.IsLower) ||
-            !password.Any(char.IsDigit))
+        var user = await db.Users
+            .Include(candidate => candidate.UserRoles)
+            .FirstOrDefaultAsync(candidate => candidate.Id == id && !candidate.IsDeleted, cancellationToken)
+            .ConfigureAwait(false);
+        if (user is null)
         {
-            throw new AppException(
-                "weak-password",
-                "گذرواژه باید حداقل ۸ نویسه و شامل حرف بزرگ، حرف کوچک و رقم باشد.");
+            return false;
         }
+        if (string.Equals(user.UserName, actor, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new AppException("cannot-delete-self", "حساب خودتان را نمی‌توانید حذف کنید.");
+        }
+
+        var remainingAdmins = await db.Users
+            .Where(candidate => !candidate.IsDeleted && candidate.IsActive && candidate.Id != id)
+            .AnyAsync(candidate => candidate.UserRoles.Any(row => row.Role!.Name == "Admin"), cancellationToken)
+            .ConfigureAwait(false);
+        var isAdmin = user.UserRoles.Any(row => row.Role?.Name == "Admin");
+        if (isAdmin && !remainingAdmins)
+        {
+            throw new AppException("last-admin", "حداقل یک مدیر فعال باید باقی بماند.");
+        }
+
+        user.IsDeleted = true;
+        user.IsActive = false;
+        user.UpdatedAt = DateTimeOffset.UtcNow;
+        audit.Record(actor, "user-deleted", "AppUser", user.UserName, null);
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    private async Task ValidatePasswordAsync(string password, CancellationToken cancellationToken)
+    {
+        var settings = await db.SiteSettings.AsNoTracking().FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false)
+            ?? new Domain.Settings.SiteSettings();
+        PasswordPolicy.From(settings).Validate(password);
     }
 }

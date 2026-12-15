@@ -36,3 +36,9 @@ public interface ICaptchaService
     CaptchaChallenge Create();
     bool Validate(string id, string answer);
 }
+
+/// <summary>Sends account emails such as the password reset link.</summary>
+public interface IEmailSender
+{
+    Task SendAsync(string recipient, string subject, string body, CancellationToken cancellationToken = default);
+}

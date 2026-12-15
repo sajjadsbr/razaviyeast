@@ -103,8 +103,8 @@ function normalize(value: string): string {
           </button>
         }
         <button type="button" class="panel__close" (click)="close.emit()" aria-label="بستن جست‌وجو">
+          <app-icon name="close" [size]="16" />
           {{ i18n.t('search.close') }}
-          <span class="panel__key">Esc</span>
         </button>
       </div>
 
@@ -410,12 +410,8 @@ function normalize(value: string): string {
       }
 
       .panel__close {
-        font-size: 0;
-      }
-
-      .panel__close app-icon,
-      .panel__close .panel__key {
         font-size: var(--ry-step--1);
+        padding: 0.45rem;
       }
     }
   `,
