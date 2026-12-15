@@ -1,0 +1,697 @@
+[
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "razaviyeast/account/reset-link-host-header",
+    "title": "Password-reset links may use the request Host header",
+    "description": "The forgot-password handler builds the base URL from the request scheme and Host header and passes it to the service that writes the message that contains the reset token. If host filtering does not reject a foreign Host value on this path, an attacker can request a reset for a victim and cause the email to carry a link to the attacker's host, which delivers the token when the victim clicks it.",
+    "claimed_root_cause": "A security-sensitive absolute URL is derived from a client-supplied header instead of a configured public base URL.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AccountEndpoints.cs",
+        "line": 64,
+        "scope": "baseUrl from Request.Scheme and Request.Host",
+        "description": "The request host becomes part of the reset base URL."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Application/Identity/AccountService.cs",
+        "line": 101,
+        "scope": "reset link construction",
+        "description": "The base URL is prefixed to the path that carries the reset token."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Application/Identity/AccountService.cs",
+        "line": 104,
+        "scope": "emailSender.SendAsync",
+        "description": "The link is sent in the email body to the account owner."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AccountEndpoints.cs",
+        "line": 64,
+        "description": "var baseUrl = $\"{context.Request.Scheme}://{context.Request.Host}\";"
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Identity/AccountService.cs",
+        "line": 101,
+        "description": "var link = $\"{baseUrl}/fa/reset-password?email=...&token={token}\";"
+      },
+      {
+        "file": "backend/src/RazaviYeast.Api/appsettings.json",
+        "line": 2,
+        "description": "AllowedHosts is configured, which may reject a foreign Host value; the effective behavior was not observed."
+      }
+    ],
+    "blockers": [
+      "The audit did not observe whether host filtering is active and which host names it accepts on this route.",
+      "The nginx proxy forwards the original Host header, so the value the API sees depends on that proxy configuration."
+    ],
+    "validation_plan": {
+      "local": "Run the API locally, request /api/account/forgot-password with Host: attacker.example, and check whether the request is rejected and which URL the LogEmailSender records.",
+      "deployment": "Ask the owner to confirm the configured public base URL and whether foreign Host headers reach the API in production."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "razaviyeast/api/admin/content-group-single-news-write-policy",
+    "title": "One news.write policy covers site settings, the content snapshot and all content admin routes",
+    "description": "Every route under /api/admin that edits site content - awards, people, stock groups, pages, blog, tenders, footer, agencies, menu items - plus PUT /api/admin/site-settings and POST /api/admin/site-snapshot/apply is registered on one group whose only requirement is Permissions.NewsWrite. A user whose role was created for news editing can therefore change the password policy and the registration and reset switches, and can rewrite the seeded content tables.",
+    "root_cause": "The group-level authorization policy is reused for resources that the permission model treats separately, so a narrow content role inherits site configuration authority.",
+    "intended_behavior": "Content editing, site settings and snapshot application must each require the authority that was granted for them.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/ContentEndpoints.cs",
+        "line": 58,
+        "scope": "MapGroup(\"/api/admin\").RequireAuthorization(Permissions.NewsWrite)",
+        "description": "The whole admin content group, including settings and snapshot routes, is created with news.write."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/ContentEndpoints.cs",
+        "line": 129,
+        "scope": "MapPut(\"/site-settings\")",
+        "description": "A request with a news.write token reaches SaveSiteSettingsAsync, which writes PasswordMinLength, the require-flags, RegistrationEnabled and PasswordResetEnabled."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Application/Content/ContentService.cs",
+        "line": 804,
+        "scope": "SaveSiteSettingsAsync",
+        "description": "The only validation is a range check of 6 to 128 characters for the password length; the caller's authority is not re-checked."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/ContentEndpoints.cs",
+        "line": 102,
+        "scope": "MapPost(\"/site-snapshot/apply\")",
+        "description": "The same news.write token can call SiteSnapshotSeeder.ApplyAsync, which overwrites seeded product, news and page rows and republishes them."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Api/Endpoints/ContentEndpoints.cs",
+        "line": 58,
+        "description": "Single group policy for the complete content admin surface."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Api/Endpoints/ContentEndpoints.cs",
+        "line": 129,
+        "description": "PUT /site-settings inherits that group policy."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Content/ContentService.cs",
+        "line": 838,
+        "description": "row.PasswordMinLength = input.PasswordMinLength; the value applies to panel users, registration and password reset."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Security/Permissions.cs",
+        "line": 9,
+        "description": "NewsWrite is a content permission; there is no settings or configuration permission."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "authorization_role",
+        "description": "The attacker holds a panel role that grants news.write and is meant only to edit news."
+      },
+      {
+        "kind": "authentication_level",
+        "description": "A valid panel bearer token is required."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "A news editor changes the site password policy and republishes the seeded content without any settings or admin permission.",
+      "payloads": [
+        "PUT /api/admin/site-settings {\"passwordMinLength\":6,\"passwordRequireUpper\":false,\"passwordRequireDigit\":false}",
+        "POST /api/admin/site-snapshot/apply"
+      ],
+      "instructions": [
+        "Run the API locally, create a role with only news.write, and log in as a user with that role.",
+        "Send the PUT with the bearer token and then GET /api/admin/site-settings to see the weakened policy."
+      ],
+      "observed_result": "Static source review only: no target code was executed for this audit. The route and handler contain no second authorization check, so the write happens when the group policy passes."
+    },
+    "remediation": {
+      "strategy": "Split the admin content group: keep news.write for news and blog, add a settings permission for site settings, footer, menus and agencies, and require an admin-level permission for POST /site-snapshot/apply. Validate the password policy server-side as a security floor, not only by range.",
+      "code_changes": [
+        {
+          "file_name": "backend/src/RazaviYeast.Api/Endpoints/ContentEndpoints.cs",
+          "fixed_code": "var content = app.MapGroup(\"/api/admin\").RequireAuthorization(Permissions.NewsWrite);\nvar settings = app.MapGroup(\"/api/admin\").RequireAuthorization(Permissions.SettingsWrite);\nsettings.MapPut(\"/site-settings\", ...);\napp.MapPost(\"/api/admin/site-snapshot/apply\", ...).RequireAuthorization(Permissions.UsersWrite);"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "It needs a panel account with a content role, which is a routine role for this product."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "The actor can weaken the credential policy for future passwords and overwrite published content, but cannot read or take over accounts."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Group policy, route registrations and the settings writer are all visible and consistent."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "razaviyeast/api/admin/logs/delete-uses-read-permission",
+    "title": "Delete of the server log table is allowed with the read-only logs.read permission",
+    "description": "DELETE /api/admin/logs deletes every row of the AppLogs table (or every row of one level) and requires only Permissions.LogsRead, the same permission that the read-only log viewer uses. A panel role that was given log viewing can therefore erase the operator's diagnostic history, including the entries of its own actions.",
+    "root_cause": "The route-level policy for the destructive verb reuses the read permission instead of a separate write/delete permission.",
+    "intended_behavior": "Reading logs and deleting logs must be separate authorities. Only a role that owns a destructive log permission may delete log rows.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AdminEndpoints.cs",
+        "line": 302,
+        "scope": "MapDelete(\"/logs\")",
+        "description": "Anonymous caller with a panel bearer token can send DELETE /api/admin/logs with an optional level query value."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AdminEndpoints.cs",
+        "line": 307,
+        "scope": "RequireAuthorization(Permissions.LogsRead)",
+        "description": "The endpoint accepts any token whose perm claim contains logs.read; no other permission is demanded."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Application/Observability/LogService.cs",
+        "line": 133,
+        "scope": "ClearAsync -> ExecuteDeleteAsync",
+        "description": "The handler calls LogService.ClearAsync, which runs an unbounded ExecuteDeleteAsync on the filtered log query."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AdminEndpoints.cs",
+        "line": 302,
+        "description": "group.MapDelete(\"/logs\", ...) then .RequireAuthorization(Permissions.LogsRead) at line 307."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Observability/LogService.cs",
+        "line": 133,
+        "description": "removed = await rows.ExecuteDeleteAsync(...) with no confirmation, no backup and no audit row."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Security/Permissions.cs",
+        "line": 20,
+        "description": "Permissions.All contains LogsRead only; no logs delete or write permission exists."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "authentication_level",
+        "description": "The attacker holds any valid panel token whose role grants logs.read."
+      },
+      {
+        "kind": "authorization_role",
+        "description": "The role is intended for read-only log viewing."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "A panel operator with a read-only log role sends one request and removes the log history.",
+      "payloads": [
+        "DELETE /api/admin/logs",
+        "DELETE /api/admin/logs?level=Error"
+      ],
+      "instructions": [
+        "Run the API locally with SQLite and EnsureCreated, then log in as a user whose only permission is logs.read.",
+        "Send DELETE /api/admin/logs with the bearer token and then repeat GET /api/admin/logs to see the empty table."
+      ],
+      "observed_result": "Static source review only: no target code was executed for this audit. The source path is unconditional, so the deletion runs whenever the read permission check passes."
+    },
+    "remediation": {
+      "strategy": "Add a distinct destructive permission (for example logs.delete) to Permissions.All, require it on DELETE /api/admin/logs, and write an audit row through AuditService after the delete.",
+      "code_changes": [
+        {
+          "file_name": "backend/src/RazaviYeast.Api/Endpoints/AdminEndpoints.cs",
+          "fixed_code": "group.MapDelete(\"/logs\", ...)\n    .RequireAuthorization(Permissions.LogsDelete);"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Any holder of the read-only log role can do it with one request; no special condition is needed."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "It destroys security-relevant evidence for later incident review, but it does not change data or grant access."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "The route policy, handler and delete statement are all visible in source and form one complete path."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "razaviyeast/api/rate-limit-shared-proxy-partition",
+    "title": "Login and form rate limits may be shared by all clients behind the reverse proxy",
+    "description": "The rate limiter partitions on the connection's remote address. The backend trusts forwarded headers without a proxy allowlist, while the nginx container connects from a different container address and sets X-Forwarded-For. If the framework does not accept that header, every visitor shares one login bucket of 12 requests per minute and one form bucket of 5 per minute, so an unauthenticated client can keep the login budget empty and deny panel login to administrators.",
+    "claimed_root_cause": "The client identity for throttling comes from a connection field that a reverse proxy replaces, and the proxy trust configuration is not stated in source.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "frontend/nginx.conf",
+        "line": 11,
+        "scope": "location /api/ proxy_pass",
+        "description": "nginx forwards every API request to backend:8080 and adds X-Forwarded-For."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 121,
+        "scope": "UseForwardedHeaders",
+        "description": "Forwarded headers are enabled without KnownProxies or KnownNetworks."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 98,
+        "scope": "RateLimitPartition by RemoteIpAddress",
+        "description": "All requests from the proxy then share one partition for the login and forms policies."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 98,
+        "description": "context.Connection.RemoteIpAddress?.ToString() is the partition key."
+      },
+      {
+        "file": "frontend/nginx.conf",
+        "line": 16,
+        "description": "proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;"
+      },
+      {
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 121,
+        "description": "ForwardedHeadersOptions sets only the forwarded header list; no trusted proxy is configured."
+      }
+    ],
+    "blockers": [
+      "The repository does not state whether the deployment accepts X-Forwarded-For from the frontend container address.",
+      "The effective client address seen by the running backend was not observed."
+    ],
+    "validation_plan": {
+      "local": "Start the compose stack, send requests through nginx from two different clients, and log the RemoteIpAddress that the rate limiter partitions on.",
+      "deployment": "Ask the owner to confirm whether the production backend sees one proxy address for all visitors, for example from the reverse-proxy access log and the API request log."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "razaviyeast/api/swagger-public-in-production",
+    "title": "Swagger UI and the OpenAPI document are served by default in production",
+    "description": "The API enables Swagger whenever Swagger:Enabled is true, and the shipped appsettings.json sets it to true with no override in docker-compose.yml. The production container therefore publishes /swagger and /swagger/v1/swagger.json to every visitor, including the complete admin route list and their parameter shapes.",
+    "root_cause": "A development convenience flag defaults to on and is not tied to the environment.",
+    "intended_behavior": "Interactive API documentation should be off in production or restricted to trusted operators.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 173,
+        "scope": "Configuration.GetValue(\"Swagger:Enabled\", true)",
+        "description": "The default value of the flag is true, so a missing setting still enables the feature."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Api/appsettings.json",
+        "line": 53,
+        "scope": "\"Enabled\": true",
+        "description": "The shipped configuration enables Swagger, and docker-compose.yml sets no Swagger environment variable."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 176,
+        "scope": "app.UseSwaggerUI",
+        "description": "The middleware serves the document and the UI anonymously on the public listener."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 173,
+        "description": "if (app.Configuration.GetValue(\"Swagger:Enabled\", true)) exposes Swagger for every environment."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Api/appsettings.json",
+        "line": 53,
+        "description": "\"Swagger\": { \"Enabled\": true }"
+      },
+      {
+        "file": "docker-compose.yml",
+        "line": 8,
+        "description": "The production environment block sets no Swagger switch."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "The deployment uses the shipped appsettings.json without an overriding Swagger:Enabled value."
+      },
+      {
+        "kind": "network_routing",
+        "description": "The API port is reachable by untrusted clients, directly or through the reverse proxy."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "A visitor opens /swagger and reads the admin API surface without an account.",
+      "payloads": [
+        "GET /swagger/v1/swagger.json"
+      ],
+      "instructions": [
+        "Start the API with ASPNETCORE_ENVIRONMENT=Production and a Jwt:Key of 32 or more characters.",
+        "Request /swagger/v1/swagger.json without a token and observe the 200 response."
+      ],
+      "observed_result": "Static source review only: no target code was executed for this audit. The middleware is registered without an environment or authorization guard."
+    },
+    "remediation": {
+      "strategy": "Default the flag to false, enable Swagger only in Development, or place it behind authorization and a host restriction.",
+      "code_changes": [
+        {
+          "file_name": "backend/src/RazaviYeast.Api/Program.cs",
+          "fixed_code": "if (app.Environment.IsDevelopment() && app.Configuration.GetValue(\"Swagger:Enabled\", false))"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "The default configuration exposes it and no credential is needed."
+      },
+      "impact": {
+        "score": "low",
+        "reason": "It discloses route names and request shapes only; no data or authority is granted."
+      },
+      "overall_severity": "low"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "The flag, its default and the deployment configuration are all visible."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "razaviyeast/auth/2fa-disable-without-reauth",
+    "title": "A bearer token alone can disable or replace the panel second factor",
+    "description": "POST /api/admin/me/2fa/disable switches TOTP off and clears the secret, and POST /api/admin/me/2fa/setup replaces an existing secret, using only the current access token. No password, no current TOTP code and no audit entry are required, so anyone who obtains a session token can remove the second factor for the account.",
+    "root_cause": "Second-factor state changes are authorized by the bearer token alone, which is the credential that the second factor is meant to protect.",
+    "intended_behavior": "Changing or removing the second factor must require the current password or a current TOTP code in addition to the session.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AuthEndpoints.cs",
+        "line": 96,
+        "scope": "POST /api/admin/me/2fa/disable",
+        "description": "A request with any valid panel token disables the second factor for the token owner."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Application/Identity/UserService.cs",
+        "line": 76,
+        "scope": "DisableTwoFactorAsync",
+        "description": "The method takes only the user id and the actor name; it sets IsTwoFactorEnabled to false and clears TwoFactorSecret."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Application/Identity/UserService.cs",
+        "line": 82,
+        "scope": "db.SaveChangesAsync",
+        "description": "The change is stored with no re-authentication and no AuditService row."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AuthEndpoints.cs",
+        "line": 96,
+        "description": "The disable route requires only RequireAuthorization()."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Identity/UserService.cs",
+        "line": 76,
+        "description": "DisableTwoFactorAsync has no code or password parameter."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Identity/UserService.cs",
+        "line": 46,
+        "description": "CreateTwoFactorSetupAsync overwrites TwoFactorSecret even when two-factor is already enabled."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "authentication_level",
+        "description": "The attacker holds a valid panel access token for a victim account."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "An attacker with a stolen session token removes the second factor so a later password-only login succeeds.",
+      "payloads": [
+        "POST /api/admin/me/2fa/disable"
+      ],
+      "instructions": [
+        "Run the API locally, enable TOTP for an account, and take its token.",
+        "Send POST /api/admin/me/2fa/disable with that token and confirm that the account no longer asks for a code."
+      ],
+      "observed_result": "Static source review only: no target code was executed for this audit. The handler clears the flag and the secret without any additional credential check."
+    },
+    "remediation": {
+      "strategy": "Require the current password or a current TOTP code on setup, enable and disable, and record an audit entry for each change.",
+      "code_changes": [
+        {
+          "file_name": "backend/src/RazaviYeast.Api/Endpoints/AuthEndpoints.cs",
+          "fixed_code": "public sealed record TwoFactorDisableRequest(string Password);\n// validate the password with IPasswordHasher before calling DisableTwoFactorAsync"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "It needs a stolen or leaked session token, which is already a serious precondition."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "It removes a protection for the account and makes a later password-only takeover possible."
+      },
+      "overall_severity": "low"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "The routes and service methods show that no second credential is requested."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "razaviyeast/auth/jwt-no-revocation-after-role-change",
+    "title": "Role and permission changes do not apply until the access token expires",
+    "description": "The panel token carries the role and permission claims that were read at login, and the API validates only the signature, issuer, audience and lifetime. Removing a role, removing a permission or setting IsActive to false leaves an issued token fully usable for the rest of its lifetime, which defaults to 120 minutes.",
+    "root_cause": "Authorization decisions depend on claims copied into a self-contained token, with no server-side revocation, token version or current-status check.",
+    "intended_behavior": "A permission that has been withdrawn must stop working at the next request, not at the next login.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AdminEndpoints.cs",
+        "line": 195,
+        "scope": "PUT /api/admin/users/{id}",
+        "description": "An administrator changes roles, deactivates an account or resets its password."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Application/Identity/UserService.cs",
+        "line": 205,
+        "scope": "UpdateAsync role replacement",
+        "description": "The change is written to the database only; no token state, version or revocation list is updated."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Infrastructure/Security/JwtTokenIssuer.cs",
+        "line": 36,
+        "scope": "perm and role claims",
+        "description": "The permission list is frozen into the token payload when it is issued."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 69,
+        "scope": "TokenValidationParameters",
+        "description": "Validation checks the key, issuer, audience and lifetime only; the permission policies then read the frozen perm claim from the token."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Infrastructure/Security/JwtTokenIssuer.cs",
+        "line": 36,
+        "description": "perm = permissions is embedded in the signed payload."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 78,
+        "description": "Each permission policy is satisfied by RequireClaim(\"perm\", permission) on the token itself."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Identity/UserService.cs",
+        "line": 168,
+        "description": "UpdateAsync can set IsActive to false or replace the role list while issued tokens keep working."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Api/appsettings.json",
+        "line": 17,
+        "description": "Jwt:LifetimeMinutes defaults to 120, so the stale window can be two hours."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "timing_dependency",
+        "description": "The change happens while the affected user still holds a valid token."
+      },
+      {
+        "kind": "authorization_role",
+        "description": "The affected user had a role or permission that is now withdrawn."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "A removed operator keeps writing products for up to two hours after the administrator revoked the role.",
+      "payloads": [
+        "POST /api/admin/products with the token issued before the role change"
+      ],
+      "instructions": [
+        "Run the API locally and log in as a user with products.write.",
+        "Remove that role from the user, then reuse the old token on POST /api/admin/products; the request still succeeds."
+      ],
+      "observed_result": "Static source review only: no target code was executed for this audit. No code path re-reads the user or checks a token version after signature validation."
+    },
+    "remediation": {
+      "strategy": "Add a per-user token version or security stamp that the issuer puts in the token and the validation pipeline compares with the current user row, and bump it on role change, deactivation and password reset. Alternatively shorten the lifetime and add a refresh step tied to current authorization.",
+      "code_changes": [
+        {
+          "file_name": "backend/src/RazaviYeast.Infrastructure/Security/JwtTokenIssuer.cs",
+          "fixed_code": "stamp = user.SecurityStamp, // and validate it against AppUser.SecurityStamp in JwtBearerEvents.OnTokenValidated"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "It needs an already valid token, but the stale window is two hours by default and every revocation path is affected."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "A revoked or deactivated operator keeps the exact privileges that were taken away, including content and user administration."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "The claim source, the validation parameters and the absence of any revocation check are all visible in source."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "razaviyeast/auth/totp-failure-not-counted",
+    "title": "Wrong second-factor codes do not count toward the account lockout",
+    "description": "AuthService counts a failure only when the user is unknown or the password check fails. A wrong TOTP code throws the two-factor error before any counter is incremented, so an attacker who already knows a password can keep submitting guesses for the six-digit second factor while the account lockout stays at zero. The response also separates a valid password with a wrong code from a wrong password.",
+    "root_cause": "The failure counter and the lock check sit inside the password branch only; the second-factor branch exits without recording the attempt.",
+    "intended_behavior": "Every rejected authentication attempt, including a rejected second factor, must increment the same per-account counter and must respect the same lock.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "backend/src/RazaviYeast.Api/Endpoints/AuthEndpoints.cs",
+        "line": 32,
+        "scope": "POST /api/auth/login",
+        "description": "The login request accepts a user name, a password, an optional TOTP code and a captcha answer."
+      },
+      {
+        "kind": "propagation",
+        "file": "backend/src/RazaviYeast.Application/Auth/AuthService.cs",
+        "line": 55,
+        "scope": "CountFailureAsync call",
+        "description": "The failure counter runs only in the branch where the user is missing, inactive or the password check fails."
+      },
+      {
+        "kind": "sink",
+        "file": "backend/src/RazaviYeast.Application/Auth/AuthService.cs",
+        "line": 71,
+        "scope": "throw AppException(\"two-factor\")",
+        "description": "A wrong TOTP code throws immediately; FailedLoginCount and LockedUntil are untouched and the caller learns that the password was correct."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "backend/src/RazaviYeast.Application/Auth/AuthService.cs",
+        "line": 66,
+        "description": "if (user.IsTwoFactorEnabled) block, entered after the password check passed."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Auth/AuthService.cs",
+        "line": 71,
+        "description": "throw new AppException(\"two-factor\", ...) with no call to CountFailureAsync."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Application/Auth/AuthService.cs",
+        "line": 111,
+        "description": "The only counter increment lives inside CountFailureAsync, which the second-factor branch never calls."
+      },
+      {
+        "file": "backend/src/RazaviYeast.Api/Program.cs",
+        "line": 90,
+        "description": "The login rate limit is 12 requests per minute per client address; this is the only remaining brake on second-factor guessing."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "authentication_level",
+        "description": "The attacker knows a valid user name and password for an account with TOTP enabled."
+      },
+      {
+        "kind": "system_configuration",
+        "description": "The account has two-factor authentication switched on."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "An attacker with a stolen password submits repeated wrong six-digit codes; the account never locks and the error tells the attacker the password is valid.",
+      "payloads": [
+        "POST /api/auth/login {\"userName\":\"admin\",\"password\":\"<known>\",\"totpCode\":\"000000\",\"captchaId\":\"<id>\",\"captchaAnswer\":\"<answer>\"}"
+      ],
+      "instructions": [
+        "Run the API locally with SQLite, seed an account, enable TOTP for it, and solve one captcha.",
+        "Send the login request with the correct password and a wrong TOTP code five or more times, then check that FailedLoginCount stays zero and no lock is set."
+      ],
+      "observed_result": "Static source review only: no target code was executed for this audit. The second-factor branch has no counter update, so the lockout state cannot change on those attempts."
+    },
+    "remediation": {
+      "strategy": "Increment FailedLoginCount and apply LockDuration on every rejected second factor, reject the request with the same generic message for a wrong password and a wrong code, and check LockedUntil before verifying the password so a locked account cannot be probed.",
+      "code_changes": [
+        {
+          "file_name": "backend/src/RazaviYeast.Application/Auth/AuthService.cs",
+          "fixed_code": "if (user.IsTwoFactorEnabled && (string.IsNullOrWhiteSpace(command.TotpCode) || !totp.Verify(user.TwoFactorSecret!, command.TotpCode)))\n{\n    await CountFailureAsync(user, command.IpAddress, cancellationToken).ConfigureAwait(false);\n    throw new AppException(\"invalid-credentials\", \"نام کاربری یا گذرواژه درست نیست.\");\n}"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "It needs a known password, but nothing else; the captcha must be solved per attempt."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "It weakens the second factor to a rate-limited guessing problem and confirms a valid password, but it does not defeat the factor outright."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "The missing counter call is visible in one function, and the error mapping in Program.cs confirms the distinct response."
+    }
+  }
+]

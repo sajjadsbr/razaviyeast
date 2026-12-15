@@ -25,7 +25,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = builder.Configuration["Swagger:Title"] ?? "RazaviYeast API",
         Version = builder.Configuration["Swagger:Version"] ?? "v1",
-        Description = "API وب‌سایت خمیرمایه رضوی. برای مسیرهای /api/admin ابتدا توکن بگیرید و دکمه Authorize را بزنید.",
+        Description = "RazaviYeast website API. For the /api/admin routes, first get a token from POST /api/auth/login, then press Authorize.",
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -35,7 +35,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "توکنی که از POST /api/auth/login گرفته‌اید را بدون کلمه Bearer وارد کنید.",
+        Description = "Paste the token you received from POST /api/auth/login. Do not type the word Bearer.",
     });
 
     options.AddSecurityRequirement(document => new OpenApiSecurityRequirement

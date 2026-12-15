@@ -1,0 +1,21 @@
+{
+  "run_id": "razaviyeast-2026-12-15-run-1",
+  "repo": "sajjadsbr/razaviyeast",
+  "target": "/workspace/chats/b297be2279f3d200db8416fe",
+  "source_ref": "9b7feb2 (worktree dirty: .agents/ untracked)",
+  "profile": "quick",
+  "scope_paths": ["."],
+  "budget": null,
+  "execution_policy": "source-review-only; no target code executed",
+  "skill_version": "cloudflare/security-audit-skill @ .agents/skills/security-audit",
+  "selected_companion_files": [],
+  "prior_run_paths": [],
+  "shared_file_owners": { "parent": ["run-metadata.json", "coverage-ledger.json", "findings.json", "REPORT.md", "FINDINGS-DETAIL.md", "NEEDS-VALIDATION.md"] },
+  "run_status": "complete_with_gaps",
+  "gaps": [
+    "No target code was executed: findings are strong source leads, not runtime proof.",
+    "Single pass, quick profile: one review pass and one self-check, no critic wave.",
+    "Dependency advisories were not checked (no registry access requested).",
+    "Deployment facts (proxy trust, host filtering, live ports) are unobserved and appear in NEEDS-VALIDATION.md."
+  ]
+}
