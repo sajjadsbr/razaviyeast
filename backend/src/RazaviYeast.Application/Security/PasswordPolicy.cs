@@ -13,11 +13,14 @@ public sealed record PasswordPolicy(
 {
     public static PasswordPolicy Default { get; } = new();
 
+    public const int FloorMinLength = 8;
+
+    // The panel may make the policy stricter, never weaker than this floor.
     public static PasswordPolicy From(SiteSettings settings) => new(
-        settings.PasswordMinLength,
-        settings.PasswordRequireUpper,
-        settings.PasswordRequireLower,
-        settings.PasswordRequireDigit,
+        Math.Max(FloorMinLength, settings.PasswordMinLength),
+        true,
+        true,
+        true,
         settings.PasswordRequireSymbol);
 
     public void Validate(string password)

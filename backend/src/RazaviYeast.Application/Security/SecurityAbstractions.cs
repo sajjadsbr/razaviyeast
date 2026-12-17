@@ -42,3 +42,12 @@ public interface IEmailSender
 {
     Task SendAsync(string recipient, string subject, string body, CancellationToken cancellationToken = default);
 }
+
+/// <summary>Result of validating a bearer token against the current database state.</summary>
+public sealed record TokenValidationResult(IReadOnlyList<string> Roles, IReadOnlyList<string> Permissions);
+
+/// <summary>Validates a bearer token against the live user, role and security-stamp state.</summary>
+public interface IUserTokenValidator
+{
+    Task<TokenValidationResult?> ValidateAsync(int userId, string? tokenStamp, CancellationToken cancellationToken);
+}

@@ -302,9 +302,24 @@ public static class AdminEndpoints
         group.MapDelete("/logs", async (
                 string? level,
                 Application.Observability.LogService logs,
+                AuditService audit,
+                ClaimsPrincipal principal,
+                HttpContext context,
                 CancellationToken cancellationToken) =>
-                Results.Ok(new { removed = await logs.ClearAsync(level, cancellationToken).ConfigureAwait(false) }))
-            .RequireAuthorization(Permissions.LogsRead);
+            {
+                var removed = await logs.ClearAsync(level, cancellationToken).ConfigureAwait(false);
+                await Audit(
+                    audit,
+                    principal,
+                    context,
+                    "logs-deleted",
+                    "AppLog",
+                    string.IsNullOrWhiteSpace(level) ? "all" : level.Trim(),
+                    removed.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    cancellationToken).ConfigureAwait(false);
+                return Results.Ok(new { removed });
+            })
+            .RequireAuthorization(Permissions.LogsDelete);
     }
 
     private static string Actor(ClaimsPrincipal principal) =>

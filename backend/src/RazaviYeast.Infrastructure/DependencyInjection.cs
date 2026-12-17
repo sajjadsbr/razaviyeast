@@ -78,6 +78,7 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<ITotpService, TotpService>();
+        services.AddScoped<IUserTokenValidator, UserTokenValidator>();
         services.AddScoped<ICaptchaService, CaptchaService>();
         services.AddSingleton(jwtOptions);
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();

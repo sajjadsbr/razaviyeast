@@ -1,6 +1,7 @@
 import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmService } from '../../core/ui/confirm.service';
+import { AuthStore } from '../../core/auth/auth.store';
 import { ImageField } from '../../shared/image-field';
 import {
   ApiClient,
@@ -437,14 +438,16 @@ function blankTranslations(): ContentTranslation[] {
 
           <hr style="margin: 1.4rem 0; border: 0; border-top: 1px solid var(--ry-line)" />
 
-          <h2 style="font-size: 1rem; margin-bottom: 0.4rem">محتوای استخراج‌شده از سایت اصلی</h2>
-          <p style="font-size: 0.85rem; color: var(--ry-muted); line-height: 1.9">
-            محصولات، افتخارات، مدیران، اخبار و اطلاعات تماس از razaviyeast.com در یک سند ذخیره شده‌اند.
-            با این دکمه همان محتوا روی جدول‌های سایت نوشته می‌شود.
-          </p>
-          <button class="admin-btn" type="button" style="margin-top: 0.8rem" (click)="applySnapshot()" [disabled]="snapshotBusy()">
-            {{ snapshotBusy() ? 'در حال اعمال…' : 'اعمال محتوای سایت اصلی' }}
-          </button>
+          @if (auth.can('snapshot.write')) {
+            <h2 style="font-size: 1rem; margin-bottom: 0.4rem">محتوای استخراج‌شده از سایت اصلی</h2>
+            <p style="font-size: 0.85rem; color: var(--ry-muted); line-height: 1.9">
+              محصولات، افتخارات، مدیران، اخبار و اطلاعات تماس از razaviyeast.com در یک سند ذخیره شده‌اند.
+              با این دکمه همان محتوا روی جدول‌های سایت نوشته می‌شود.
+            </p>
+            <button class="admin-btn" type="button" style="margin-top: 0.8rem" (click)="applySnapshot()" [disabled]="snapshotBusy()">
+              {{ snapshotBusy() ? 'در حال اعمال…' : 'اعمال محتوای سایت اصلی' }}
+            </button>
+          }
         </section>
       }
     }
@@ -453,15 +456,17 @@ function blankTranslations(): ContentTranslation[] {
 export class AdminContentPage {
   private readonly api = inject(ApiClient);
   private readonly confirm = inject(ConfirmService);
+  readonly auth = inject(AuthStore);
 
-  readonly tabs: { value: Tab; label: string }[] = [
-    { value: 'awards', label: 'افتخارات' },
-    { value: 'people', label: 'مدیران و هیئت‌مدیره' },
-    { value: 'stock', label: 'گزارش‌های بورسی' },
-    { value: 'pages', label: 'صفحات درباره ما' },
-    { value: 'footer', label: 'فوتر' },
-    { value: 'settings', label: 'نمایش سایت' },
+  private readonly allTabs: { value: Tab; label: string; permission: string }[] = [
+    { value: 'awards', label: 'افتخارات', permission: 'content.write' },
+    { value: 'people', label: 'مدیران و هیئت‌مدیره', permission: 'content.write' },
+    { value: 'stock', label: 'گزارش‌های بورسی', permission: 'content.write' },
+    { value: 'pages', label: 'صفحات درباره ما', permission: 'content.write' },
+    { value: 'footer', label: 'فوتر', permission: 'settings.write' },
+    { value: 'settings', label: 'نمایش سایت', permission: 'settings.write' },
   ];
+  readonly tabs = this.allTabs.filter((item) => this.auth.can(item.permission));
   readonly locales = LOCALES;
 
   readonly tab = signal<Tab>('awards');
@@ -486,7 +491,12 @@ export class AdminContentPage {
   readonly message = signal('');
 
   constructor() {
-    afterNextRender(() => this.openTab('awards'));
+    afterNextRender(() => {
+      const first = this.tabs[0];
+      if (first) {
+        this.openTab(first.value);
+      }
+    });
   }
 
   openTab(tab: Tab): void {

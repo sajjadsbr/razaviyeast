@@ -7,12 +7,16 @@ import { SCORE_LABELS, passwordScore, policyErrors, policyFrom } from '../../cor
 
 const PERMISSION_LABELS: Record<string, string> = {
   'products.write': 'مدیریت محصولات',
-  'news.write': 'اخبار، مقالات، منوها و محتوای سایت',
+  'news.write': 'اخبار و مقالات (بلاگ)',
+  'content.write': 'محتوای سایت (افتخارات، مدیران، بورس، صفحات، مزایدات، گزارش PDF)',
+  'settings.write': 'تنظیمات سایت، فوتر، منوها، نمایندگی‌ها و تنظیمات عمومی',
+  'snapshot.write': 'اعمال محتوای پایه سایت',
   'forms.read': 'مشاهده فرم‌های دریافتی',
   'forms.write': 'پاسخ و تغییر وضعیت فرم‌ها',
   'users.write': 'مدیریت کاربران و نقش‌ها',
   'audit.read': 'مشاهده گزارش فعالیت‌ها',
-  'logs.read': 'مشاهده و حذف لاگ‌های سرور',
+  'logs.read': 'مشاهده لاگ‌های سرور',
+  'logs.delete': 'حذف لاگ‌های سرور',
 };
 
 interface UserDraft {

@@ -119,7 +119,7 @@ import { SiteSettingsService } from '../../core/content/site-settings.service';
         <div class="admin-form">
           <label class="admin-field">
             <span>حداقل طول گذرواژه</span>
-            <input type="number" min="6" max="128" [(ngModel)]="s.passwordMinLength" name="passwordMinLength" dir="ltr" />
+            <input type="number" min="8" max="128" [(ngModel)]="s.passwordMinLength" name="passwordMinLength" dir="ltr" />
           </label>
           <label class="admin-check">
             <input type="checkbox" [(ngModel)]="s.passwordRequireUpper" name="passwordRequireUpper" />

@@ -34,6 +34,7 @@ public sealed class JwtTokenIssuer(JwtOptions options, TimeProvider timeProvider
             display = user.DisplayName,
             role = roles,
             perm = permissions,
+            stamp = user.SecurityStamp,
             iss = options.Issuer,
             aud = options.Audience,
             iat = now.ToUnixTimeSeconds(),

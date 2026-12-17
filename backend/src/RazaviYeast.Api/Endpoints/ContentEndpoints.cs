@@ -55,54 +55,71 @@ public static class ContentEndpoints
                 return Results.Content(json, "application/json; charset=utf-8");
             });
 
-        var admin = app.MapGroup("/api/admin").RequireAuthorization(Permissions.NewsWrite);
+        // Each admin area has its own permission. News editors edit news and blog;
+        // content editors edit pages, awards, people, stock reports and tenders;
+        // site settings, footer, menus and agencies need settings.write; and only
+        // a snapshot permission can rewrite the seeded content tables.
+        var newsGroup = app.MapGroup("/api/admin").RequireAuthorization(Permissions.NewsWrite);
+        var contentGroup = app.MapGroup("/api/admin").RequireAuthorization(Permissions.ContentWrite);
+        var settingsGroup = app.MapGroup("/api/admin").RequireAuthorization(Permissions.SettingsWrite);
+        var snapshotGroup = app.MapGroup("/api/admin").RequireAuthorization(Permissions.SnapshotWrite);
 
-        admin.MapGet("/awards", async (ContentService content, CancellationToken ct) =>
+        contentGroup.MapGet("/awards", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.AwardsAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/awards", async (AwardAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPost("/awards", async (AwardAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Created("/api/admin/awards", new { id = await content.SaveAwardAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/awards/{id:int}", async (int id, AwardAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPut("/awards/{id:int}", async (int id, AwardAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Ok(new { id = await content.SaveAwardAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/awards/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+        contentGroup.MapDelete("/awards/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
             await content.DeleteAwardAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
 
-        admin.MapGet("/people", async (ContentService content, CancellationToken ct) =>
+        contentGroup.MapGet("/people", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.PeopleAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/people", async (PersonAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPost("/people", async (PersonAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Created("/api/admin/people", new { id = await content.SavePersonAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/people/{id:int}", async (int id, PersonAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPut("/people/{id:int}", async (int id, PersonAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Ok(new { id = await content.SavePersonAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/people/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+        contentGroup.MapDelete("/people/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
             await content.DeletePersonAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
 
-        admin.MapGet("/stock-groups", async (ContentService content, CancellationToken ct) =>
+        contentGroup.MapGet("/stock-groups", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.StockAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/stock-groups", async (StockGroupAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPost("/stock-groups", async (StockGroupAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Created("/api/admin/stock-groups", new { id = await content.SaveStockGroupAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/stock-groups/{id:int}", async (int id, StockGroupAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPut("/stock-groups/{id:int}", async (int id, StockGroupAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Ok(new { id = await content.SaveStockGroupAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/stock-groups/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+        contentGroup.MapDelete("/stock-groups/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
             await content.DeleteStockGroupAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
 
-        admin.MapGet("/pages", async (ContentService content, CancellationToken ct) =>
+        contentGroup.MapGet("/pages", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.PagesAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/pages", async (PageAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPost("/pages", async (PageAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Created("/api/admin/pages", new { id = await content.SavePageAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/pages/{id:int}", async (int id, PageAdminDto input, ContentService content, CancellationToken ct) =>
+        contentGroup.MapPut("/pages/{id:int}", async (int id, PageAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Ok(new { id = await content.SavePageAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/pages/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+        contentGroup.MapDelete("/pages/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
             await content.DeletePageAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
 
-        admin.MapGet("/reports/summary.pdf", async (ReportService reports, CancellationToken ct) =>
+        contentGroup.MapGet("/reports/summary.pdf", async (ReportService reports, CancellationToken ct) =>
         {
             var bytes = await reports.SummaryPdfAsync(ct).ConfigureAwait(false);
             return Results.File(bytes, "application/pdf", "razavi-summary.pdf");
         });
 
-        admin.MapPost("/site-snapshot/apply", async (
+        contentGroup.MapGet("/tenders", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.TendersAsync(ct).ConfigureAwait(false)));
+        contentGroup.MapPost("/tenders", async (TenderAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/tenders", new { id = await content.SaveTenderAsync(null, input, ct).ConfigureAwait(false) }));
+        contentGroup.MapPut("/tenders/{id:int}", async (int id, TenderAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveTenderAsync(id, input, ct).ConfigureAwait(false) }));
+        contentGroup.MapDelete("/tenders/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteTenderAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        snapshotGroup.MapPost("/site-snapshot/apply", async (
                 AppDbContext db,
                 AuditService audit,
                 ClaimsPrincipal principal,
+                HttpContext context,
                 CancellationToken ct) =>
             {
                 await SiteSnapshotSeeder.ApplyAsync(db, ct).ConfigureAwait(false);
@@ -112,68 +129,59 @@ public static class ContentEndpoints
                     "SiteSnapshot",
                     null,
                     "razaviyeast.com",
-                    null,
+                    context.Connection.RemoteIpAddress?.ToString(),
                     ct).ConfigureAwait(false);
 
                 return Results.Ok(new { applied = true });
             });
 
-        admin.MapGet("/site-snapshot", async (AppDbContext db, CancellationToken ct) =>
+        settingsGroup.MapGet("/site-snapshot", async (AppDbContext db, CancellationToken ct) =>
             {
                 var json = await SiteSnapshotSeeder.ReadAsync(db, ct).ConfigureAwait(false);
                 return Results.Content(json, "application/json; charset=utf-8");
             });
 
-        admin.MapGet("/site-settings", async (ContentService content, CancellationToken ct) =>
+        settingsGroup.MapGet("/site-settings", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.SiteSettingsAsync(ct).ConfigureAwait(false)));
-        admin.MapPut("/site-settings", async (SiteSettingsDto input, ContentService content, CancellationToken ct) =>
+        settingsGroup.MapPut("/site-settings", async (SiteSettingsDto input, ContentService content, CancellationToken ct) =>
             {
                 await content.SaveSiteSettingsAsync(input, ct).ConfigureAwait(false);
                 return Results.Ok(input);
             });
 
-        admin.MapGet("/blog", async (ContentService content, CancellationToken ct) =>
-            Results.Ok(await content.BlogPostsAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/blog", async (BlogAdminDto input, ContentService content, CancellationToken ct) =>
-            Results.Created("/api/admin/blog", new { id = await content.SaveBlogPostAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/blog/{id:int}", async (int id, BlogAdminDto input, ContentService content, CancellationToken ct) =>
-            Results.Ok(new { id = await content.SaveBlogPostAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/blog/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
-            await content.DeleteBlogPostAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
-
-        admin.MapGet("/tenders", async (ContentService content, CancellationToken ct) =>
-            Results.Ok(await content.TendersAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/tenders", async (TenderAdminDto input, ContentService content, CancellationToken ct) =>
-            Results.Created("/api/admin/tenders", new { id = await content.SaveTenderAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/tenders/{id:int}", async (int id, TenderAdminDto input, ContentService content, CancellationToken ct) =>
-            Results.Ok(new { id = await content.SaveTenderAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/tenders/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
-            await content.DeleteTenderAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
-
-        admin.MapGet("/footer", async (ContentService content, CancellationToken ct) =>
+        settingsGroup.MapGet("/footer", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.FooterAsync(ct).ConfigureAwait(false)));
-        admin.MapPut("/footer", async (FooterAdminDto input, ContentService content, ClaimsPrincipal principal, CancellationToken ct) =>
+        settingsGroup.MapPut("/footer", async (FooterAdminDto input, ContentService content, CancellationToken ct) =>
             {
                 await content.SaveFooterAsync(input, ct).ConfigureAwait(false);
                 return Results.NoContent();
             });
 
-        admin.MapGet("/agencies", async (ContentService content, CancellationToken ct) =>
+        settingsGroup.MapGet("/agencies", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.AgenciesAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/agencies", async (AgencyAdminDto input, ContentService content, CancellationToken ct) =>
+        settingsGroup.MapPost("/agencies", async (AgencyAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Created("/api/admin/agencies", new { id = await content.SaveAgencyAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/agencies/{id:int}", async (int id, AgencyAdminDto input, ContentService content, CancellationToken ct) =>
+        settingsGroup.MapPut("/agencies/{id:int}", async (int id, AgencyAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Ok(new { id = await content.SaveAgencyAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/agencies/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+        settingsGroup.MapDelete("/agencies/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
             await content.DeleteAgencyAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
 
-        admin.MapGet("/menu-items", async (ContentService content, CancellationToken ct) =>
+        settingsGroup.MapGet("/menu-items", async (ContentService content, CancellationToken ct) =>
             Results.Ok(await content.MenuItemsAsync(ct).ConfigureAwait(false)));
-        admin.MapPost("/menu-items", async (MenuItemAdminDto input, ContentService content, CancellationToken ct) =>
+        settingsGroup.MapPost("/menu-items", async (MenuItemAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Created("/api/admin/menu-items", new { id = await content.SaveMenuItemAsync(null, input, ct).ConfigureAwait(false) }));
-        admin.MapPut("/menu-items/{id:int}", async (int id, MenuItemAdminDto input, ContentService content, CancellationToken ct) =>
+        settingsGroup.MapPut("/menu-items/{id:int}", async (int id, MenuItemAdminDto input, ContentService content, CancellationToken ct) =>
             Results.Ok(new { id = await content.SaveMenuItemAsync(id, input, ct).ConfigureAwait(false) }));
-        admin.MapDelete("/menu-items/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+        settingsGroup.MapDelete("/menu-items/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
             await content.DeleteMenuItemAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
+
+        newsGroup.MapGet("/blog", async (ContentService content, CancellationToken ct) =>
+            Results.Ok(await content.BlogPostsAsync(ct).ConfigureAwait(false)));
+        newsGroup.MapPost("/blog", async (BlogAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Created("/api/admin/blog", new { id = await content.SaveBlogPostAsync(null, input, ct).ConfigureAwait(false) }));
+        newsGroup.MapPut("/blog/{id:int}", async (int id, BlogAdminDto input, ContentService content, CancellationToken ct) =>
+            Results.Ok(new { id = await content.SaveBlogPostAsync(id, input, ct).ConfigureAwait(false) }));
+        newsGroup.MapDelete("/blog/{id:int}", async (int id, ContentService content, CancellationToken ct) =>
+            await content.DeleteBlogPostAsync(id, ct).ConfigureAwait(false) ? Results.NoContent() : Results.NotFound());
     }
 }

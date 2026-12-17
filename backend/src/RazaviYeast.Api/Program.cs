@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Net;
+using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -71,6 +74,44 @@ builder.Services
             NameClaimType = "name",
             RoleClaimType = "role",
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal;
+                if (principal?.Identity is not ClaimsIdentity identity ||
+                    !int.TryParse(principal.FindFirstValue("sub"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var userId))
+                {
+                    context.Fail("Invalid token subject.");
+                    return;
+                }
+
+                var tokenStamp = principal.FindFirstValue("stamp");
+                var validator = context.HttpContext.RequestServices.GetRequiredService<IUserTokenValidator>();
+                var result = await validator.ValidateAsync(userId, tokenStamp, context.HttpContext.RequestAborted).ConfigureAwait(false);
+                if (result is null)
+                {
+                    context.Fail("Token is no longer valid.");
+                    return;
+                }
+
+                // Roles and permissions are read from the database on every
+                // request, so role changes apply without waiting for expiry.
+                foreach (var claim in identity.FindAll("role").Concat(identity.FindAll("perm")).ToList())
+                {
+                    identity.RemoveClaim(claim);
+                }
+
+                foreach (var role in result.Roles)
+                {
+                    identity.AddClaim(new Claim("role", role));
+                }
+                foreach (var permission in result.Permissions)
+                {
+                    identity.AddClaim(new Claim("perm", permission));
+                }
+            },
+        };
     });
 
 builder.Services.AddAuthorization(options =>
@@ -86,9 +127,9 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    AddFixedWindow(options, "api", 240);
-    AddFixedWindow(options, "login", 12);
-    AddFixedWindow(options, "forms", 5);
+    AddFixedWindow(options, "api", builder.Configuration.GetValue("RateLimits:Api", 240));
+    AddFixedWindow(options, "login", builder.Configuration.GetValue("RateLimits:Login", 12));
+    AddFixedWindow(options, "forms", builder.Configuration.GetValue("RateLimits:Forms", 5));
 });
 
 static void AddFixedWindow(Microsoft.AspNetCore.RateLimiting.RateLimiterOptions options, string name, int permits)
@@ -114,12 +155,43 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Host filtering runs before forwarded headers, so a foreign Host header
+// cannot reach the application through a spoofed X-Forwarded-Host.
+app.UseHostFiltering();
+
 // The site runs behind nginx on a non-standard port; forwarded headers keep
-// the public host and port for reset links and redirects.
-app.UseForwardedHeaders(new ForwardedHeadersOptions
+// the public host and port for reset links, redirects and per-client rate limits.
+var forwardedOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost,
-});
+};
+forwardedOptions.KnownProxies.Clear();
+forwardedOptions.KnownIPNetworks.Clear();
+var configuredProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
+var configuredNetworks = builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [];
+if (configuredProxies.Length == 0 && configuredNetworks.Length == 0)
+{
+    // Local reverse proxy (IIS) and private container networks (nginx in compose).
+    configuredProxies = ["127.0.0.1", "::1"];
+    configuredNetworks = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"];
+}
+foreach (var proxy in configuredProxies)
+{
+    if (IPAddress.TryParse(proxy, out var address))
+    {
+        forwardedOptions.KnownProxies.Add(address);
+    }
+}
+foreach (var network in configuredNetworks)
+{
+    var parts = network.Split('/', 2);
+    if (parts.Length == 2 && IPAddress.TryParse(parts[0], out var networkAddress) &&
+        int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var prefixLength))
+    {
+        forwardedOptions.KnownIPNetworks.Add(new System.Net.IPNetwork(networkAddress, prefixLength));
+    }
+}
+app.UseForwardedHeaders(forwardedOptions);
 
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
@@ -170,7 +242,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Configuration.GetValue("Swagger:Enabled", true))
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue("Swagger:Enabled", false))
 {
     app.UseSwagger();
     app.UseSwaggerUI(options =>

@@ -48,6 +48,11 @@ public sealed class AuthService(
             .FirstOrDefaultAsync(candidate => candidate.UserName == userName && !candidate.IsDeleted, cancellationToken)
             .ConfigureAwait(false);
 
+        if (user is not null && user.LockedUntil is { } lockedUntil && lockedUntil > DateTimeOffset.UtcNow)
+        {
+            throw new AppException("locked", "حساب شما موقتاً قفل است. چند دقیقه بعد دوباره تلاش کنید.");
+        }
+
         if (user is null || !user.IsActive || !passwordHasher.Verify(user.PasswordHash, command.Password))
         {
             if (user is not null)
@@ -58,23 +63,25 @@ public sealed class AuthService(
             throw new AppException("invalid-credentials", "نام کاربری یا گذرواژه درست نیست.");
         }
 
-        if (user.LockedUntil is { } lockedUntil && lockedUntil > DateTimeOffset.UtcNow)
-        {
-            throw new AppException("locked", "حساب شما موقتاً قفل است. چند دقیقه بعد دوباره تلاش کنید.");
-        }
-
         if (user.IsTwoFactorEnabled)
         {
             if (string.IsNullOrWhiteSpace(command.TotpCode) || string.IsNullOrWhiteSpace(user.TwoFactorSecret) ||
                 !totp.Verify(user.TwoFactorSecret, command.TotpCode))
             {
-                throw new AppException("two-factor", "کد دومرحله‌ای درست نیست.");
+                await CountFailureAsync(user, command.IpAddress, cancellationToken).ConfigureAwait(false);
+                // Same answer as a wrong password, so a broken code does not
+                // confirm that the password was correct.
+                throw new AppException("invalid-credentials", "نام کاربری یا گذرواژه درست نیست.");
             }
         }
 
         user.FailedLoginCount = 0;
         user.LockedUntil = null;
         user.LastLoginAt = DateTimeOffset.UtcNow;
+        if (string.IsNullOrWhiteSpace(user.SecurityStamp))
+        {
+            user.SecurityStamp = Guid.NewGuid().ToString("N");
+        }
 
         var roles = user.UserRoles
             .Where(userRole => userRole.Role is not null && !userRole.Role.IsDeleted)

@@ -24,11 +24,40 @@ internal sealed class TestCaptchaService : ICaptchaService
         id == Id && string.Equals(answer.Trim(), Answer, StringComparison.OrdinalIgnoreCase);
 }
 
+/// <summary>Captures account emails so tests can inspect the reset link.</summary>
+public sealed class TestEmailSender : IEmailSender
+{
+    private readonly Lock gate = new();
+    private string? lastBody;
+
+    public string? LastBody
+    {
+        get
+        {
+            lock (gate)
+            {
+                return lastBody;
+            }
+        }
+    }
+
+    public Task SendAsync(string recipient, string subject, string body, CancellationToken cancellationToken = default)
+    {
+        lock (gate)
+        {
+            lastBody = body;
+        }
+        return Task.CompletedTask;
+    }
+}
+
 public sealed class PublicApiFactory : WebApplicationFactory<Program>
 {
     private readonly Lock gate = new();
     private SqliteConnection? connection;
     private bool seeded;
+
+    public TestEmailSender Email { get; } = new();
 
     /// <summary>Creates a client and makes sure the test catalog is in place first.</summary>
     public HttpClient CreateSeededClient()
@@ -55,10 +84,90 @@ public sealed class PublicApiFactory : WebApplicationFactory<Program>
         }
     }
 
+    /// <summary>Creates a panel user with one role holding exactly the given permissions.</summary>
+    public int CreateUser(string userName, string password, params string[] permissions)
+    {
+        EnsureSeeded();
+        lock (gate)
+        {
+            using var scope = Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var roleName = $"role-{userName}";
+            var role = context.Roles.FirstOrDefault(row => row.Name == roleName);
+            if (role is null)
+            {
+                role = new Domain.Identity.Role { Name = roleName, Permissions = string.Join(',', permissions) };
+                context.Roles.Add(role);
+                context.SaveChanges();
+            }
+
+            var user = new Domain.Identity.AppUser
+            {
+                UserName = userName,
+                DisplayName = userName,
+                PasswordHash = new Infrastructure.Security.PasswordHasher().Hash(password),
+                IsActive = true,
+                UserRoles = { new Domain.Identity.UserRole { RoleId = role.Id } },
+            };
+            context.Users.Add(user);
+            context.SaveChanges();
+            return user.Id;
+        }
+    }
+
+    /// <summary>Creates a registered site user for the public password reset flow.</summary>
+    public void CreateSiteUser(string email)
+    {
+        EnsureSeeded();
+        lock (gate)
+        {
+            using var scope = Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (context.SiteUsers.Any(user => user.UserName == email))
+            {
+                return;
+            }
+            context.SiteUsers.Add(new Domain.Identity.SiteUser
+            {
+                UserName = email,
+                DisplayName = email.Split('@')[0],
+                PasswordHash = new Infrastructure.Security.PasswordHasher().Hash("SiteUserPass123"),
+                IsActive = true,
+            });
+            context.SaveChanges();
+        }
+    }
+
+    public T Read<T>(Func<AppDbContext, T> query)
+    {
+        EnsureSeeded();
+        lock (gate)
+        {
+            using var scope = Services.CreateScope();
+            return query(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+        }
+    }
+
+    public void Write(Action<AppDbContext> action)
+    {
+        EnsureSeeded();
+        lock (gate)
+        {
+            using var scope = Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            action(context);
+            context.SaveChanges();
+        }
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", "Server=test;Database=test;Trusted_Connection=True;");
+        builder.UseSetting("Site:PublicBaseUrl", "https://razavi.example");
+        builder.UseSetting("RateLimits:Api", "10000");
+        builder.UseSetting("RateLimits:Login", "1000");
+        builder.UseSetting("RateLimits:Forms", "1000");
         builder.ConfigureServices(services =>
         {
             // Remove the SQL Server registration completely: options, context and
@@ -76,11 +185,14 @@ public sealed class PublicApiFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
-            connection = new SqliteConnection("DataSource=:memory:");
+            var databaseName = "razavi_" + Guid.NewGuid().ToString("N");
+            connection = new SqliteConnection($"Data Source={databaseName};Mode=Memory;Cache=Shared");
             connection.Open();
-            services.AddDbContext<AppDbContext>(options => options.UseSqlite(connection));
+            services.AddDbContext<AppDbContext>(options => options.UseSqlite($"Data Source={databaseName};Mode=Memory;Cache=Shared"));
             services.RemoveAll<ICaptchaService>();
             services.AddSingleton<ICaptchaService, TestCaptchaService>();
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Email);
         });
     }
 
@@ -185,5 +297,13 @@ public sealed class PublicApiTests : IClassFixture<PublicApiFactory>
 
         Assert.NotNull(product);
         Assert.Contains("۵۰۰", product.Name, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Swagger_is_not_served_outside_development()
+    {
+        var response = await client.GetAsync("/swagger/v1/swagger.json");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

@@ -19,6 +19,8 @@ services:
       Admin__UserName: ${ADMIN_USERNAME}
       Admin__Password: ${ADMIN_PASSWORD}
       Jwt__Key: ${JWT_KEY}
+      Site__PublicBaseUrl: "http://94.182.18.134:35102"
+      Swagger__Enabled: "false"
     volumes:
       - backend-data:/data
       - backend-media:/app/media

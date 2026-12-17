@@ -53,6 +53,8 @@ public static class AccountEndpoints
                 ForgotPasswordRequest request,
                 ICaptchaService captcha,
                 AccountService accounts,
+                IConfiguration configuration,
+                IHostEnvironment environment,
                 HttpContext context,
                 CancellationToken ct) =>
             {
@@ -61,7 +63,15 @@ public static class AccountEndpoints
                     throw new AppException("captcha", "پاسخ تصویر امنیتی درست نیست.");
                 }
 
-                var baseUrl = $"{context.Request.Scheme}://{context.Request.Host}";
+                // Never build the reset link from an untrusted Host header in
+                // production. Use the configured public address instead.
+                var configured = configuration["Site:PublicBaseUrl"];
+                var baseUrl = !string.IsNullOrWhiteSpace(configured)
+                    ? configured.TrimEnd('/')
+                    : environment.IsDevelopment() || environment.IsEnvironment("Testing")
+                        ? $"{context.Request.Scheme}://{context.Request.Host}"
+                        : throw new InvalidOperationException("Site:PublicBaseUrl must be configured in production.");
+
                 await accounts.RequestPasswordResetAsync(request.UserName, baseUrl, ct).ConfigureAwait(false);
                 return Results.Ok(new { message = "اگر این ایمیل ثبت شده باشد، پیوند بازیابی ارسال می‌شود." });
             })

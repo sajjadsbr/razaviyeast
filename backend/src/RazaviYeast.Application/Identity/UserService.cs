@@ -38,7 +38,12 @@ public sealed class UserService(
     ITotpService totp,
     Audit.AuditService audit)
 {
-    public async Task<TwoFactorSetupDto?> CreateTwoFactorSetupAsync(int userId, CancellationToken cancellationToken)
+    public async Task<TwoFactorSetupDto?> CreateTwoFactorSetupAsync(
+        int userId,
+        string? password,
+        string? totpCode,
+        string actor,
+        CancellationToken cancellationToken)
     {
         var user = await db.Users
             .FirstOrDefaultAsync(candidate => candidate.Id == userId && !candidate.IsDeleted, cancellationToken)
@@ -48,9 +53,12 @@ public sealed class UserService(
             return null;
         }
 
+        VerifyReauthentication(user, password, totpCode);
+
         var secret = totp.CreateSecret();
         user.TwoFactorSecret = secret;
         user.UpdatedAt = DateTimeOffset.UtcNow;
+        audit.Record(actor, "2fa-setup", "AppUser", user.UserName, null);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return new TwoFactorSetupDto(secret, totp.BuildUri(secret, user.UserName));
     }
@@ -77,7 +85,12 @@ public sealed class UserService(
         return true;
     }
 
-    public async Task<bool> DisableTwoFactorAsync(int userId, string actor, CancellationToken cancellationToken)
+    public async Task<bool> DisableTwoFactorAsync(
+        int userId,
+        string? password,
+        string? totpCode,
+        string actor,
+        CancellationToken cancellationToken)
     {
         var user = await db.Users
             .FirstOrDefaultAsync(candidate => candidate.Id == userId && !candidate.IsDeleted, cancellationToken)
@@ -87,12 +100,28 @@ public sealed class UserService(
             return false;
         }
 
+        VerifyReauthentication(user, password, totpCode);
+
         user.IsTwoFactorEnabled = false;
         user.TwoFactorSecret = null;
         user.UpdatedAt = DateTimeOffset.UtcNow;
         audit.Record(actor, "2fa-disabled", "AppUser", user.UserName, null);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
+    }
+
+    private void VerifyReauthentication(AppUser user, string? password, string? totpCode)
+    {
+        var passwordOk = !string.IsNullOrEmpty(password) && passwordHasher.Verify(user.PasswordHash, password);
+        var totpOk = user.IsTwoFactorEnabled &&
+            !string.IsNullOrWhiteSpace(user.TwoFactorSecret) &&
+            !string.IsNullOrWhiteSpace(totpCode) &&
+            totp.Verify(user.TwoFactorSecret, totpCode);
+
+        if (!passwordOk && !totpOk)
+        {
+            throw new AppException("reauth-required", "برای تغییر ورود دومرحله‌ای، گذرواژه کنونی یا کد برنامه را وارد کنید.");
+        }
     }
 
     public async Task<IReadOnlyList<UserDto>> ListAsync(CancellationToken cancellationToken)
@@ -165,14 +194,21 @@ public sealed class UserService(
 
         var roles = await ResolveRolesAsync(command.Roles, cancellationToken).ConfigureAwait(false);
 
+        var wasActive = user.IsActive;
         user.DisplayName = command.DisplayName.Trim();
         user.IsActive = command.IsActive;
+        if (wasActive && !command.IsActive)
+        {
+            // Deactivation revokes every token that was issued before it.
+            user.SecurityStamp = Guid.NewGuid().ToString("N");
+        }
         if (!string.IsNullOrWhiteSpace(command.NewPassword))
         {
             await ValidatePasswordAsync(command.NewPassword, cancellationToken).ConfigureAwait(false);
             user.PasswordHash = passwordHasher.Hash(command.NewPassword);
             user.LockedUntil = null;
             user.FailedLoginCount = 0;
+            user.SecurityStamp = Guid.NewGuid().ToString("N");
         }
 
         user.UserRoles.Clear();
@@ -239,6 +275,7 @@ public sealed class UserService(
 
         user.IsDeleted = true;
         user.IsActive = false;
+        user.SecurityStamp = Guid.NewGuid().ToString("N");
         user.UpdatedAt = DateTimeOffset.UtcNow;
         audit.Record(actor, "user-deleted", "AppUser", user.UserName, null);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

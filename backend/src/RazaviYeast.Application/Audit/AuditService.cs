@@ -104,10 +104,15 @@ public sealed class AuditService(IApplicationDbContext db)
             .ToList();
 
         var today = new DateTimeOffset(DateTime.UtcNow.Date, TimeSpan.Zero);
-        var todayLogins = await db.AuditLogs
+        // DateTimeOffset comparisons are not translatable by every provider (SQLite in tests),
+        // so the date filter is applied after the rows are materialised.
+        var loginDates = await db.AuditLogs
             .AsNoTracking()
-            .CountAsync(entry => entry.Action == "login" && entry.CreatedAt >= today, cancellationToken)
+            .Where(entry => entry.Action == "login")
+            .Select(entry => entry.CreatedAt)
+            .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+        var todayLogins = loginDates.Count(createdAt => createdAt >= today);
 
         return new AuditPage(items, total, new AuditStats(total, todayLogins, byAction, byActor));
     }

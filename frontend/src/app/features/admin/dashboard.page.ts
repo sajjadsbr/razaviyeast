@@ -1,7 +1,7 @@
 import { Component, afterNextRender, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { ApiClient } from '../../core/api/api-client';
 import { AuthStore } from '../../core/auth/auth.store';
 import { Icon } from '../../shared/icon';
@@ -98,10 +98,12 @@ import QRCode from 'qrcode';
           <li><app-icon name="check" [size]="15" /> آماده برای ارسال به مدیران</li>
         </ul>
 
-        <button class="panel__button" type="button" (click)="downloadPdf()" [disabled]="busy()">
-          <app-icon name="download" [size]="17" />
-          دانلود گزارش PDF
-        </button>
+        @if (auth.can('content.write')) {
+          <button class="panel__button" type="button" (click)="downloadPdf()" [disabled]="busy()">
+            <app-icon name="download" [size]="17" />
+            دانلود گزارش PDF
+          </button>
+        }
       </section>
 
       <section class="panel panel--security">
@@ -121,6 +123,15 @@ import QRCode from 'qrcode';
           </div>
 
           <div class="row">
+            <label class="code">
+              <span>گذرواژه کنونی</span>
+              <input
+                type="password"
+                [(ngModel)]="reauthPassword"
+                autocomplete="current-password"
+                placeholder="برای تأیید هویت"
+              />
+            </label>
             <button class="panel__button" type="button" (click)="startSetup()">
               <app-icon name="shield" [size]="17" />
               ساخت کلید دومرحله‌ای
@@ -599,17 +610,19 @@ export class AdminDashboard {
   readonly qr = signal('');
   readonly busy = signal(false);
   code = '';
+  reauthPassword = '';
 
   constructor() {
     afterNextRender(() => this.load());
   }
 
   load(): void {
+    const empty = of([]);
     forkJoin({
-      products: this.api.products(),
-      news: this.api.news(),
-      forms: this.api.forms(),
-      users: this.api.users(),
+      products: this.auth.can('products.write') ? this.api.products() : empty,
+      news: this.auth.can('news.write') ? this.api.news() : empty,
+      forms: this.auth.can('forms.read') ? this.api.forms() : empty,
+      users: this.auth.can('users.write') ? this.api.users() : empty,
     }).subscribe({
       next: (result) =>
         this.counts.set({
@@ -642,14 +655,19 @@ export class AdminDashboard {
   }
 
   startSetup(): void {
-    this.api.twoFactorSetup().subscribe({
+    this.api.twoFactorSetup(this.reauthPassword).subscribe({
       next: (setup) => {
         this.setup.set(setup);
         this.twoFactorMessage.set('');
         this.qr.set('');
+        this.reauthPassword = '';
         QRCode.toDataURL(setup.otpAuthUri, { width: 380, margin: 1, errorCorrectionLevel: 'M' })
           .then((url) => this.qr.set(url))
           .catch(() => this.qr.set(''));
+      },
+      error: (error: unknown) => {
+        const body = (error as { error?: { message?: string } }).error;
+        this.twoFactorMessage.set(body?.message ?? 'ساخت کلید دومرحله‌ای ممکن نشد.');
       },
     });
   }
@@ -704,8 +722,16 @@ export class AdminDashboard {
   }
 
   disable(): void {
-    this.api.twoFactorDisable().subscribe({
-      next: () => this.twoFactorMessage.set('ورود دومرحله‌ای خاموش شد.'),
+    this.api.twoFactorDisable(this.reauthPassword).subscribe({
+      next: () => {
+        this.reauthPassword = '';
+        this.setup.set(null);
+        this.twoFactorMessage.set('ورود دومرحله‌ای خاموش شد.');
+      },
+      error: (error: unknown) => {
+        const body = (error as { error?: { message?: string } }).error;
+        this.twoFactorMessage.set(body?.message ?? 'خاموش کردن ورود دومرحله‌ای ممکن نشد.');
+      },
     });
   }
 }

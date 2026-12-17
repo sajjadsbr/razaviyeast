@@ -381,16 +381,22 @@ export class ApiClient {
     );
   }
 
-  twoFactorSetup() {
-    return this.http.post<{ secret: string; otpAuthUri: string }>(`${this.base}/admin/me/2fa/setup`, {});
+  twoFactorSetup(password: string, totpCode?: string | null) {
+    return this.http.post<{ secret: string; otpAuthUri: string }>(`${this.base}/admin/me/2fa/setup`, {
+      password,
+      totpCode: totpCode || null,
+    });
   }
 
   twoFactorEnable(code: string) {
     return this.http.post<void>(`${this.base}/admin/me/2fa/enable`, { code });
   }
 
-  twoFactorDisable() {
-    return this.http.post<void>(`${this.base}/admin/me/2fa/disable`, {});
+  twoFactorDisable(password: string, totpCode?: string | null) {
+    return this.http.post<void>(`${this.base}/admin/me/2fa/disable`, {
+      password,
+      totpCode: totpCode || null,
+    });
   }
 
   products() {

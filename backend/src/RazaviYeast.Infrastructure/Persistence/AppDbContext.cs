@@ -107,6 +107,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(user => user.DisplayName).HasMaxLength(150);
             entity.Property(user => user.PasswordHash).HasMaxLength(400);
             entity.Property(user => user.TwoFactorSecret).HasMaxLength(64);
+            entity.Property(user => user.SecurityStamp).HasMaxLength(64).IsRequired();
             entity.HasMany(user => user.UserRoles)
                 .WithOne(userRole => userRole.User)
                 .HasForeignKey(userRole => userRole.UserId)

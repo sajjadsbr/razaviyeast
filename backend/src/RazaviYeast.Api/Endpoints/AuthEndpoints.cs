@@ -11,7 +11,11 @@ public sealed record LoginRequest(
     string CaptchaId,
     string CaptchaAnswer);
 
+public sealed record TwoFactorSetupRequest(string? Password, string? TotpCode);
+
 public sealed record TwoFactorEnableRequest(string Code);
+
+public sealed record TwoFactorDisableRequest(string? Password, string? TotpCode);
 
 public static class AuthEndpoints
 {
@@ -53,6 +57,7 @@ public static class AuthEndpoints
         })).RequireAuthorization();
 
         app.MapPost("/api/admin/me/2fa/setup", async (
+                TwoFactorSetupRequest request,
                 ClaimsPrincipal principal,
                 Application.Identity.UserService users,
                 CancellationToken cancellationToken) =>
@@ -62,7 +67,14 @@ public static class AuthEndpoints
                     return Results.Unauthorized();
                 }
 
-                var setup = await users.CreateTwoFactorSetupAsync(userId, cancellationToken).ConfigureAwait(false);
+                var setup = await users
+                    .CreateTwoFactorSetupAsync(
+                        userId,
+                        request.Password,
+                        request.TotpCode,
+                        principal.FindFirstValue("name") ?? "unknown",
+                        cancellationToken)
+                    .ConfigureAwait(false);
                 return setup is null ? Results.NotFound() : Results.Ok(setup);
             })
             .RequireAuthorization();
@@ -86,6 +98,7 @@ public static class AuthEndpoints
             .RequireAuthorization();
 
         app.MapPost("/api/admin/me/2fa/disable", async (
+                TwoFactorDisableRequest request,
                 ClaimsPrincipal principal,
                 Application.Identity.UserService users,
                 CancellationToken cancellationToken) =>
@@ -96,7 +109,12 @@ public static class AuthEndpoints
                 }
 
                 var disabled = await users
-                    .DisableTwoFactorAsync(userId, principal.FindFirstValue("name") ?? "unknown", cancellationToken)
+                    .DisableTwoFactorAsync(
+                        userId,
+                        request.Password,
+                        request.TotpCode,
+                        principal.FindFirstValue("name") ?? "unknown",
+                        cancellationToken)
                     .ConfigureAwait(false);
                 return disabled ? Results.NoContent() : Results.NotFound();
             })

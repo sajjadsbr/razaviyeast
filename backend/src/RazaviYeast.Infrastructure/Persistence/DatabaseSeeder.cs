@@ -526,17 +526,32 @@ public static class DatabaseSeeder
 
     private static async Task SeedRolesAsync(AppDbContext db, CancellationToken cancellationToken)
     {
-        if (await db.Roles.AnyAsync(cancellationToken).ConfigureAwait(false))
+        var allPermissions = string.Join(',', Application.Security.Permissions.All);
+
+        if (!await db.Roles.AnyAsync(cancellationToken).ConfigureAwait(false))
         {
+            db.Roles.AddRange(
+                new Role { Name = "Admin", Permissions = allPermissions },
+                new Role { Name = "Editor", Permissions = $"{Application.Security.Permissions.ProductsWrite},{Application.Security.Permissions.NewsWrite},{Application.Security.Permissions.FormsRead}" },
+                new Role { Name = "Support", Permissions = $"{Application.Security.Permissions.FormsRead},{Application.Security.Permissions.FormsWrite}" });
+
+            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             return;
         }
 
-        db.Roles.AddRange(
-            new Role { Name = "Admin", Permissions = string.Join(',', Application.Security.Permissions.All) },
-            new Role { Name = "Editor", Permissions = $"{Application.Security.Permissions.ProductsWrite},{Application.Security.Permissions.NewsWrite},{Application.Security.Permissions.FormsRead}" },
-            new Role { Name = "Support", Permissions = $"{Application.Security.Permissions.FormsRead},{Application.Security.Permissions.FormsWrite}" });
-
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        // Existing databases: keep the Admin role on the full permission list
+        // when a new permission is added to the application.
+        var admin = await db.Roles.FirstOrDefaultAsync(role => role.Name == "Admin", cancellationToken).ConfigureAwait(false);
+        if (admin is not null)
+        {
+            var current = admin.Permissions.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (!Application.Security.Permissions.All.All(permission => current.Contains(permission, StringComparer.Ordinal)))
+            {
+                admin.Permissions = allPermissions;
+                admin.UpdatedAt = DateTimeOffset.UtcNow;
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
     private static async Task SeedAdminAsync(

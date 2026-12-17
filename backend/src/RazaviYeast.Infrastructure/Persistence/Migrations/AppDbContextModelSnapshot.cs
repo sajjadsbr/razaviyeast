@@ -879,6 +879,11 @@ namespace RazaviYeast.Infrastructure.Persistence.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
 
+                    b.Property<string>("SecurityStamp")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("TwoFactorSecret")
                         .HasMaxLength(64)
                         .HasColumnType("nvarchar(64)");

@@ -805,9 +805,13 @@ public sealed class ContentService(IApplicationDbContext db)
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        if (input.PasswordMinLength is < 6 or > 128)
+        if (input.PasswordMinLength is < 8 or > 128)
         {
-            throw new AppException("invalid-policy", "حداقل طول گذرواژه باید بین ۶ تا ۱۲۸ باشد.");
+            throw new AppException("invalid-policy", "حداقل طول گذرواژه باید بین ۸ تا ۱۲۸ باشد.");
+        }
+        if (!input.PasswordRequireUpper || !input.PasswordRequireLower || !input.PasswordRequireDigit)
+        {
+            throw new AppException("invalid-policy", "سیاست گذرواژه باید حروف بزرگ، حروف کوچک و رقم را الزامی کند.");
         }
         if (input.BaseFontSize is < 80 or > 140)
         {

@@ -11,6 +11,7 @@ public class AppUser : Entity
     public bool IsActive { get; set; } = true;
     public bool IsTwoFactorEnabled { get; set; }
     public string? TwoFactorSecret { get; set; }
+    public string SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
     public int FailedLoginCount { get; set; }
     public DateTimeOffset? LockedUntil { get; set; }
     public DateTimeOffset? LastLoginAt { get; set; }

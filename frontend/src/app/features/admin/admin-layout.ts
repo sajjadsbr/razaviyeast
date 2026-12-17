@@ -172,15 +172,15 @@ export class AdminLayout implements OnDestroy {
     { label: 'محصولات', path: '/admin/products', icon: 'package', permission: 'products.write' },
     { label: 'اخبار', path: '/admin/news', icon: 'news', permission: 'news.write' },
     { label: 'مقالات و بلاگ', path: '/admin/blog', icon: 'pen', permission: 'news.write' },
-    { label: 'مزایدات و مناقصات', path: '/admin/tenders', icon: 'file', permission: 'news.write' },
-    { label: 'مدیریت محتوا', path: '/admin/content', icon: 'pen', permission: 'news.write' },
-    { label: 'منوهای سایت', path: '/admin/menus', icon: 'grid', permission: 'news.write' },
-    { label: 'نمایندگی‌ها', path: '/admin/agencies', icon: 'map-pin', permission: 'news.write' },
+    { label: 'مزایدات و مناقصات', path: '/admin/tenders', icon: 'file', permission: 'content.write' },
+    { label: 'مدیریت محتوا', path: '/admin/content', icon: 'pen', permission: 'content.write' },
+    { label: 'منوهای سایت', path: '/admin/menus', icon: 'grid', permission: 'settings.write' },
+    { label: 'نمایندگی‌ها', path: '/admin/agencies', icon: 'map-pin', permission: 'settings.write' },
     { label: 'فرم‌های دریافتی', path: '/admin/forms', icon: 'message', permission: 'forms.read' },
     { label: 'کاربران و نقش‌ها', path: '/admin/users', icon: 'users', permission: 'users.write' },
     { label: 'فعالیت کاربران', path: '/admin/activity', icon: 'clock', permission: 'audit.read' },
     { label: 'خطاها و لاگ‌ها', path: '/admin/logs', icon: 'file', permission: 'logs.read' },
-    { label: 'عمومی', path: '/admin/general', icon: 'shield', permission: 'news.write' },
+    { label: 'عمومی', path: '/admin/general', icon: 'shield', permission: 'settings.write' },
   ];
 
   readonly links = computed(() =>
